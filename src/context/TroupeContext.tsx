@@ -1,0 +1,1490 @@
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, signOut as firebaseSignOut, type User } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { auth, db, isFirebaseConfigured } from '../lib/firebase';
+import { INITIAL_TRIPS } from '../data/seedData';
+import { computeDaysLeft, formatDateRange, generateTripDays } from '../lib/dateUtils';
+import type {
+  DiscussionComment,
+  ExpenseItem,
+  ItineraryStop,
+  Member,
+  PaymentItem,
+  PersonalExpenseItem,
+  ReminderItem,
+  ResponsibilityTask,
+  Role,
+  SettlementItem,
+  Suggestion,
+  Trip,
+} from '../types/troupe';
+
+const STORAGE_KEY = 'troupe_state_v1';
+
+interface TroupeContextValue {
+  trips: Trip[];
+  activeTrip: Trip;
+  activeTripId: string;
+  setActiveTripId: (id: string) => void;
+  currentRole: Role;
+  currentMember: Member;
+  toggleRole: () => void;
+  setRole: (role: Role) => void;
+  isAuthenticated: boolean;
+  authUser: User | null;
+  firebaseReady: boolean;
+  signInDemo: (contact: string) => void;
+  signOut: () => Promise<void>;
+  toast: string | null;
+  showToast: (msg: string) => void;
+
+  // Trip actions
+  createTrip: (input: {
+    title: string;
+    destination: string;
+    startDate: string;
+    endDate: string;
+    totalExpected: number;
+  }) => Trip;
+  updateTripDetails: (
+    tripId: string,
+    updates: Partial<Pick<Trip, 'title' | 'destination' | 'dateRange' | 'startDate' | 'endDate' | 'status'>>
+  ) => void;
+  deleteTrip: (tripId: string) => void;
+
+  // Itinerary & Suggestions
+  addItineraryStop: (stop: Omit<ItineraryStop, 'id' | 'order'>) => void;
+  updateItineraryStop: (stopId: string, updates: Partial<Omit<ItineraryStop, 'id'>>) => void;
+  reorderItineraryStops: (dayKey: string, orderedStopIds: string[]) => void;
+  deleteItineraryStop: (stopId: string) => void;
+  addSuggestion: (input: {
+    title: string;
+    description: string;
+    linkUrl: string;
+    dayLabel: string;
+    category: Suggestion['category'];
+  }) => void;
+  addPoll: (input: { question: string; description?: string }) => void;
+  togglePollVote: (pollId: string) => void;
+  togglePollDownvote: (pollId: string) => void;
+  togglePollStatus: (pollId: string) => void;
+  deletePoll: (pollId: string) => void;
+  toggleVote: (suggestionId: string) => void;
+  toggleDownvote: (suggestionId: string) => void;
+  approveSuggestion: (suggestionId: string) => void;
+  declineSuggestion: (suggestionId: string) => void;
+  deleteSuggestion: (suggestionId: string) => void;
+
+  // Payments
+  markPaymentSubmitted: (paymentId: string, receiptName?: string) => void;
+  confirmPayment: (paymentId: string) => void;
+  rejectPayment: (paymentId: string) => void;
+  deletePayment: (paymentId: string) => void;
+
+  // Expenses
+  addExpense: (input: {
+    title: string;
+    amount: number;
+    paidById: string;
+    splitMemberIds: string[];
+    splitAmounts?: Record<string, number>;
+    category: ExpenseItem['category'];
+    dateLabel: string;
+    itineraryStopId?: string;
+    itineraryStopTitle?: string;
+    notes?: string;
+  }) => void;
+  updateExpense: (
+    expenseId: string,
+    input: {
+      title: string;
+      amount: number;
+      paidById: string;
+      splitMemberIds: string[];
+      splitAmounts?: Record<string, number>;
+      category: ExpenseItem['category'];
+      dateLabel: string;
+      status?: ExpenseItem['status'];
+      itineraryStopId?: string;
+      itineraryStopTitle?: string;
+      notes?: string;
+    }
+  ) => void;
+  deleteExpense: (expenseId: string) => void;
+  addPersonalExpense: (input: Omit<PersonalExpenseItem, 'id' | 'memberId'>) => void;
+  updatePersonalExpense: (
+    id: string,
+    input: Omit<PersonalExpenseItem, 'id' | 'memberId'>
+  ) => void;
+  deletePersonalExpense: (id: string) => void;
+  settleMyExpenses: () => void;
+  paySettlementInstallment: (
+    settlementId: string,
+    amount: number,
+    planCount?: number,
+    proof?: { proofName: string; proofDataUrl?: string }
+  ) => void;
+  reopenSettlement: (settlementId: string) => void;
+  deleteSettlement: (settlementId: string) => void;
+
+  // Members & Profile
+  promoteMember: (memberId: string) => void;
+  removeMember: (memberId: string) => void;
+  inviteMember: (name: string, email: string) => void;
+  updateCurrentProfile: (updates: {
+    name?: string;
+    email?: string;
+    emoji?: string;
+    avatarUrl?: string | null;
+  }) => void;
+
+  // Responsibilities & Reminders
+  addTask: (input: Omit<ResponsibilityTask, 'id'>) => void;
+  updateTask: (
+    taskId: string,
+    updates: Partial<
+      Pick<
+        ResponsibilityTask,
+        'title' | 'description' | 'assigneeId' | 'assigneeName' | 'assigneeAvatar' | 'dueDate' | 'category'
+      >
+    >
+  ) => void;
+  addTaskComment: (taskId: string, text: string) => void;
+  cycleTaskStatus: (taskId: string) => void;
+  deleteTask: (taskId: string) => void;
+  addReminder: (input: Omit<ReminderItem, 'id' | 'isRead'>) => void;
+  toggleReminderRead: (reminderId: string) => void;
+  deleteReminder: (reminderId: string) => void;
+  clearAnnouncement: () => void;
+  toggleAnnouncementReaction: (emoji: string, announcementId?: string) => void;
+  addAnnouncementComment: (text: string, announcementId?: string) => void;
+  addDiscussionComment: (text: string, suggestionId?: string) => void;
+  deleteDiscussionComment: (commentId: string) => void;
+}
+
+const TroupeContext = createContext<TroupeContextValue | null>(null);
+
+export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [trips, setTrips] = useState<Trip[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Trip[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((t) => {
+            const seed = INITIAL_TRIPS.find((s) => s.id === t.id);
+            const members = t.members.map((m) => {
+              const seedMember = seed?.members.find((sm) => sm.id === m.id);
+              const isOldStockUrl =
+                typeof m.avatarUrl === 'string' &&
+                m.avatarUrl.startsWith('https://lh3.googleusercontent.com/aida/');
+              return {
+                ...m,
+                emoji: m.emoji ?? seedMember?.emoji,
+                avatarUrl: isOldStockUrl ? undefined : m.avatarUrl,
+              };
+            });
+            return {
+              ...t,
+              members,
+              personalExpenses: Array.isArray(t.personalExpenses)
+                ? t.personalExpenses
+                : (seed?.personalExpenses ?? []),
+              settlements: Array.isArray(t.settlements)
+                ? t.settlements
+                : (seed?.settlements ?? []),
+              comments: Array.isArray(t.comments)
+                ? t.comments
+                : (seed?.comments ?? []),
+            };
+          });
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return INITIAL_TRIPS;
+  });
+
+  const [activeTripId, setActiveTripId] = useState<string>(trips[0]?.id ?? 'amalfi-2026');
+  const [currentRole, setCurrentRole] = useState<Role>('admin');
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+    } catch {
+      // ignore quota errors
+    }
+  }, [trips]);
+
+  useEffect(() => {
+    if (!auth) return;
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setAuthUser(user);
+      if (user) setIsAuthenticated(true);
+    });
+    return unsub;
+  }, []);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 2800);
+  };
+
+  const activeTrip = useMemo(
+    () => trips.find((t) => t.id === activeTripId) ?? trips[0] ?? INITIAL_TRIPS[0],
+    [trips, activeTripId]
+  );
+
+  const currentMember = useMemo(() => {
+    if (currentRole === 'admin') {
+      return activeTrip.members.find((m) => m.role === 'admin') ?? activeTrip.members[0];
+    }
+    return (
+      activeTrip.members.find((m) => m.id === 'leo') ??
+      activeTrip.members.find((m) => m.role === 'member') ??
+      activeTrip.members[0]
+    );
+  }, [activeTrip, currentRole]);
+
+  const syncTripToFirestore = async (trip: Trip) => {
+    if (!db || !authUser) return;
+    try {
+      await setDoc(
+        doc(db, 'trips', trip.id),
+        {
+          id: trip.id,
+          title: trip.title,
+          destination: trip.destination,
+          dateRange: trip.dateRange,
+          startDate: trip.startDate,
+          endDate: trip.endDate,
+          status: trip.status,
+          coverImageUrl: trip.coverImageUrl,
+          inviteCode: trip.inviteCode,
+          hostId: authUser.uid,
+          hostName: trip.hostName,
+          memberIds: [authUser.uid, ...trip.members.map((m) => m.userId)],
+          adminIds: [authUser.uid],
+          totalExpected: trip.totalExpected,
+        },
+        { merge: true }
+      );
+    } catch {
+      // keep local state responsive even if offline
+    }
+  };
+
+  const mutateActiveTrip = (updater: (trip: Trip) => Trip) => {
+    setTrips((prev) =>
+      prev.map((t) => {
+        if (t.id !== activeTrip.id) return t;
+        const next = updater(t);
+        void syncTripToFirestore(next);
+        return next;
+      })
+    );
+  };
+
+  const toggleRole = () => {
+    setCurrentRole((r) => {
+      const next = r === 'admin' ? 'member' : 'admin';
+      showToast(next === 'admin' ? 'Switched to Admin view (Maya Lin)' : 'Switched to Member view (Leo Torres)');
+      return next;
+    });
+  };
+
+  const signInDemo = (contact: string) => {
+    setIsAuthenticated(true);
+    showToast(`Signed in as ${contact || 'Maya Lin'}`);
+  };
+
+  const signOut = async () => {
+    if (auth && authUser) {
+      await firebaseSignOut(auth);
+    }
+    setIsAuthenticated(false);
+    showToast('Signed out');
+  };
+
+  const createTrip: TroupeContextValue['createTrip'] = ({
+    title,
+    destination,
+    startDate,
+    endDate,
+    totalExpected,
+  }) => {
+    const id = `trip-${Date.now()}`;
+    const dateRange = formatDateRange(startDate, endDate);
+    const daysLeft = Math.max(0, computeDaysLeft(startDate));
+    const codePrefix = title.replace(/[^A-Za-z]/g, '').slice(0, 6).toUpperCase() || 'TROUPE';
+
+    const newTrip: Trip = {
+      id,
+      title: title.trim(),
+      destination: destination.trim() || 'Destination TBD',
+      dateRange,
+      startDate,
+      endDate,
+      daysLeft,
+      status: 'planning',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
+      inviteCode: `${codePrefix}-${Math.floor(10 + Math.random() * 89)}`,
+      hostId: currentMember.id,
+      hostName: currentMember.name,
+      totalExpected: totalExpected || 0,
+      members: [
+        {
+          ...currentMember,
+          role: 'admin',
+          paymentStatus: 'paid',
+          paymentNote: 'Trip host · You',
+          amountPaid: 0,
+          amountDue: 0,
+          totalShare: 0,
+          expenseBalance: 0,
+        },
+      ],
+      itinerary: [],
+      suggestions: [],
+      payments: [],
+      expenses: [],
+      personalExpenses: [],
+      settlements: [],
+      responsibilities: [],
+      reminders: [],
+      comments: [],
+    };
+    setTrips((prev) => [newTrip, ...prev]);
+    setActiveTripId(newTrip.id);
+    setCurrentRole('admin');
+    void syncTripToFirestore(newTrip);
+    showToast(`Created "${newTrip.title}"`);
+    return newTrip;
+  };
+
+  const updateTripDetails: TroupeContextValue['updateTripDetails'] = (tripId, updates) => {
+    setTrips((prev) =>
+      prev.map((t) => {
+        if (t.id !== tripId) return t;
+        const datesChanged =
+          updates.startDate !== undefined || updates.endDate !== undefined;
+        const nextStart = updates.startDate ?? t.startDate;
+        const nextEnd = updates.endDate ?? t.endDate;
+        const recomputedRange = datesChanged
+          ? formatDateRange(nextStart, nextEnd)
+          : updates.dateRange ?? t.dateRange;
+        const recomputedDaysLeft =
+          updates.startDate !== undefined
+            ? Math.max(0, computeDaysLeft(nextStart))
+            : t.daysLeft;
+
+        let syncedItinerary = t.itinerary;
+        let syncedSuggestions = t.suggestions;
+
+        if (datesChanged) {
+          const newDays = generateTripDays(nextStart, nextEnd);
+          const dayByKey = new Map(newDays.map((d) => [d.key, d]));
+
+          syncedItinerary = t.itinerary.map((stop) => {
+            const matchedDay = dayByKey.get(stop.dayKey);
+            return matchedDay ? { ...stop, dayLabel: matchedDay.upperLabel } : stop;
+          });
+
+          syncedSuggestions = t.suggestions.map((sug) => {
+            const dayMatch = sug.dayLabel.match(/DAY\s*(\d+)/i);
+            if (!dayMatch) return sug;
+            const matchedDay = dayByKey.get(`day${dayMatch[1]}`);
+            if (!matchedDay) return sug;
+            // Preserve any trailing time part (e.g. " · 1:30 PM")
+            const parts = sug.dayLabel.split('·').map((p) => p.trim());
+            const timePart = parts.length >= 3 ? parts[parts.length - 1] : '';
+            return {
+              ...sug,
+              dayLabel: timePart
+                ? `${matchedDay.upperLabel} · ${timePart}`
+                : matchedDay.upperLabel,
+            };
+          });
+        }
+
+        return {
+          ...t,
+          ...updates,
+          startDate: nextStart,
+          endDate: nextEnd,
+          dateRange: recomputedRange,
+          daysLeft: recomputedDaysLeft,
+          itinerary: syncedItinerary,
+          suggestions: syncedSuggestions,
+        };
+      })
+    );
+    showToast('Trip details updated');
+  };
+
+  const deleteTrip = (tripId: string) => {
+    const target = trips.find((t) => t.id === tripId);
+    setTrips((prev) => {
+      const remaining = prev.filter((t) => t.id !== tripId);
+      if (activeTripId === tripId) {
+        setActiveTripId(remaining[0]?.id ?? '');
+      }
+      return remaining;
+    });
+    showToast(target ? `Deleted "${target.title}"` : 'Trip deleted');
+  };
+
+  const addItineraryStop: TroupeContextValue['addItineraryStop'] = (stop) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      itinerary: [
+        ...t.itinerary,
+        {
+          ...stop,
+          id: `stop-${Date.now()}`,
+          order: t.itinerary.filter((i) => i.dayKey === stop.dayKey).length + 1,
+        },
+      ],
+    }));
+    showToast(`Added "${stop.title}" to itinerary`);
+  };
+
+  const updateItineraryStop = (
+    stopId: string,
+    updates: Partial<Omit<ItineraryStop, 'id'>>
+  ) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      itinerary: t.itinerary.map((s) =>
+        s.id === stopId ? { ...s, ...updates } : s
+      ),
+    }));
+    showToast('Itinerary stop updated');
+  };
+
+  const deleteItineraryStop = (stopId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      itinerary: t.itinerary.filter((s) => s.id !== stopId),
+    }));
+    showToast('Itinerary stop deleted');
+  };
+
+  const reorderItineraryStops = (dayKey: string, orderedStopIds: string[]) => {
+    mutateActiveTrip((t) => {
+      const orderMap = new Map<string, number>();
+      orderedStopIds.forEach((id, idx) => orderMap.set(id, idx + 1));
+      return {
+        ...t,
+        itinerary: t.itinerary.map((s) =>
+          s.dayKey === dayKey && orderMap.has(s.id)
+            ? { ...s, order: orderMap.get(s.id)! }
+            : s
+        ),
+      };
+    });
+    showToast('Itinerary order updated');
+  };
+
+  const addSuggestion: TroupeContextValue['addSuggestion'] = ({
+    title,
+    description,
+    linkUrl,
+    dayLabel,
+    category,
+  }) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      suggestions: [
+        {
+          id: `sug-${Date.now()}`,
+          title,
+          description,
+          linkUrl,
+          dayLabel,
+          category,
+          status: 'pending',
+          suggestedById: currentMember.id,
+          suggestedByName: currentMember.name.split(' ')[0],
+          suggestedByAvatar: currentMember.avatarUrl,
+          votes: [currentMember.id],
+        },
+        ...t.suggestions,
+      ],
+    }));
+    showToast('Suggestion posted for group voting');
+  };
+
+  const toggleVote = (suggestionId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      suggestions: t.suggestions.map((s) => {
+        if (s.id !== suggestionId) return s;
+        const hasVoted = s.votes.includes(currentMember.id);
+        return {
+          ...s,
+          votes: hasVoted
+            ? s.votes.filter((id) => id !== currentMember.id)
+            : [...s.votes, currentMember.id],
+          downvotes: (s.downvotes ?? []).filter((id) => id !== currentMember.id),
+        };
+      }),
+    }));
+  };
+
+  const addPoll: TroupeContextValue['addPoll'] = ({ question, description }) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      polls: [
+        {
+          id: `poll-${Date.now()}`,
+          question: question.trim(),
+          description: description?.trim() || undefined,
+          createdById: currentMember.id,
+          createdByName: currentMember.name.split(' ')[0],
+          createdByAvatar: currentMember.avatarUrl,
+          createdAt: 'Just now',
+          status: 'open',
+          votes: [currentMember.id],
+          downvotes: [],
+        },
+        ...(t.polls ?? []),
+      ],
+    }));
+    showToast('Poll created');
+  };
+
+  const togglePollVote = (pollId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      polls: (t.polls ?? []).map((p) => {
+        if (p.id !== pollId) return p;
+        const hasVoted = p.votes.includes(currentMember.id);
+        return {
+          ...p,
+          votes: hasVoted
+            ? p.votes.filter((id) => id !== currentMember.id)
+            : [...p.votes, currentMember.id],
+          downvotes: (p.downvotes ?? []).filter((id) => id !== currentMember.id),
+        };
+      }),
+    }));
+  };
+
+  const togglePollDownvote = (pollId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      polls: (t.polls ?? []).map((p) => {
+        if (p.id !== pollId) return p;
+        const prevDown = p.downvotes ?? [];
+        const hasDown = prevDown.includes(currentMember.id);
+        return {
+          ...p,
+          downvotes: hasDown
+            ? prevDown.filter((id) => id !== currentMember.id)
+            : [...prevDown, currentMember.id],
+          votes: p.votes.filter((id) => id !== currentMember.id),
+        };
+      }),
+    }));
+  };
+
+  const togglePollStatus = (pollId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      polls: (t.polls ?? []).map((p) =>
+        p.id === pollId
+          ? { ...p, status: p.status === 'open' ? 'closed' : 'open' }
+          : p
+      ),
+    }));
+  };
+
+  const deletePoll = (pollId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      polls: (t.polls ?? []).filter((p) => p.id !== pollId),
+    }));
+    showToast('Poll deleted');
+  };
+
+  const toggleDownvote = (suggestionId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      suggestions: t.suggestions.map((s) => {
+        if (s.id !== suggestionId) return s;
+        const currentDown = s.downvotes ?? [];
+        const hasDownvoted = currentDown.includes(currentMember.id);
+        return {
+          ...s,
+          downvotes: hasDownvoted
+            ? currentDown.filter((id) => id !== currentMember.id)
+            : [...currentDown, currentMember.id],
+          votes: s.votes.filter((id) => id !== currentMember.id),
+        };
+      }),
+    }));
+  };
+
+  const approveSuggestion = (suggestionId: string) => {
+    mutateActiveTrip((t) => {
+      const target = t.suggestions.find((s) => s.id === suggestionId);
+      if (!target) return t;
+      const dayMatch = target.dayLabel.match(/DAY\s*(\d+)/i);
+      const dayKey = dayMatch ? `day${dayMatch[1]}` : 'day1';
+      const newStop: ItineraryStop = {
+        id: `stop-${Date.now()}`,
+        dayKey,
+        dayLabel: target.dayLabel,
+        timeLabel: target.dayLabel.split('·').pop()?.trim() || 'TBD',
+        title: target.title,
+        location: target.description,
+        status: 'confirmed',
+        addedByName: target.suggestedByName,
+        addedByRole: 'member',
+        addedByAvatar: target.suggestedByAvatar,
+        order: t.itinerary.length + 1,
+      };
+      return {
+        ...t,
+        itinerary: [...t.itinerary, newStop],
+        suggestions: t.suggestions.map((s) =>
+          s.id === suggestionId ? { ...s, status: 'approved' } : s
+        ),
+      };
+    });
+    showToast('Approved and added to confirmed itinerary');
+  };
+
+  const declineSuggestion = (suggestionId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      suggestions: t.suggestions.map((s) =>
+        s.id === suggestionId ? { ...s, status: 'declined' } : s
+      ),
+    }));
+    showToast('Suggestion declined');
+  };
+
+  const deleteSuggestion = (suggestionId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      suggestions: t.suggestions.filter((s) => s.id !== suggestionId),
+    }));
+    showToast('Suggestion deleted');
+  };
+
+  const markPaymentSubmitted = (paymentId: string, receiptName?: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      payments: t.payments.map((p) =>
+        p.id === paymentId
+          ? {
+              ...p,
+              status: 'review',
+              receiptName: receiptName || p.receiptName || 'payment_receipt.jpg',
+              submittedAt: 'Uploaded just now',
+            }
+          : p
+      ),
+    }));
+    showToast('Marked as paid — sent to Admin for confirmation');
+  };
+
+  const confirmPayment = (paymentId: string) => {
+    mutateActiveTrip((t) => {
+      const target = t.payments.find((p) => p.id === paymentId);
+      if (!target) return t;
+      return {
+        ...t,
+        payments: t.payments.map((p) =>
+          p.id === paymentId
+            ? { ...p, status: 'paid', confirmedAt: 'Confirmed just now' }
+            : p
+        ),
+        members: t.members.map((m) => {
+          if (m.id !== target.memberId) return m;
+          const nextPaid = m.amountPaid + target.amount;
+          const nextDue = Math.max(0, m.amountDue - target.amount);
+          return {
+            ...m,
+            amountPaid: nextPaid,
+            amountDue: nextDue,
+            paymentStatus: nextDue === 0 ? 'paid' : m.paymentStatus,
+            paymentNote: nextDue === 0 ? 'Member · All paid' : m.paymentNote,
+          };
+        }),
+      };
+    });
+    showToast('Payment confirmed');
+  };
+
+  const rejectPayment = (paymentId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      payments: t.payments.map((p) =>
+        p.id === paymentId
+          ? { ...p, status: 'pending', submittedAt: undefined }
+          : p
+      ),
+    }));
+    showToast('Payment proof rejected — member notified');
+  };
+
+  const deletePayment = (paymentId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      payments: t.payments.filter((p) => p.id !== paymentId),
+    }));
+    showToast('Payment removed');
+  };
+
+  const addExpense: TroupeContextValue['addExpense'] = ({
+    title,
+    amount,
+    paidById,
+    splitMemberIds,
+    splitAmounts,
+    category,
+    dateLabel,
+    itineraryStopId,
+    itineraryStopTitle,
+    notes,
+  }) => {
+    mutateActiveTrip((t) => {
+      const payer = t.members.find((m) => m.id === paidById) ?? currentMember;
+      const defaultShare = splitMemberIds.length > 0 ? amount / splitMemberIds.length : amount;
+      const shareFor = (memberId: string) =>
+        splitAmounts && typeof splitAmounts[memberId] === 'number'
+          ? splitAmounts[memberId]
+          : defaultShare;
+
+      const newExpense: ExpenseItem = {
+        id: `exp-${Date.now()}`,
+        title,
+        amount,
+        paidById: payer.id,
+        paidByName: payer.name.split(' ')[0],
+        splitMemberIds,
+        splitAmounts,
+        dateLabel,
+        category,
+        status: 'pending',
+        itineraryStopId,
+        itineraryStopTitle,
+        notes,
+      };
+      const newSettlements: SettlementItem[] = splitMemberIds
+        .filter((id) => id !== payer.id && shareFor(id) > 0)
+        .map((memberId) => {
+          const debtor = t.members.find((m) => m.id === memberId);
+          return {
+            id: `set-${Date.now()}-${memberId}`,
+            fromMemberId: memberId,
+            fromMemberName: debtor?.name ?? 'Traveler',
+            toMemberId: payer.id,
+            toMemberName: payer.name,
+            reason: title,
+            totalAmount: Number(shareFor(memberId).toFixed(2)),
+            paidAmount: 0,
+            installments: [],
+            status: 'pending',
+          };
+        });
+      return {
+        ...t,
+        expenses: [newExpense, ...t.expenses],
+        settlements: [...newSettlements, ...(t.settlements ?? [])],
+        members: t.members.map((m) => {
+          const isPayer = m.id === payer.id;
+          const isInSplit = splitMemberIds.includes(m.id);
+          let delta = 0;
+          if (isPayer) delta += amount;
+          if (isInSplit) delta -= shareFor(m.id);
+          return {
+            ...m,
+            expenseBalance: Number((m.expenseBalance + delta).toFixed(2)),
+          };
+        }),
+      };
+    });
+    showToast(`Added expense "${title}"`);
+  };
+
+  const updateExpense: TroupeContextValue['updateExpense'] = (expenseId, input) => {
+    mutateActiveTrip((t) => {
+      const oldExp = t.expenses.find((e) => e.id === expenseId);
+      if (!oldExp) return t;
+      const oldDefault =
+        oldExp.splitMemberIds.length > 0
+          ? oldExp.amount / oldExp.splitMemberIds.length
+          : oldExp.amount;
+      const oldShareFor = (id: string) =>
+        oldExp.splitAmounts && typeof oldExp.splitAmounts[id] === 'number'
+          ? oldExp.splitAmounts[id]
+          : oldDefault;
+
+      const newPayer = t.members.find((m) => m.id === input.paidById) ?? currentMember;
+      const newDefault =
+        input.splitMemberIds.length > 0
+          ? input.amount / input.splitMemberIds.length
+          : input.amount;
+      const newShareFor = (id: string) =>
+        input.splitAmounts && typeof input.splitAmounts[id] === 'number'
+          ? input.splitAmounts[id]
+          : newDefault;
+
+      const updated: ExpenseItem = {
+        ...oldExp,
+        title: input.title,
+        amount: input.amount,
+        paidById: newPayer.id,
+        paidByName: newPayer.name.split(' ')[0],
+        splitMemberIds: input.splitMemberIds,
+        splitAmounts: input.splitAmounts,
+        category: input.category,
+        dateLabel: input.dateLabel,
+        status: input.status ?? oldExp.status,
+        itineraryStopId: input.itineraryStopId,
+        itineraryStopTitle: input.itineraryStopTitle,
+        notes: input.notes,
+      };
+
+      return {
+        ...t,
+        expenses: t.expenses.map((e) => (e.id === expenseId ? updated : e)),
+        members: t.members.map((m) => {
+          let delta = 0;
+          if (m.id === oldExp.paidById) delta -= oldExp.amount;
+          if (oldExp.splitMemberIds.includes(m.id)) delta += oldShareFor(m.id);
+          if (m.id === newPayer.id) delta += input.amount;
+          if (input.splitMemberIds.includes(m.id)) delta -= newShareFor(m.id);
+          return {
+            ...m,
+            expenseBalance: Number((m.expenseBalance + delta).toFixed(2)),
+          };
+        }),
+      };
+    });
+    showToast(`Updated "${input.title}"`);
+  };
+
+  const deleteExpense = (expenseId: string) => {
+    mutateActiveTrip((t) => {
+      const target = t.expenses.find((e) => e.id === expenseId);
+      if (!target) return t;
+      const defaultShare =
+        target.splitMemberIds.length > 0
+          ? target.amount / target.splitMemberIds.length
+          : target.amount;
+      const shareFor = (id: string) =>
+        target.splitAmounts && typeof target.splitAmounts[id] === 'number'
+          ? target.splitAmounts[id]
+          : defaultShare;
+      return {
+        ...t,
+        expenses: t.expenses.filter((e) => e.id !== expenseId),
+        members: t.members.map((m) => {
+          const isPayer = m.id === target.paidById;
+          const isInSplit = target.splitMemberIds.includes(m.id);
+          let delta = 0;
+          if (isPayer) delta -= target.amount;
+          if (isInSplit) delta += shareFor(m.id);
+          return {
+            ...m,
+            expenseBalance: Number((m.expenseBalance + delta).toFixed(2)),
+          };
+        }),
+      };
+    });
+    showToast('Expense deleted');
+  };
+
+  const addPersonalExpense: TroupeContextValue['addPersonalExpense'] = (input) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      personalExpenses: [
+        {
+          ...input,
+          id: `pexp-${Date.now()}`,
+          memberId: currentMember.id,
+        },
+        ...(t.personalExpenses ?? []),
+      ],
+    }));
+    showToast(`Saved personal expense "${input.title}" to your profile`);
+  };
+
+  const updatePersonalExpense: TroupeContextValue['updatePersonalExpense'] = (id, input) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      personalExpenses: (t.personalExpenses ?? []).map((item) =>
+        item.id === id && item.memberId === currentMember.id
+          ? { ...item, ...input }
+          : item
+      ),
+    }));
+    showToast(`Updated personal expense "${input.title}"`);
+  };
+
+  const deletePersonalExpense = (id: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      personalExpenses: (t.personalExpenses ?? []).filter((item) => item.id !== id),
+    }));
+    showToast('Personal expense deleted');
+  };
+
+  const settleMyExpenses = () => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      members: t.members.map((m) =>
+        m.id === currentMember.id ? { ...m, expenseBalance: 0 } : m
+      ),
+      expenses: t.expenses.map((e) =>
+        e.splitMemberIds.includes(currentMember.id) ? { ...e, status: 'paid' } : e
+      ),
+      settlements: (t.settlements ?? []).map((s) =>
+        s.fromMemberId === currentMember.id
+          ? { ...s, paidAmount: s.totalAmount, status: 'paid' }
+          : s
+      ),
+    }));
+    showToast('Expense balance settled');
+  };
+
+  const paySettlementInstallment = (
+    settlementId: string,
+    amount: number,
+    planCount?: number,
+    proof?: { proofName: string; proofDataUrl?: string }
+  ) => {
+    if (amount <= 0) return;
+    const todayLabel = new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    });
+    const timeLabel = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    let recipientFirstName = '';
+    let appliedAmount = 0;
+
+    mutateActiveTrip((t) => {
+      const target = (t.settlements ?? []).find((s) => s.id === settlementId);
+      if (!target) return t;
+      const remainingBefore = Math.max(0, Number((target.totalAmount - target.paidAmount).toFixed(2)));
+      const applied = Math.min(remainingBefore, Number(amount.toFixed(2)));
+      if (applied <= 0) return t;
+      appliedAmount = applied;
+      recipientFirstName = target.toMemberName.split(' ')[0];
+      const nextPaid = Number((target.paidAmount + applied).toFixed(2));
+      const isFullyPaid = nextPaid >= target.totalAmount - 0.005;
+
+      const notificationReminder: ReminderItem = {
+        id: `rem-${Date.now()}`,
+        title: `Payment sent to ${recipientFirstName}`,
+        message: `${target.fromMemberName.split(' ')[0]} paid ₱${applied.toFixed(2)} for ${target.reason}${
+          proof?.proofName ? ` (proof: ${proof.proofName})` : ''
+        }.`,
+        dateLabel: `${todayLabel} · ${timeLabel}`,
+        type: 'payment',
+        targetAudience: 'all',
+        isRead: false,
+      };
+
+      return {
+        ...t,
+        settlements: (t.settlements ?? []).map((s) =>
+          s.id === settlementId
+            ? {
+                ...s,
+                paidAmount: isFullyPaid ? s.totalAmount : nextPaid,
+                installmentPlan: planCount ?? s.installmentPlan,
+                status: isFullyPaid ? 'paid' : 'in_progress',
+                installments: [
+                  ...s.installments,
+                  {
+                    id: `inst-${Date.now()}`,
+                    amount: applied,
+                    dateLabel: todayLabel,
+                    proofName: proof?.proofName,
+                    proofDataUrl: proof?.proofDataUrl,
+                  },
+                ],
+              }
+            : s
+        ),
+        reminders: [notificationReminder, ...(t.reminders ?? [])],
+        members: t.members.map((m) => {
+          if (m.id === target.fromMemberId) {
+            return {
+              ...m,
+              expenseBalance: Number((m.expenseBalance + applied).toFixed(2)),
+            };
+          }
+          if (m.id === target.toMemberId) {
+            return {
+              ...m,
+              expenseBalance: Number((m.expenseBalance - applied).toFixed(2)),
+            };
+          }
+          return m;
+        }),
+      };
+    });
+    if (appliedAmount > 0) {
+      showToast(
+        recipientFirstName
+          ? `Paid ₱${appliedAmount.toFixed(2)} — notified ${recipientFirstName}`
+          : `Recorded ₱${appliedAmount.toFixed(2)} payment`
+      );
+    }
+  };
+
+  const deleteSettlement = (settlementId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      settlements: (t.settlements ?? []).filter((s) => s.id !== settlementId),
+    }));
+    showToast('Balance item removed');
+  };
+
+  const reopenSettlement = (settlementId: string) => {
+    mutateActiveTrip((t) => {
+      const target = (t.settlements ?? []).find((s) => s.id === settlementId);
+      if (!target || target.paidAmount <= 0) return t;
+      const refund = target.paidAmount;
+      return {
+        ...t,
+        settlements: (t.settlements ?? []).map((s) =>
+          s.id === settlementId
+            ? { ...s, paidAmount: 0, installments: [], status: 'pending' }
+            : s
+        ),
+        members: t.members.map((m) => {
+          if (m.id === target.fromMemberId) {
+            return {
+              ...m,
+              expenseBalance: Number((m.expenseBalance - refund).toFixed(2)),
+            };
+          }
+          if (m.id === target.toMemberId) {
+            return {
+              ...m,
+              expenseBalance: Number((m.expenseBalance + refund).toFixed(2)),
+            };
+          }
+          return m;
+        }),
+      };
+    });
+    showToast('Settlement reopened as pending');
+  };
+
+  const promoteMember = (memberId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      members: t.members.map((m) =>
+        m.id === memberId
+          ? {
+              ...m,
+              role: m.role === 'admin' ? 'member' : 'admin',
+              paymentNote:
+                m.role === 'admin'
+                  ? 'Member'
+                  : 'Co-Admin · Can edit & confirm',
+            }
+          : m
+      ),
+    }));
+    showToast('Updated traveler role');
+  };
+
+  const removeMember = (memberId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      members: t.members.filter((m) => m.id !== memberId),
+    }));
+    showToast('Traveler removed from trip');
+  };
+
+  const inviteMember = (name: string, email: string) => {
+    const parts = name.trim().split(/\s+/);
+    const initials = (
+      (parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')
+    ).toUpperCase();
+    const newMember: Member = {
+      id: `mem-${Date.now()}`,
+      userId: `mem-${Date.now()}`,
+      name: name.trim(),
+      email: email.trim(),
+      role: 'member',
+      initials: initials || 'TR',
+      initialsBg: 'tertiary',
+      joinedAt: 'Just now',
+      paymentStatus: 'pending',
+      paymentNote: 'Invited · Pending share',
+      amountPaid: 0,
+      amountDue: 760,
+      totalShare: 760,
+      expenseBalance: 0,
+    };
+    mutateActiveTrip((t) => ({
+      ...t,
+      members: [...t.members, newMember],
+    }));
+    showToast(`Invited ${newMember.name} to ${activeTrip.title}`);
+  };
+
+  const updateCurrentProfile: TroupeContextValue['updateCurrentProfile'] = ({
+    name,
+    email,
+    emoji,
+    avatarUrl,
+  }) => {
+    const targetId = currentMember.id;
+    setTrips((prev) =>
+      prev.map((t) => ({
+        ...t,
+        hostName: t.hostId === targetId && name ? name : t.hostName,
+        members: t.members.map((m) => {
+          if (m.id !== targetId) return m;
+          const nextName = name !== undefined ? name.trim() || m.name : m.name;
+          const parts = nextName.split(/\s+/);
+          const initials = (
+            (parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')
+          ).toUpperCase();
+          return {
+            ...m,
+            name: nextName,
+            email: email !== undefined ? email.trim() : m.email,
+            initials: initials || m.initials,
+            emoji: emoji !== undefined ? emoji : m.emoji,
+            avatarUrl:
+              avatarUrl === null
+                ? undefined
+                : avatarUrl !== undefined
+                  ? avatarUrl
+                  : m.avatarUrl,
+          };
+        }),
+      }))
+    );
+    showToast('Profile updated');
+  };
+
+  const addTask: TroupeContextValue['addTask'] = (input) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      responsibilities: [
+        { ...input, id: `task-${Date.now()}` },
+        ...t.responsibilities,
+      ],
+    }));
+    showToast('Task added');
+  };
+
+  const updateTask: TroupeContextValue['updateTask'] = (taskId, updates) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      responsibilities: t.responsibilities.map((task) =>
+        task.id === taskId ? { ...task, ...updates } : task
+      ),
+    }));
+    showToast('Task updated');
+  };
+
+  const addTaskComment: TroupeContextValue['addTaskComment'] = (taskId, text) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const nowLabel = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    mutateActiveTrip((t) => ({
+      ...t,
+      responsibilities: t.responsibilities.map((task) => {
+        if (task.id !== taskId) return task;
+        const nextComment = {
+          id: `tcmt-${Date.now()}`,
+          authorId: currentMember.id,
+          authorName: currentMember.name.split(' ')[0],
+          authorAvatar: currentMember.avatarUrl,
+          text: trimmed,
+          createdAt: nowLabel,
+        };
+        return {
+          ...task,
+          comments: [...(task.comments ?? []), nextComment],
+        };
+      }),
+    }));
+  };
+
+  const cycleTaskStatus = (taskId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      responsibilities: t.responsibilities.map((task) => {
+        if (task.id !== taskId) return task;
+        const next: ResponsibilityTask['status'] =
+          task.status === 'todo'
+            ? 'in_progress'
+            : task.status === 'in_progress'
+              ? 'done'
+              : 'todo';
+        return { ...task, status: next };
+      }),
+    }));
+  };
+
+  const deleteTask = (taskId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      responsibilities: t.responsibilities.filter((task) => task.id !== taskId),
+    }));
+    showToast('Checklist item deleted');
+  };
+
+  const addReminder: TroupeContextValue['addReminder'] = (input) => {
+    const timeLabel = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const text = input.message.trim() || input.title.trim();
+    const firstName = currentMember.name.split(' ')[0];
+    const newAnnouncement = {
+      id: `ann-${Date.now()}`,
+      authorName: firstName,
+      authorAvatar: currentMember.avatarUrl,
+      authorEmoji: currentMember.emoji,
+      message: text,
+      sentAt: `Just now · ${timeLabel}`,
+      reactions: {},
+      comments: [],
+    };
+    mutateActiveTrip((t) => {
+      const existingList =
+        t.announcements && t.announcements.length > 0
+          ? t.announcements
+          : t.announcement
+            ? [t.announcement]
+            : [];
+      return {
+        ...t,
+        announcement: newAnnouncement,
+        announcements: [newAnnouncement, ...existingList],
+        reminders: [
+          { ...input, id: `rem-${Date.now()}`, isRead: false },
+          ...t.reminders,
+        ],
+      };
+    });
+    showToast(`Announcement posted: "${text}"`);
+  };
+
+  const clearAnnouncement = () => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      announcement: undefined,
+    }));
+  };
+
+  const toggleAnnouncementReaction = (emoji: string, announcementId?: string) => {
+    mutateActiveTrip((t) => {
+      const updateAnn = (ann: Trip['announcement']) => {
+        if (!ann) return ann;
+        if (announcementId && ann.id && ann.id !== announcementId) return ann;
+        const reactions = { ...(ann.reactions ?? {}) };
+        const current = reactions[emoji] ?? [];
+        reactions[emoji] = current.includes(currentMember.id)
+          ? current.filter((id) => id !== currentMember.id)
+          : [...current, currentMember.id];
+        return { ...ann, reactions };
+      };
+      const nextList = (
+        t.announcements && t.announcements.length > 0
+          ? t.announcements
+          : t.announcement
+            ? [t.announcement]
+            : []
+      ).map((a) => updateAnn(a)!);
+      return {
+        ...t,
+        announcement: t.announcement ? updateAnn(t.announcement) : undefined,
+        announcements: nextList,
+      };
+    });
+  };
+
+  const addAnnouncementComment = (text: string, announcementId?: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const timeLabel = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const newComment: DiscussionComment = {
+      id: `acmt-${Date.now()}`,
+      authorId: currentMember.id,
+      authorName: currentMember.name.split(' ')[0],
+      authorRole: currentMember.role,
+      authorAvatar: currentMember.avatarUrl,
+      authorEmoji: currentMember.emoji,
+      text: trimmed,
+      createdAt: timeLabel,
+    };
+    mutateActiveTrip((t) => {
+      const appendComment = (ann: Trip['announcement']) => {
+        if (!ann) return ann;
+        if (announcementId && ann.id && ann.id !== announcementId) return ann;
+        return { ...ann, comments: [...(ann.comments ?? []), newComment] };
+      };
+      const nextList = (
+        t.announcements && t.announcements.length > 0
+          ? t.announcements
+          : t.announcement
+            ? [t.announcement]
+            : []
+      ).map((a) => appendComment(a)!);
+      return {
+        ...t,
+        announcement: t.announcement ? appendComment(t.announcement) : undefined,
+        announcements: nextList,
+      };
+    });
+  };
+
+  const addDiscussionComment = (text: string, suggestionId?: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const timeLabel = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const newComment: DiscussionComment = {
+      id: `cmt-${Date.now()}`,
+      suggestionId,
+      authorId: currentMember.id,
+      authorName: currentMember.name,
+      authorRole: currentMember.role,
+      authorAvatar: currentMember.avatarUrl,
+      authorEmoji: currentMember.emoji,
+      text: trimmed,
+      createdAt: `Just now · ${timeLabel}`,
+    };
+    mutateActiveTrip((t) => ({
+      ...t,
+      comments: [newComment, ...(t.comments ?? [])],
+    }));
+    showToast('Comment posted');
+  };
+
+  const deleteDiscussionComment = (commentId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      comments: (t.comments ?? []).filter((c) => c.id !== commentId),
+    }));
+    showToast('Comment deleted');
+  };
+
+  const toggleReminderRead = (reminderId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      reminders: t.reminders.map((r) =>
+        r.id === reminderId ? { ...r, isRead: !r.isRead } : r
+      ),
+    }));
+  };
+
+  const deleteReminder = (reminderId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      reminders: t.reminders.filter((r) => r.id !== reminderId),
+    }));
+    showToast('Reminder deleted');
+  };
+
+  const value: TroupeContextValue = {
+    trips,
+    activeTrip,
+    activeTripId,
+    setActiveTripId,
+    currentRole,
+    currentMember,
+    toggleRole,
+    setRole: setCurrentRole,
+    isAuthenticated,
+    authUser,
+    firebaseReady: isFirebaseConfigured,
+    signInDemo,
+    signOut,
+    toast,
+    showToast,
+    createTrip,
+    updateTripDetails,
+    deleteTrip,
+    addItineraryStop,
+    updateItineraryStop,
+    reorderItineraryStops,
+    deleteItineraryStop,
+    addSuggestion,
+    addPoll,
+    togglePollVote,
+    togglePollDownvote,
+    togglePollStatus,
+    deletePoll,
+    toggleVote,
+    toggleDownvote,
+    approveSuggestion,
+    declineSuggestion,
+    deleteSuggestion,
+    markPaymentSubmitted,
+    confirmPayment,
+    rejectPayment,
+    deletePayment,
+    addExpense,
+    updateExpense,
+    deleteExpense,
+    addPersonalExpense,
+    updatePersonalExpense,
+    deletePersonalExpense,
+    settleMyExpenses,
+    paySettlementInstallment,
+    reopenSettlement,
+    deleteSettlement,
+    promoteMember,
+    removeMember,
+    inviteMember,
+    updateCurrentProfile,
+    addTask,
+    updateTask,
+    addTaskComment,
+    cycleTaskStatus,
+    deleteTask,
+    addReminder,
+    toggleReminderRead,
+    deleteReminder,
+    clearAnnouncement,
+    toggleAnnouncementReaction,
+    addAnnouncementComment,
+    addDiscussionComment,
+    deleteDiscussionComment,
+  };
+
+  return <TroupeContext.Provider value={value}>{children}</TroupeContext.Provider>;
+};
+
+export function useTroupe() {
+  const ctx = useContext(TroupeContext);
+  if (!ctx) throw new Error('useTroupe must be used inside TroupeProvider');
+  return ctx;
+}

@@ -1,0 +1,236 @@
+export type Role = 'admin' | 'member';
+
+export type PaymentStatus = 'paid' | 'pending' | 'review' | 'overdue';
+
+export interface Member {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  role: Role;
+  avatarUrl?: string;
+  emoji?: string;
+  initials: string;
+  initialsBg?: 'tertiary' | 'primary';
+  joinedAt: string;
+  paymentStatus: PaymentStatus;
+  paymentNote: string;
+  amountPaid: number;
+  amountDue: number;
+  totalShare: number;
+  expenseBalance: number; // positive = owed to them, negative = they owe
+}
+
+export type StopCategory =
+  | 'flight'
+  | 'train'
+  | 'bus'
+  | 'ferry'
+  | 'stay'
+  | 'food'
+  | 'must_see'
+  | 'activity';
+
+export interface ItineraryStop {
+  id: string;
+  dayKey: string;
+  dayLabel: string;
+  timeLabel: string;
+  title: string;
+  location: string;
+  category?: StopCategory;
+  notes?: string;
+  metaTag?: string;
+  status: 'confirmed' | 'pending';
+  locked?: boolean;
+  addedByName: string;
+  addedByRole: Role;
+  addedByAvatar?: string;
+  order: number;
+}
+
+export interface Poll {
+  id: string;
+  question: string;
+  description?: string;
+  createdById: string;
+  createdByName: string;
+  createdByAvatar?: string;
+  createdAt: string;
+  status: 'open' | 'closed';
+  votes: string[]; // member IDs who voted up / yes
+  downvotes?: string[]; // member IDs who voted down / no
+}
+
+export interface Suggestion {
+  id: string;
+  title: string;
+  description: string;
+  linkUrl: string;
+  dayLabel: string;
+  category: 'activity' | 'dining' | 'stay' | 'transport';
+  status: 'pending' | 'approved' | 'declined';
+  suggestedById: string;
+  suggestedByName: string;
+  suggestedByAvatar?: string;
+  votes: string[]; // member IDs who voted up
+  downvotes?: string[]; // member IDs who voted down
+}
+
+export interface PaymentItem {
+  id: string;
+  memberId: string;
+  memberName: string;
+  memberAvatar?: string;
+  title: string;
+  subtitle: string;
+  dueDate: string;
+  amount: number;
+  status: PaymentStatus;
+  receiptName?: string;
+  receiptUrl?: string;
+  submittedAt?: string;
+  confirmedAt?: string;
+}
+
+export interface ExpenseItem {
+  id: string;
+  title: string;
+  amount: number;
+  paidById: string;
+  paidByName: string;
+  splitMemberIds: string[];
+  splitAmounts?: Record<string, number>;
+  dateLabel: string;
+  category:
+    | 'flight'
+    | 'accommodation'
+    | 'dining'
+    | 'transport'
+    | 'shopping'
+    | 'activities'
+    | 'other'
+    | 'groceries'
+    | 'beach';
+  status: 'pending' | 'paid';
+  itineraryStopId?: string;
+  itineraryStopTitle?: string;
+  notes?: string;
+}
+
+export interface TaskComment {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorAvatar?: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface ResponsibilityTask {
+  id: string;
+  title: string;
+  description: string;
+  assigneeId: string;
+  assigneeName: string;
+  assigneeAvatar?: string;
+  dueDate: string;
+  status: 'todo' | 'in_progress' | 'done';
+  category: 'booking' | 'packing' | 'transport' | 'food';
+  comments?: TaskComment[];
+}
+
+export interface ReminderItem {
+  id: string;
+  title: string;
+  message: string;
+  dateLabel: string;
+  type: 'payment' | 'travel' | 'task';
+  targetAudience: 'all' | 'admins' | 'unpaid';
+  isRead: boolean;
+}
+
+export interface InstallmentRecord {
+  id: string;
+  amount: number;
+  dateLabel: string;
+  proofName?: string;
+  proofDataUrl?: string;
+}
+
+export interface PersonalExpenseItem {
+  id: string;
+  memberId: string;
+  title: string;
+  amount: number;
+  dateLabel: string;
+  category: 'shopping' | 'food' | 'transport' | 'souvenirs' | 'other';
+  itineraryStopTitle?: string;
+  notes?: string;
+}
+
+export interface SettlementItem {
+  id: string;
+  fromMemberId: string;
+  fromMemberName: string;
+  toMemberId: string;
+  toMemberName: string;
+  reason: string;
+  totalAmount: number;
+  paidAmount: number;
+  installmentPlan?: number;
+  installments: InstallmentRecord[];
+  status: 'pending' | 'in_progress' | 'paid';
+}
+
+export interface TripAnnouncement {
+  id?: string;
+  authorName: string;
+  authorAvatar?: string;
+  authorEmoji?: string;
+  message: string;
+  sentAt: string;
+  reactions?: Record<string, string[]>;
+  comments?: DiscussionComment[];
+}
+
+export interface DiscussionComment {
+  id: string;
+  suggestionId?: string;
+  authorId: string;
+  authorName: string;
+  authorRole: Role;
+  authorAvatar?: string;
+  authorEmoji?: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface Trip {
+  id: string;
+  title: string;
+  destination: string;
+  dateRange: string;
+  startDate: string;
+  endDate: string;
+  daysLeft: number;
+  status: 'confirmed' | 'planning' | 'completed';
+  coverImageUrl: string;
+  inviteCode: string;
+  hostId: string;
+  hostName: string;
+  totalExpected: number;
+  announcement?: TripAnnouncement;
+  announcements?: TripAnnouncement[];
+  members: Member[];
+  itinerary: ItineraryStop[];
+  suggestions: Suggestion[];
+  polls?: Poll[];
+  payments: PaymentItem[];
+  expenses: ExpenseItem[];
+  personalExpenses: PersonalExpenseItem[];
+  settlements: SettlementItem[];
+  responsibilities: ResponsibilityTask[];
+  reminders: ReminderItem[];
+  comments?: DiscussionComment[];
+}
