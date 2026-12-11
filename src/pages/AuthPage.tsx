@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '../lib/firebase';
 import { supabase } from '../lib/supabase';
+import { recordSignupToGoogleSheet } from '../lib/googleSheets';
 import { useTroupe } from '../context/TroupeContext';
 
 export const AuthPage: React.FC = () => {
@@ -10,6 +11,8 @@ export const AuthPage: React.FC = () => {
   const { activeTrip, signInDemo, showToast } = useTroupe();
   const [method, setMethod] = useState<'email' | 'phone'>('email');
   const [step, setStep] = useState<1 | 2>(1);
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [contact, setContact] = useState('');
   const [code, setCode] = useState('');
   const [isLoginMode, setIsLoginMode] = useState(false);
@@ -28,6 +31,10 @@ export const AuthPage: React.FC = () => {
     const trimmed = contact.trim();
 
     if (method === 'email') {
+      if (!isLoginMode && (!firstName.trim() || !lastName.trim())) {
+        setErrorMsg('Please enter your first and last name.');
+        return;
+      }
       if (!trimmed || !trimmed.includes('@')) {
         setErrorMsg('Please enter a valid email address.');
         return;
@@ -38,6 +45,12 @@ export const AuthPage: React.FC = () => {
           email: trimmed,
           options: {
             shouldCreateUser: true,
+            data: !isLoginMode
+              ? {
+                  first_name: firstName.trim(),
+                  last_name: lastName.trim(),
+                }
+              : undefined,
           },
         });
         setLoading(false);
@@ -80,12 +93,31 @@ export const AuthPage: React.FC = () => {
         setErrorMsg(error.message);
         return;
       }
-      signInDemo(data.user?.email ?? trimmedContact);
+      const verifiedEmail = data.user?.email ?? trimmedContact;
+      if (firstName.trim() || lastName.trim()) {
+        void recordSignupToGoogleSheet({
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          email: verifiedEmail,
+        });
+      }
+      signInDemo(
+        firstName.trim() && lastName.trim()
+          ? `${firstName.trim()} ${lastName.trim()}`
+          : verifiedEmail
+      );
       showToast('Email verified!');
       navigate(isLoginMode ? '/trips' : '/trips/new');
       return;
     }
 
+    if (method === 'email' && trimmedContact) {
+      void recordSignupToGoogleSheet({
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: trimmedContact,
+      });
+    }
     signInDemo(trimmedContact || (method === 'phone' ? '+1 (555) 234-5678' : 'maya@troupe.app'));
     navigate(isLoginMode ? '/trips' : '/trips/new');
   };
@@ -179,6 +211,45 @@ export const AuthPage: React.FC = () => {
                     Phone
                   </button>
                 </div>
+
+                {method === 'email' && !isLoginMode && (
+                  <div className="grid grid-cols-2 gap-sm">
+                    <div className="flex flex-col gap-xs">
+                      <label
+                        htmlFor="first-name-input"
+                        className="font-label text-label-lg text-on-surface"
+                      >
+                        First name
+                      </label>
+                      <input
+                        id="first-name-input"
+                        type="text"
+                        autoComplete="given-name"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        placeholder="Maya"
+                        className="w-full min-h-[48px] px-md py-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-body text-body-lg placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-xs">
+                      <label
+                        htmlFor="last-name-input"
+                        className="font-label text-label-lg text-on-surface"
+                      >
+                        Last name
+                      </label>
+                      <input
+                        id="last-name-input"
+                        type="text"
+                        autoComplete="family-name"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        placeholder="Lin"
+                        className="w-full min-h-[48px] px-md py-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-body text-body-lg placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex flex-col gap-sm">
                   <label
