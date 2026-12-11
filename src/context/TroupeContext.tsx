@@ -556,10 +556,18 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const joinTripByCode = async (inviteCode: string): Promise<Trip | null> => {
     const cleaned = inviteCode.trim().toUpperCase();
-    if (!cleaned || !currentUserEmail) return null;
-    const normalizedEmail = currentUserEmail.trim().toLowerCase();
+    let fallbackEmail: string | null = null;
+    let fallbackName: string | null = null;
+    try {
+      fallbackEmail = localStorage.getItem(AUTH_EMAIL_KEY);
+      fallbackName = localStorage.getItem(AUTH_NAME_KEY);
+    } catch {
+      // ignore
+    }
+    const normalizedEmail = (currentUserEmail || fallbackEmail || '').trim().toLowerCase();
+    if (!cleaned || !normalizedEmail) return null;
     const displayName =
-      currentUserName?.trim() ||
+      (currentUserName || fallbackName)?.trim() ||
       (normalizedEmail.includes('@') ? normalizedEmail.split('@')[0] : normalizedEmail);
     const initials = displayName
       .split(/\s+/)
