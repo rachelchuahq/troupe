@@ -17,6 +17,7 @@ export const AuthPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState('');
+  const [challengeToken, setChallengeToken] = useState<string | null>(null);
   const [isLoginMode, setIsLoginMode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -45,11 +46,53 @@ export const AuthPage: React.FC = () => {
     navigate(nextRoute || (isLoginMode ? '/trips' : '/trips/new'));
   };
 
+  const sendVercelOtp = async (trimmedEmail: string): Promise<'sent' | 'unavailable' | 'error'> => {
+    try {
+      const res = await fetch('/api/otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send',
+          email: trimmedEmail,
+          firstName: firstName.trim(),
+        }),
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        return 'unavailable';
+      }
+      const data = (await res.json()) as { ok?: boolean; challengeToken?: string; error?: string };
+      if (!res.ok || !data.ok || !data.challengeToken) {
+        if (res.status === 404) return 'unavailable';
+        setErrorMsg(data.error || 'Could not send verification code.');
+        return 'error';
+      }
+      setChallengeToken(data.challengeToken);
+      return 'sent';
+    } catch {
+      return 'unavailable';
+    }
+  };
+
   const resendSignupCode = async () => {
     setErrorMsg(null);
     const trimmed = contact.trim();
-    if (!supabase) return;
     setLoading(true);
+    const otpStatus = await sendVercelOtp(trimmed);
+    if (otpStatus === 'sent') {
+      setLoading(false);
+      setResendCooldown(60);
+      showToast(`Verification code resent to ${trimmed}`);
+      return;
+    }
+    if (otpStatus === 'error') {
+      setLoading(false);
+      return;
+    }
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email: trimmed,
@@ -109,6 +152,20 @@ export const AuthPage: React.FC = () => {
         return;
       }
 
+      // Sign up: send 6-digit verification code via Vercel /api/otp first
+      const otpStatus = await sendVercelOtp(trimmedEmail);
+      if (otpStatus === 'sent') {
+        setLoading(false);
+        showToast(`Verification code sent to ${trimmedEmail}`);
+        setStep(2);
+        setResendCooldown(60);
+        return;
+      }
+      if (otpStatus === 'error') {
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase.auth.signUp({
         email: trimmedEmail,
         password,
@@ -156,6 +213,76 @@ export const AuthPage: React.FC = () => {
     setErrorMsg(null);
     const trimmedContact = contact.trim();
     const trimmedCode = code.trim();
+
+    if (challengeToken) {
+      if (trimmedCode.length < 6) {
+        setErrorMsg('Please enter the 6-digit verification code from your email.');
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await fetch('/api/otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'verify',
+            email: trimmedContact,
+            code: trimmedCode,
+            challengeToken,
+          }),
+        });
+        const verifyData = (await res.json()) as { ok?: boolean; error?: string };
+        if (!res.ok || !verifyData.ok) {
+          setLoading(false);
+          setErrorMsg(verifyData.error || 'Invalid or expired verification code.');
+          return;
+        }
+      } catch {
+        setLoading(false);
+        setErrorMsg('Could not verify code. Please try again.');
+        return;
+      }
+
+      if (supabase) {
+        const { data, error } = await supabase.auth.signUp({
+          email: trimmedContact,
+          password,
+          options: {
+            data: {
+              first_name: firstName.trim(),
+              last_name: lastName.trim(),
+            },
+          },
+        });
+        if (error) {
+          setLoading(false);
+          setErrorMsg(error.message);
+          return;
+        }
+        const verifiedEmail = data.user?.email ?? trimmedContact;
+        const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+        void recordSignupToGoogleSheet({
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          email: verifiedEmail,
+        });
+        setLoading(false);
+        showToast('Email verified!');
+        await finishAuthSuccess(verifiedEmail, fullName || undefined);
+        return;
+      }
+
+      const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+      void recordSignupToGoogleSheet({
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: trimmedContact,
+      });
+      setLoading(false);
+      showToast('Email verified!');
+      await finishAuthSuccess(trimmedContact, fullName || undefined);
+      return;
+    }
 
     if (supabase) {
       if (trimmedCode.length < 6) {
