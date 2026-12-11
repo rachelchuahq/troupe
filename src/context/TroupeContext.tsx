@@ -1485,11 +1485,12 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const initials = (
       (parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')
     ).toUpperCase();
+    const normalizedEmail = email.trim().toLowerCase();
     const newMember: Member = {
       id: `mem-${Date.now()}`,
       userId: `mem-${Date.now()}`,
       name: name.trim(),
-      email: email.trim(),
+      email: normalizedEmail,
       role: 'member',
       initials: initials || 'TR',
       initialsBg: 'tertiary',
@@ -1503,9 +1504,36 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
     mutateActiveTrip((t) => ({
       ...t,
+      memberEmails: Array.from(new Set([...(t.memberEmails ?? []), normalizedEmail])),
       members: [...t.members, newMember],
     }));
-    showToast(`Invited ${newMember.name} to ${activeTrip.title}`);
+
+    const inviteLink = `${window.location.origin}/auth?invite=${encodeURIComponent(activeTrip.inviteCode)}`;
+    void fetch('/api/send-invite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: normalizedEmail,
+        recipientName: newMember.name,
+        inviterName: currentMember.name,
+        tripTitle: activeTrip.title,
+        destination: activeTrip.destination,
+        dateRange: activeTrip.dateRange,
+        inviteCode: activeTrip.inviteCode,
+        inviteLink,
+      }),
+    })
+      .then(async (res) => {
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean };
+        if (res.ok && data.ok) {
+          showToast(`Invite email sent to ${normalizedEmail}`);
+        } else {
+          showToast(`Added ${newMember.name} to ${activeTrip.title}`);
+        }
+      })
+      .catch(() => {
+        showToast(`Added ${newMember.name} to ${activeTrip.title}`);
+      });
   };
 
   const updateCurrentProfile: TroupeContextValue['updateCurrentProfile'] = ({
