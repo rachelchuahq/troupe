@@ -151,6 +151,11 @@ export const MyTripsPage: React.FC = () => {
                       <p className="font-body text-body-md text-on-surface-variant tabular-nums">
                         {trip.dateRange} · {trip.destination}
                       </p>
+                      {trip.inviteCode && (
+                        <p className="font-mono text-mono-sm text-primary">
+                          Invite code: {trip.inviteCode}
+                        </p>
+                      )}
                     </div>
                   </div>
 

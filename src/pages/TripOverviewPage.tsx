@@ -187,6 +187,7 @@ export const TripOverviewPage: React.FC = () => {
     clearAnnouncement,
     toggleAnnouncementReaction,
     addAnnouncementComment,
+    showToast,
   } = useTroupe();
   const navigate = useNavigate();
 
@@ -502,6 +503,26 @@ export const TripOverviewPage: React.FC = () => {
               <p className="font-body text-body-md text-on-surface-variant tabular-nums">
                 {activeTrip.dateRange} · {activeTrip.destination}
               </p>
+              {activeTrip.inviteCode && (
+                <div className="flex items-center gap-xs pt-[2px]">
+                  <span className="inline-flex items-center px-sm py-[3px] rounded-sm bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-primary">
+                    Invite code: {activeTrip.inviteCode}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(activeTrip.inviteCode);
+                      showToast('Copied invite code');
+                    }}
+                    aria-label="Copy invite code"
+                    className="inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                      content_copy
+                    </span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {isAdmin && (
