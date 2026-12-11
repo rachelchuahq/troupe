@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { TroupeProvider } from './context/TroupeContext';
+import { TroupeProvider, useTroupe } from './context/TroupeContext';
 import { AuthPage } from './pages/AuthPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { MyTripsPage } from './pages/MyTripsPage';
@@ -21,6 +21,14 @@ import { RemindersPage } from './pages/RemindersPage';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { ProfilePage } from './pages/ProfilePage';
 
+const RequireAuth: React.FC<{ children: React.ReactElement }> = ({ children }) => {
+  const { isAuthenticated } = useTroupe();
+  if (!isAuthenticated) {
+    return <Navigate to="/welcome" replace />;
+  }
+  return children;
+};
+
 export const App: React.FC = () => {
   return (
     <TroupeProvider>
@@ -29,26 +37,26 @@ export const App: React.FC = () => {
           <Route path="/" element={<Navigate to="/welcome" replace />} />
           <Route path="/welcome" element={<OnboardingPage />} />
           <Route path="/auth" element={<AuthPage />} />
-          <Route path="/trips" element={<MyTripsPage />} />
-          <Route path="/trips/new" element={<CreateTripPage />} />
-          <Route path="/trip" element={<TripOverviewPage />} />
-          <Route path="/itinerary" element={<ItineraryPage />} />
-          <Route path="/itinerary/flight/:stopId" element={<FlightDetailsPage />} />
-          <Route path="/itinerary/stay/:stayId" element={<HotelDetailsPage />} />
-          <Route path="/suggestions" element={<SuggestionsPage />} />
+          <Route path="/trips" element={<RequireAuth><MyTripsPage /></RequireAuth>} />
+          <Route path="/trips/new" element={<RequireAuth><CreateTripPage /></RequireAuth>} />
+          <Route path="/trip" element={<RequireAuth><TripOverviewPage /></RequireAuth>} />
+          <Route path="/itinerary" element={<RequireAuth><ItineraryPage /></RequireAuth>} />
+          <Route path="/itinerary/flight/:stopId" element={<RequireAuth><FlightDetailsPage /></RequireAuth>} />
+          <Route path="/itinerary/stay/:stayId" element={<RequireAuth><HotelDetailsPage /></RequireAuth>} />
+          <Route path="/suggestions" element={<RequireAuth><SuggestionsPage /></RequireAuth>} />
           <Route path="/payments" element={<Navigate to="/expenses?tab=payments" replace />} />
-          <Route path="/expenses" element={<ExpensesPage />} />
-          <Route path="/expenses/new" element={<AddExpensePage />} />
-          <Route path="/expenses/:expenseId/edit" element={<AddExpensePage />} />
-          <Route path="/transactions" element={<TransactionsPage />} />
-          <Route path="/members" element={<MembersPage />} />
-          <Route path="/members/:memberId" element={<MemberDetailPage />} />
-          <Route path="/invite" element={<InvitePage />} />
-          <Route path="/responsibilities" element={<ResponsibilitiesPage />} />
-          <Route path="/reminders" element={<RemindersPage />} />
-          <Route path="/announcements" element={<AnnouncementsPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="*" element={<Navigate to="/trip" replace />} />
+          <Route path="/expenses" element={<RequireAuth><ExpensesPage /></RequireAuth>} />
+          <Route path="/expenses/new" element={<RequireAuth><AddExpensePage /></RequireAuth>} />
+          <Route path="/expenses/:expenseId/edit" element={<RequireAuth><AddExpensePage /></RequireAuth>} />
+          <Route path="/transactions" element={<RequireAuth><TransactionsPage /></RequireAuth>} />
+          <Route path="/members" element={<RequireAuth><MembersPage /></RequireAuth>} />
+          <Route path="/members/:memberId" element={<RequireAuth><MemberDetailPage /></RequireAuth>} />
+          <Route path="/invite" element={<RequireAuth><InvitePage /></RequireAuth>} />
+          <Route path="/responsibilities" element={<RequireAuth><ResponsibilitiesPage /></RequireAuth>} />
+          <Route path="/reminders" element={<RequireAuth><RemindersPage /></RequireAuth>} />
+          <Route path="/announcements" element={<RequireAuth><AnnouncementsPage /></RequireAuth>} />
+          <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+          <Route path="*" element={<Navigate to="/welcome" replace />} />
         </Routes>
       </BrowserRouter>
     </TroupeProvider>

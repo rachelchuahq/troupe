@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { onAuthStateChanged, signOut as firebaseSignOut, type User } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured } from '../lib/firebase';
-import { fetchTripsFromSupabase, supabase, upsertTripToSupabase } from '../lib/supabase';
+import { fetchTripByInviteCodeFromSupabase, fetchTripsFromSupabase, supabase, upsertTripToSupabase } from '../lib/supabase';
 import { INITIAL_TRIPS } from '../data/seedData';
 import { computeDaysLeft, formatDateRange, generateTripDays } from '../lib/dateUtils';
 import type {
@@ -21,6 +21,52 @@ import type {
 } from '../types/troupe';
 
 const STORAGE_KEY = 'troupe_state_v1';
+const AUTH_EMAIL_KEY = 'troupe_user_email';
+const AUTH_NAME_KEY = 'troupe_user_name';
+
+const EMPTY_TRIP_FALLBACK: Trip = {
+  id: 'no-trip',
+  title: 'No trip selected',
+  destination: '',
+  dateRange: '',
+  startDate: '2026-01-01',
+  endDate: '2026-01-01',
+  daysLeft: 0,
+  status: 'planning',
+  coverImageUrl: '',
+  inviteCode: '',
+  hostId: 'self',
+  hostName: 'You',
+  totalExpected: 0,
+  members: [
+    {
+      id: 'self',
+      userId: 'self',
+      name: 'Traveler',
+      email: '',
+      role: 'admin',
+      emoji: '🧭',
+      initials: 'TR',
+      joinedAt: 'Just now',
+      paymentStatus: 'paid',
+      paymentNote: '',
+      amountPaid: 0,
+      amountDue: 0,
+      totalShare: 0,
+      expenseBalance: 0,
+    },
+  ],
+  itinerary: [],
+  suggestions: [],
+  polls: [],
+  payments: [],
+  expenses: [],
+  personalExpenses: [],
+  settlements: [],
+  responsibilities: [],
+  reminders: [],
+  comments: [],
+};
 
 interface TroupeContextValue {
   trips: Trip[];
@@ -32,10 +78,13 @@ interface TroupeContextValue {
   toggleRole: () => void;
   setRole: (role: Role) => void;
   isAuthenticated: boolean;
+  currentUserEmail: string | null;
+  currentUserName: string | null;
   authUser: User | null;
   firebaseReady: boolean;
-  signInDemo: (contact: string) => void;
+  signInDemo: (contact: string, displayName?: string) => void;
   signOut: () => Promise<void>;
+  joinTripByCode: (inviteCode: string) => Promise<Trip | null>;
   toast: string | null;
   showToast: (msg: string) => void;
 
@@ -267,7 +316,27 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const [activeTripId, setActiveTripId] = useState<string>(trips[0]?.id ?? 'amalfi-2026');
   const [currentRole, setCurrentRole] = useState<Role>('admin');
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
+  const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(AUTH_EMAIL_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const [currentUserName, setCurrentUserName] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(AUTH_NAME_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    try {
+      return Boolean(localStorage.getItem(AUTH_EMAIL_KEY));
+    } catch {
+      return false;
+    }
+  });
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -313,24 +382,48 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (!auth) return;
     const unsub = onAuthStateChanged(auth, (user) => {
       setAuthUser(user);
-      if (user) setIsAuthenticated(true);
+      if (user?.email) {
+        const normalized = user.email.trim().toLowerCase();
+        setCurrentUserEmail(normalized);
+        if (user.displayName) setCurrentUserName(user.displayName);
+        try {
+          localStorage.setItem(AUTH_EMAIL_KEY, normalized);
+          if (user.displayName) localStorage.setItem(AUTH_NAME_KEY, user.displayName);
+        } catch {
+          // ignore
+        }
+        setIsAuthenticated(true);
+      }
     });
     return unsub;
   }, []);
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session?.user) {
-        setIsAuthenticated(true);
+    const syncSupabaseSession = (user: { email?: string; user_metadata?: Record<string, unknown> } | null | undefined) => {
+      if (!user?.email) return;
+      const normalized = user.email.trim().toLowerCase();
+      const first = typeof user.user_metadata?.first_name === 'string' ? user.user_metadata.first_name : '';
+      const last = typeof user.user_metadata?.last_name === 'string' ? user.user_metadata.last_name : '';
+      const fullName = `${first} ${last}`.trim();
+      setCurrentUserEmail(normalized);
+      if (fullName) setCurrentUserName(fullName);
+      try {
+        localStorage.setItem(AUTH_EMAIL_KEY, normalized);
+        if (fullName) localStorage.setItem(AUTH_NAME_KEY, fullName);
+      } catch {
+        // ignore
       }
+      setIsAuthenticated(true);
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      syncSupabaseSession(data.session?.user);
     });
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        setIsAuthenticated(true);
-      }
+      syncSupabaseSession(session?.user);
     });
     return () => {
       subscription.unsubscribe();
@@ -344,21 +437,38 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }, 2800);
   };
 
+  const visibleTrips = useMemo(() => {
+    if (!isAuthenticated || !currentUserEmail) return [];
+    const normalized = currentUserEmail.trim().toLowerCase();
+    return trips.filter((t) => {
+      if (t.ownerEmail?.toLowerCase() === normalized) return true;
+      if (t.memberEmails?.some((e) => e.toLowerCase() === normalized)) return true;
+      if (t.members.some((m) => m.email?.toLowerCase() === normalized)) return true;
+      return false;
+    });
+  }, [trips, isAuthenticated, currentUserEmail]);
+
   const activeTrip = useMemo(
-    () => trips.find((t) => t.id === activeTripId) ?? trips[0] ?? INITIAL_TRIPS[0],
-    [trips, activeTripId]
+    () => visibleTrips.find((t) => t.id === activeTripId) ?? visibleTrips[0] ?? EMPTY_TRIP_FALLBACK,
+    [visibleTrips, activeTripId]
   );
 
   const currentMember = useMemo(() => {
+    if (currentUserEmail) {
+      const normalized = currentUserEmail.trim().toLowerCase();
+      const matched = activeTrip.members.find((m) => m.email?.toLowerCase() === normalized);
+      if (matched) return matched;
+    }
     if (currentRole === 'admin') {
-      return activeTrip.members.find((m) => m.role === 'admin') ?? activeTrip.members[0];
+      return activeTrip.members.find((m) => m.role === 'admin') ?? activeTrip.members[0] ?? EMPTY_TRIP_FALLBACK.members[0];
     }
     return (
       activeTrip.members.find((m) => m.id === 'leo') ??
       activeTrip.members.find((m) => m.role === 'member') ??
-      activeTrip.members[0]
+      activeTrip.members[0] ??
+      EMPTY_TRIP_FALLBACK.members[0]
     );
-  }, [activeTrip, currentRole]);
+  }, [activeTrip, currentRole, currentUserEmail]);
 
   const syncTripToFirestore = async (trip: Trip) => {
     if (!db || !authUser) return;
@@ -407,9 +517,22 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   };
 
-  const signInDemo = (contact: string) => {
+  const signInDemo = (contact: string, displayName?: string) => {
+    const normalized = (contact || 'maya@troupe.app').trim().toLowerCase();
+    const resolvedName =
+      displayName?.trim() ||
+      (normalized.includes('@') ? normalized.split('@')[0] : contact.trim()) ||
+      'Traveler';
+    setCurrentUserEmail(normalized);
+    setCurrentUserName(resolvedName);
+    try {
+      localStorage.setItem(AUTH_EMAIL_KEY, normalized);
+      localStorage.setItem(AUTH_NAME_KEY, resolvedName);
+    } catch {
+      // ignore
+    }
     setIsAuthenticated(true);
-    showToast(`Signed in as ${contact || 'Maya Lin'}`);
+    showToast(`Signed in as ${resolvedName}`);
   };
 
   const signOut = async () => {
@@ -419,8 +542,81 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (supabase) {
       await supabase.auth.signOut();
     }
+    try {
+      localStorage.removeItem(AUTH_EMAIL_KEY);
+      localStorage.removeItem(AUTH_NAME_KEY);
+    } catch {
+      // ignore
+    }
+    setCurrentUserEmail(null);
+    setCurrentUserName(null);
     setIsAuthenticated(false);
     showToast('Signed out');
+  };
+
+  const joinTripByCode = async (inviteCode: string): Promise<Trip | null> => {
+    const cleaned = inviteCode.trim().toUpperCase();
+    if (!cleaned || !currentUserEmail) return null;
+    const normalizedEmail = currentUserEmail.trim().toLowerCase();
+    const displayName =
+      currentUserName?.trim() ||
+      (normalizedEmail.includes('@') ? normalizedEmail.split('@')[0] : normalizedEmail);
+    const initials = displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? '')
+      .join('') || 'TR';
+
+    let target = trips.find((t) => t.inviteCode.toUpperCase() === cleaned) ?? null;
+    if (!target) {
+      target = await fetchTripByInviteCodeFromSupabase(cleaned);
+    }
+    if (!target) return null;
+
+    const alreadyMember = target.members.some(
+      (m) => m.email?.toLowerCase() === normalizedEmail
+    );
+    const updatedMemberEmails = Array.from(
+      new Set([...(target.memberEmails ?? []), normalizedEmail])
+    );
+    const updatedMembers: Member[] = alreadyMember
+      ? target.members
+      : [
+          ...target.members,
+          {
+            id: `member-${Date.now()}`,
+            userId: `user-${Date.now()}`,
+            name: displayName,
+            email: normalizedEmail,
+            role: 'member',
+            emoji: '🧳',
+            initials,
+            joinedAt: 'Just now',
+            paymentStatus: 'pending',
+            paymentNote: 'Joined via invite code',
+            amountPaid: 0,
+            amountDue: 0,
+            totalShare: 0,
+            expenseBalance: 0,
+          },
+        ];
+
+    const updatedTrip: Trip = {
+      ...target,
+      memberEmails: updatedMemberEmails,
+      members: updatedMembers,
+    };
+
+    setTrips((prev) => {
+      const exists = prev.some((t) => t.id === updatedTrip.id);
+      return exists
+        ? prev.map((t) => (t.id === updatedTrip.id ? updatedTrip : t))
+        : [updatedTrip, ...prev];
+    });
+    void upsertTripToSupabase(updatedTrip);
+    setActiveTripId(updatedTrip.id);
+    return updatedTrip;
   };
 
   const createTrip: TroupeContextValue['createTrip'] = ({
@@ -434,6 +630,17 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const dateRange = formatDateRange(startDate, endDate);
     const daysLeft = Math.max(0, computeDaysLeft(startDate));
     const codePrefix = title.replace(/[^A-Za-z]/g, '').slice(0, 6).toUpperCase() || 'TROUPE';
+    const hostEmail = (currentUserEmail ?? '').trim().toLowerCase();
+    const hostDisplayName =
+      currentUserName?.trim() ||
+      (hostEmail.includes('@') ? hostEmail.split('@')[0] : hostEmail) ||
+      'Trip Host';
+    const hostInitials = hostDisplayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? '')
+      .join('') || 'TH';
 
     const newTrip: Trip = {
       id,
@@ -447,13 +654,21 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       coverImageUrl:
         'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
       inviteCode: `${codePrefix}-${Math.floor(10 + Math.random() * 89)}`,
-      hostId: currentMember.id,
-      hostName: currentMember.name,
+      hostId: hostEmail || currentMember.id,
+      hostName: hostDisplayName,
+      ownerEmail: hostEmail || undefined,
+      memberEmails: hostEmail ? [hostEmail] : [],
       totalExpected: totalExpected || 0,
       members: [
         {
-          ...currentMember,
+          id: `host-${Date.now()}`,
+          userId: hostEmail || 'host',
+          name: hostDisplayName,
+          email: hostEmail,
           role: 'admin',
+          emoji: '🦊',
+          initials: hostInitials,
+          joinedAt: 'Just now',
           paymentStatus: 'paid',
           paymentNote: 'Trip host · You',
           amountPaid: 0,
@@ -1570,7 +1785,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const value: TroupeContextValue = {
-    trips,
+    trips: visibleTrips,
     activeTrip,
     activeTripId,
     setActiveTripId,
@@ -1579,10 +1794,13 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     toggleRole,
     setRole: setCurrentRole,
     isAuthenticated,
+    currentUserEmail,
+    currentUserName,
     authUser,
     firebaseReady: isFirebaseConfigured,
     signInDemo,
     signOut,
+    joinTripByCode,
     toast,
     showToast,
     createTrip,

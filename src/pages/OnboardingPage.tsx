@@ -259,7 +259,7 @@ const ScreenFiveIllustration: React.FC = () => (
 
 export const OnboardingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { activeTrip } = useTroupe();
+  const { isAuthenticated, joinTripByCode, showToast } = useTroupe();
   const [index, setIndex] = useState(0);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [inviteInput, setInviteInput] = useState('');
@@ -294,10 +294,32 @@ export const OnboardingPage: React.FC = () => {
     else if (e.key === 'ArrowLeft') goPrev();
   };
 
-  const handleJoinSubmit = (e: React.FormEvent) => {
+  const handleJoinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const raw = inviteInput.trim();
+    if (!raw) return;
+    let code = raw;
+    try {
+      if (raw.includes('invite=')) {
+        const url = new URL(raw.startsWith('http') ? raw : `https://troupe.app/${raw}`);
+        code = url.searchParams.get('invite') ?? raw;
+      }
+    } catch {
+      // keep raw
+    }
     setShowJoinModal(false);
-    navigate('/auth');
+    if (isAuthenticated) {
+      const joined = await joinTripByCode(code);
+      if (joined) {
+        showToast(`Joined ${joined.title}`);
+        navigate('/trip');
+      } else {
+        showToast(`Invite code "${code}" not found`);
+      }
+      return;
+    }
+    sessionStorage.setItem('troupe_pending_invite', code);
+    navigate(`/auth?invite=${encodeURIComponent(code)}`);
   };
 
   return (
@@ -394,7 +416,7 @@ export const OnboardingPage: React.FC = () => {
             <div className="w-full flex flex-col items-center gap-3">
               <button
                 type="button"
-                onClick={() => navigate('/trips/new')}
+                onClick={() => navigate(isAuthenticated ? '/trips/new' : '/auth?next=/trips/new')}
                 className="w-full min-h-[54px] rounded-2xl bg-[#1B4332] text-[#FAF6EE] font-label text-[16px] font-semibold hover:bg-[#2D6A4F] active:scale-[0.98] transition-all"
               >
                 Create a trip
@@ -445,7 +467,7 @@ export const OnboardingPage: React.FC = () => {
                 type="text"
                 value={inviteInput}
                 onChange={(e) => setInviteInput(e.target.value)}
-                placeholder={`e.g. ${activeTrip.inviteCode}`}
+                placeholder="e.g. TROUPE-26"
                 className="w-full min-h-[48px] px-4 rounded-xl bg-white border border-[#D6CCB8] text-[#1B4332] placeholder:text-[#847A6A] focus:outline-none focus:border-[#1B4332]"
               />
               <button

@@ -7,7 +7,7 @@ import { useTroupe } from '../context/TroupeContext';
 import { formatCountdownLabel } from '../lib/dateUtils';
 
 export const MyTripsPage: React.FC = () => {
-  const { trips, activeTripId, setActiveTripId, deleteTrip, showToast } = useTroupe();
+  const { trips, activeTripId, setActiveTripId, joinTripByCode, deleteTrip, showToast } = useTroupe();
   const navigate = useNavigate();
   const [joinCode, setJoinCode] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -17,17 +17,16 @@ export const MyTripsPage: React.FC = () => {
     navigate('/trip');
   };
 
-  const handleJoinByCode = (e: React.FormEvent) => {
+  const handleJoinByCode = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = joinCode.trim().toUpperCase();
     if (!cleaned) return;
-    const match = trips.find((t) => t.inviteCode.toUpperCase() === cleaned);
+    const match = await joinTripByCode(cleaned);
     if (match) {
-      setActiveTripId(match.id);
       showToast(`Joined ${match.title}`);
       navigate('/trip');
     } else {
-      showToast(`Invite code "${cleaned}" not found (try AMALFI-26)`);
+      showToast(`Invite code "${cleaned}" not found`);
     }
   };
 
@@ -60,7 +59,7 @@ export const MyTripsPage: React.FC = () => {
         <div className="flex flex-col gap-xs">
           <h2 className="font-body text-title-md text-on-surface">Join with invite code</h2>
           <p className="font-body text-body-sm text-on-surface-variant">
-            Enter a code shared by your trip host (e.g. <span className="font-mono">AMALFI-26</span>).
+            Enter a code shared by your trip host.
           </p>
         </div>
         <div className="flex items-center gap-sm">
@@ -68,7 +67,7 @@ export const MyTripsPage: React.FC = () => {
             type="text"
             value={joinCode}
             onChange={(e) => setJoinCode(e.target.value)}
-            placeholder="AMALFI-26"
+            placeholder="Enter invite code"
             className="flex-1 min-h-[44px] px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-mono text-mono-sm uppercase placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
           />
           <button

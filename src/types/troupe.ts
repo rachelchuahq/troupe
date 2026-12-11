@@ -274,6 +274,8 @@ export interface Trip {
   inviteCode: string;
   hostId: string;
   hostName: string;
+  ownerEmail?: string;
+  memberEmails?: string[];
   totalExpected: number;
   announcement?: TripAnnouncement;
   announcements?: TripAnnouncement[];

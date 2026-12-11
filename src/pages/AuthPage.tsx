@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '../lib/firebase';
 import { supabase } from '../lib/supabase';
@@ -8,7 +8,8 @@ import { useTroupe } from '../context/TroupeContext';
 
 export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
-  const { activeTrip, signInDemo, showToast } = useTroupe();
+  const [searchParams] = useSearchParams();
+  const { signInDemo, joinTripByCode, showToast } = useTroupe();
   const [method, setMethod] = useState<'email' | 'phone'>('email');
   const [step, setStep] = useState<1 | 2>(1);
   const [firstName, setFirstName] = useState('');
@@ -94,6 +95,7 @@ export const AuthPage: React.FC = () => {
         return;
       }
       const verifiedEmail = data.user?.email ?? trimmedContact;
+      const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
       if (firstName.trim() || lastName.trim()) {
         void recordSignupToGoogleSheet({
           firstName: firstName.trim(),
@@ -101,13 +103,22 @@ export const AuthPage: React.FC = () => {
           email: verifiedEmail,
         });
       }
-      signInDemo(
-        firstName.trim() && lastName.trim()
-          ? `${firstName.trim()} ${lastName.trim()}`
-          : verifiedEmail
-      );
+      signInDemo(verifiedEmail, fullName || undefined);
       showToast('Email verified!');
-      navigate(isLoginMode ? '/trips' : '/trips/new');
+
+      const inviteFromQuery = searchParams.get('invite');
+      const pendingInvite = inviteFromQuery || sessionStorage.getItem('troupe_pending_invite');
+      if (pendingInvite) {
+        sessionStorage.removeItem('troupe_pending_invite');
+        const joined = await joinTripByCode(pendingInvite);
+        if (joined) {
+          showToast(`Joined ${joined.title}`);
+          navigate('/trip');
+          return;
+        }
+      }
+      const nextRoute = searchParams.get('next');
+      navigate(nextRoute || (isLoginMode ? '/trips' : '/trips/new'));
       return;
     }
 
@@ -118,8 +129,13 @@ export const AuthPage: React.FC = () => {
         email: trimmedContact,
       });
     }
-    signInDemo(trimmedContact || (method === 'phone' ? '+1 (555) 234-5678' : 'maya@troupe.app'));
-    navigate(isLoginMode ? '/trips' : '/trips/new');
+    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+    signInDemo(
+      trimmedContact || (method === 'phone' ? '+1 (555) 234-5678' : 'maya@troupe.app'),
+      fullName || undefined
+    );
+    const nextRoute = searchParams.get('next');
+    navigate(nextRoute || (isLoginMode ? '/trips' : '/trips/new'));
   };
 
   const handleGoogleSignIn = async () => {
@@ -375,19 +391,6 @@ export const AuthPage: React.FC = () => {
               {isLoginMode ? 'Sign up' : 'Log in'}
             </button>
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              signInDemo('Maya Lin');
-              navigate('/trip');
-            }}
-            className="font-body text-body-sm text-on-surface-variant hover:text-primary transition-colors"
-          >
-            Invited to{' '}
-            <span className="underline underline-offset-4">
-              {activeTrip.title} · {activeTrip.dateRange}
-            </span>
-          </button>
         </footer>
       </div>
     </div>
