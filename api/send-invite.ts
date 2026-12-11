@@ -1,3 +1,5 @@
+import nodemailer from 'nodemailer';
+
 interface InviteRequestBody {
   to?: string;
   recipientName?: string;
@@ -9,17 +11,26 @@ interface InviteRequestBody {
   inviteLink?: string;
 }
 
-export default async function handler(req: { method?: string; body?: InviteRequestBody }, res: {
-  status: (code: number) => { json: (body: unknown) => void };
-}) {
+export default async function handler(
+  req: { method?: string; body?: InviteRequestBody },
+  res: {
+    status: (code: number) => { json: (body: unknown) => void };
+  }
+) {
   if (req.method !== 'POST') {
     res.status(405).json({ ok: false, error: 'Method not allowed' });
     return;
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    res.status(503).json({ ok: false, error: 'RESEND_API_KEY is not configured' });
+  const gmailUser = process.env.GMAIL_USER?.trim();
+  const gmailAppPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '');
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+
+  if (!((gmailUser && gmailAppPassword) || resendKey)) {
+    res.status(503).json({
+      ok: false,
+      error: 'Email sender not configured (set GMAIL_USER + GMAIL_APP_PASSWORD or RESEND_API_KEY)',
+    });
     return;
   }
 
@@ -39,13 +50,13 @@ export default async function handler(req: { method?: string; body?: InviteReque
     return;
   }
 
-  const from = process.env.RESEND_FROM_EMAIL || 'Troupe <onboarding@resend.dev>';
   const safeName = recipientName?.trim() || 'there';
   const safeInviter = inviterName?.trim() || 'A friend';
   const safeTrip = tripTitle?.trim() || 'a group trip';
   const safeDest = destination?.trim() ? ` · ${destination.trim()}` : '';
   const safeDates = dateRange?.trim() ? ` (${dateRange.trim()})` : '';
   const safeLink = inviteLink?.trim() || 'https://troupe-mocha.vercel.app/auth';
+  const subject = `${safeInviter} invited you to ${safeTrip} on Troupe`;
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #FAF6EE; padding: 32px 16px; color: #1B4332;">
@@ -71,16 +82,39 @@ export default async function handler(req: { method?: string; body?: InviteReque
   `;
 
   try {
+    if (gmailUser && gmailAppPassword) {
+      const transporter = nodemailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: 587,
+        secure: false,
+        auth: {
+          user: gmailUser,
+          pass: gmailAppPassword,
+        },
+      });
+
+      const info = await transporter.sendMail({
+        from: `Troupe <${gmailUser}>`,
+        to: to.trim(),
+        subject,
+        html,
+      });
+
+      res.status(200).json({ ok: true, id: info.messageId, provider: 'gmail' });
+      return;
+    }
+
+    const from = process.env.RESEND_FROM_EMAIL || 'Troupe <onboarding@resend.dev>';
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${resendKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         from,
         to: [to.trim()],
-        subject: `${safeInviter} invited you to ${safeTrip} on Troupe`,
+        subject,
         html,
       }),
     });
@@ -92,8 +126,9 @@ export default async function handler(req: { method?: string; body?: InviteReque
       return;
     }
 
-    res.status(200).json({ ok: true, id: data.id });
+    res.status(200).json({ ok: true, id: data.id, provider: 'resend' });
   } catch (err) {
+    console.error('send-invite error:', err);
     res.status(500).json({
       ok: false,
       error: err instanceof Error ? err.message : 'Failed to send invite email',
