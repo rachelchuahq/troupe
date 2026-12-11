@@ -30,6 +30,70 @@ export const MyTripsPage: React.FC = () => {
     }
   };
 
+  if (trips.length === 0) {
+    return (
+      <AppShell hideBottomNav pageTitle="Get started">
+        <section className="flex flex-col gap-xs pt-md">
+          <h1 className="font-headline text-display-lg-mobile text-on-surface">
+            Where to next?
+          </h1>
+          <p className="font-body text-body-md text-on-surface-variant">
+            Have a trip code from a friend, or create a trip to get started.
+          </p>
+        </section>
+
+        {/* Have a trip code? */}
+        <form
+          onSubmit={handleJoinByCode}
+          className="rounded-lg bg-surface-container-lowest border border-outline-variant p-xl flex flex-col gap-md"
+        >
+          <div className="flex flex-col gap-xs">
+            <h2 className="font-headline text-title-lg text-on-surface">Have a trip code?</h2>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Enter the invite code shared by your trip host to join their group.
+            </p>
+          </div>
+          <div className="flex items-center gap-sm">
+            <input
+              type="text"
+              value={joinCode}
+              onChange={(e) => setJoinCode(e.target.value)}
+              placeholder="Enter trip code"
+              className="flex-1 min-h-[48px] px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-mono text-mono-sm uppercase placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center min-h-[48px] px-lg py-sm rounded-md bg-primary text-on-primary font-label hover:bg-primary-container transition-colors"
+            >
+              <span className="text-label-lg">Join trip</span>
+            </button>
+          </div>
+        </form>
+
+        {/* Create a trip */}
+        <article className="rounded-lg bg-surface-container-lowest border border-outline-variant p-xl flex flex-col gap-md">
+          <div className="flex flex-col gap-xs">
+            <h2 className="font-headline text-title-lg text-on-surface">
+              Create a trip to get started
+            </h2>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Set up your destination, dates, and invite your crew as the trip Admin.
+            </p>
+          </div>
+          <Link
+            to="/trips/new"
+            className="w-full inline-flex items-center justify-center gap-xs min-h-[48px] px-xl py-md rounded-md bg-surface-container-low border border-outline-variant text-primary font-label hover:bg-surface-container transition-colors"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              add
+            </span>
+            <span className="text-label-lg">Create a trip</span>
+          </Link>
+        </article>
+      </AppShell>
+    );
+  }
+
   return (
     <AppShell>
       {/* Page Header */}
