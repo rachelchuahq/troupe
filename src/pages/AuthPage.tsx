@@ -36,8 +36,8 @@ export const AuthPage: React.FC = () => {
         setErrorMsg('Please enter your first and last name.');
         return;
       }
-      if (!trimmed || !trimmed.includes('@')) {
-        setErrorMsg('Please enter a valid email address.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+        setErrorMsg('Please enter a valid email address (e.g. name@example.com).');
         return;
       }
       if (supabase) {
