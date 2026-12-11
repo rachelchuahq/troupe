@@ -14,6 +14,8 @@ export const AuthPage: React.FC = () => {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [contact, setContact] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState('');
   const [isLoginMode, setIsLoginMode] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -26,30 +28,95 @@ export const AuthPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [resendCooldown]);
 
-  const sendOtpCode = async () => {
+  const finishAuthSuccess = async (verifiedEmail: string, fullName?: string) => {
+    signInDemo(verifiedEmail, fullName || undefined);
+    const inviteFromQuery = searchParams.get('invite');
+    const pendingInvite = inviteFromQuery || sessionStorage.getItem('troupe_pending_invite');
+    if (pendingInvite) {
+      sessionStorage.removeItem('troupe_pending_invite');
+      const joined = await joinTripByCode(pendingInvite);
+      if (joined) {
+        showToast(`Joined ${joined.title}`);
+        navigate('/trip');
+        return;
+      }
+    }
+    const nextRoute = searchParams.get('next');
+    navigate(nextRoute || (isLoginMode ? '/trips' : '/trips/new'));
+  };
+
+  const resendSignupCode = async () => {
     setErrorMsg(null);
     const trimmed = contact.trim();
+    if (!supabase) return;
+    setLoading(true);
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: trimmed,
+    });
+    setLoading(false);
+    if (error) {
+      setErrorMsg(error.message);
+      return;
+    }
+    setResendCooldown(60);
+    showToast(`Verification code resent to ${trimmed}`);
+  };
+
+  const handleStepOneSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    const trimmedEmail = contact.trim();
 
     if (!isLoginMode && (!firstName.trim() || !lastName.trim())) {
       setErrorMsg('Please enter your first and last name.');
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setErrorMsg('Please enter a valid email address (e.g. name@example.com).');
       return;
     }
+    if (password.length < 6) {
+      setErrorMsg('Password must be at least 6 characters.');
+      return;
+    }
+
     if (supabase) {
       setLoading(true);
-      const { error } = await supabase.auth.signInWithOtp({
-        email: trimmed,
+      if (isLoginMode) {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: trimmedEmail,
+          password,
+        });
+        setLoading(false);
+        if (error) {
+          if (error.message.toLowerCase().includes('email not confirmed')) {
+            await supabase.auth.resend({ type: 'signup', email: trimmedEmail });
+            setStep(2);
+            setResendCooldown(60);
+            showToast(`Please verify your email. Code sent to ${trimmedEmail}`);
+            return;
+          }
+          setErrorMsg(error.message);
+          return;
+        }
+        const meta = data.user?.user_metadata as Record<string, unknown> | undefined;
+        const metaFirst = typeof meta?.first_name === 'string' ? meta.first_name : '';
+        const metaLast = typeof meta?.last_name === 'string' ? meta.last_name : '';
+        const fullName = `${metaFirst} ${metaLast}`.trim();
+        showToast('Welcome back!');
+        await finishAuthSuccess(data.user?.email ?? trimmedEmail, fullName || undefined);
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signUp({
+        email: trimmedEmail,
+        password,
         options: {
-          shouldCreateUser: true,
-          data: !isLoginMode
-            ? {
-                first_name: firstName.trim(),
-                last_name: lastName.trim(),
-              }
-            : undefined,
+          data: {
+            first_name: firstName.trim(),
+            last_name: lastName.trim(),
+          },
         },
       });
       setLoading(false);
@@ -57,16 +124,31 @@ export const AuthPage: React.FC = () => {
         setErrorMsg(error.message);
         return;
       }
-      showToast(`Verification code sent to ${trimmed}`);
+
+      const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+      if (data.session) {
+        void recordSignupToGoogleSheet({
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          email: trimmedEmail,
+        });
+        showToast('Account created!');
+        await finishAuthSuccess(data.user?.email ?? trimmedEmail, fullName);
+        return;
+      }
+
+      showToast(`Verification code sent to ${trimmedEmail}`);
+      setStep(2);
+      setResendCooldown(60);
+      return;
     }
 
-    setStep(2);
-    setResendCooldown(60);
-  };
-
-  const handleSendCode = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await sendOtpCode();
+    if (isLoginMode) {
+      await finishAuthSuccess(trimmedEmail);
+    } else {
+      setStep(2);
+      setResendCooldown(60);
+    }
   };
 
   const handleVerify = async (e: React.FormEvent) => {
@@ -84,7 +166,7 @@ export const AuthPage: React.FC = () => {
       const { data, error } = await supabase.auth.verifyOtp({
         email: trimmedContact,
         token: trimmedCode,
-        type: 'email',
+        type: 'signup',
       });
       setLoading(false);
       if (error) {
@@ -100,22 +182,8 @@ export const AuthPage: React.FC = () => {
           email: verifiedEmail,
         });
       }
-      signInDemo(verifiedEmail, fullName || undefined);
       showToast('Email verified!');
-
-      const inviteFromQuery = searchParams.get('invite');
-      const pendingInvite = inviteFromQuery || sessionStorage.getItem('troupe_pending_invite');
-      if (pendingInvite) {
-        sessionStorage.removeItem('troupe_pending_invite');
-        const joined = await joinTripByCode(pendingInvite);
-        if (joined) {
-          showToast(`Joined ${joined.title}`);
-          navigate('/trip');
-          return;
-        }
-      }
-      const nextRoute = searchParams.get('next');
-      navigate(nextRoute || (isLoginMode ? '/trips' : '/trips/new'));
+      await finishAuthSuccess(verifiedEmail, fullName || undefined);
       return;
     }
 
@@ -127,12 +195,7 @@ export const AuthPage: React.FC = () => {
       });
     }
     const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
-    signInDemo(
-      trimmedContact || 'maya@troupe.app',
-      fullName || undefined
-    );
-    const nextRoute = searchParams.get('next');
-    navigate(nextRoute || (isLoginMode ? '/trips' : '/trips/new'));
+    await finishAuthSuccess(trimmedContact || 'maya@troupe.app', fullName || undefined);
   };
 
   const handleGoogleSignIn = async () => {
@@ -167,9 +230,11 @@ export const AuthPage: React.FC = () => {
             </span>
             <span className="font-headline text-headline-md text-on-surface">Troupe</span>
           </div>
-          <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-            Step {step} of 2
-          </span>
+          {!isLoginMode && (
+            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              Step {step} of 2
+            </span>
+          )}
         </header>
 
         {/* Centered Auth Card */}
@@ -185,7 +250,7 @@ export const AuthPage: React.FC = () => {
             </div>
 
             {step === 1 ? (
-              <form onSubmit={handleSendCode} className="flex flex-col gap-lg">
+              <form onSubmit={handleStepOneSubmit} className="flex flex-col gap-lg">
                 {!isLoginMode && (
                   <div className="grid grid-cols-2 gap-sm">
                     <div className="flex flex-col gap-xs">
@@ -243,6 +308,36 @@ export const AuthPage: React.FC = () => {
                   />
                 </div>
 
+                <div className="flex flex-col gap-sm">
+                  <label
+                    htmlFor="password-input"
+                    className="font-label text-label-lg text-on-surface"
+                  >
+                    {isLoginMode ? 'Password' : 'Create password'}
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="password-input"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete={isLoginMode ? 'current-password' : 'new-password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="At least 6 characters"
+                      className="w-full min-h-[48px] px-lg py-md pr-12 rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-body text-body-lg placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">
+                        {showPassword ? 'visibility_off' : 'visibility'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
                 {errorMsg && (
                   <p role="alert" className="font-body text-body-sm text-error bg-error/10 border border-error/20 rounded-md px-md py-sm">
                     {errorMsg}
@@ -254,7 +349,15 @@ export const AuthPage: React.FC = () => {
                   disabled={loading}
                   className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] disabled:opacity-60 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
-                  <span className="text-label-lg">{loading ? 'Sending code...' : 'Send sign-in code'}</span>
+                  <span className="text-label-lg">
+                    {loading
+                      ? isLoginMode
+                        ? 'Signing in...'
+                        : 'Creating account...'
+                      : isLoginMode
+                        ? 'Log in'
+                        : 'Create account'}
+                  </span>
                 </button>
 
                 {isFirebaseConfigured && (
@@ -309,7 +412,7 @@ export const AuthPage: React.FC = () => {
                   <button
                     type="button"
                     disabled={loading || resendCooldown > 0}
-                    onClick={() => void sendOtpCode()}
+                    onClick={() => void resendSignupCode()}
                     className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-surface-container-lowest text-on-surface border border-outline-variant font-label hover:bg-surface-container-low disabled:opacity-60 transition-colors duration-state-change ease-state-change"
                   >
                     <span className="text-label-lg">
@@ -339,7 +442,11 @@ export const AuthPage: React.FC = () => {
             {isLoginMode ? "Don't have an account? " : 'Already have an account? '}
             <button
               type="button"
-              onClick={() => setIsLoginMode((v) => !v)}
+              onClick={() => {
+                setErrorMsg(null);
+                setStep(1);
+                setIsLoginMode((v) => !v);
+              }}
               className="font-label text-primary underline underline-offset-4"
             >
               {isLoginMode ? 'Sign up' : 'Log in'}
