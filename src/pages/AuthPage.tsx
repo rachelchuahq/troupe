@@ -10,7 +10,6 @@ export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { signInDemo, joinTripByCode, showToast } = useTroupe();
-  const [method, setMethod] = useState<'email' | 'phone'>('email');
   const [step, setStep] = useState<1 | 2>(1);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -31,36 +30,34 @@ export const AuthPage: React.FC = () => {
     setErrorMsg(null);
     const trimmed = contact.trim();
 
-    if (method === 'email') {
-      if (!isLoginMode && (!firstName.trim() || !lastName.trim())) {
-        setErrorMsg('Please enter your first and last name.');
+    if (!isLoginMode && (!firstName.trim() || !lastName.trim())) {
+      setErrorMsg('Please enter your first and last name.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setErrorMsg('Please enter a valid email address (e.g. name@example.com).');
+      return;
+    }
+    if (supabase) {
+      setLoading(true);
+      const { error } = await supabase.auth.signInWithOtp({
+        email: trimmed,
+        options: {
+          shouldCreateUser: true,
+          data: !isLoginMode
+            ? {
+                first_name: firstName.trim(),
+                last_name: lastName.trim(),
+              }
+            : undefined,
+        },
+      });
+      setLoading(false);
+      if (error) {
+        setErrorMsg(error.message);
         return;
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-        setErrorMsg('Please enter a valid email address (e.g. name@example.com).');
-        return;
-      }
-      if (supabase) {
-        setLoading(true);
-        const { error } = await supabase.auth.signInWithOtp({
-          email: trimmed,
-          options: {
-            shouldCreateUser: true,
-            data: !isLoginMode
-              ? {
-                  first_name: firstName.trim(),
-                  last_name: lastName.trim(),
-                }
-              : undefined,
-          },
-        });
-        setLoading(false);
-        if (error) {
-          setErrorMsg(error.message);
-          return;
-        }
-        showToast(`Verification code sent to ${trimmed}`);
-      }
+      showToast(`Verification code sent to ${trimmed}`);
     }
 
     setStep(2);
@@ -78,7 +75,7 @@ export const AuthPage: React.FC = () => {
     const trimmedContact = contact.trim();
     const trimmedCode = code.trim();
 
-    if (method === 'email' && supabase) {
+    if (supabase) {
       if (trimmedCode.length < 6) {
         setErrorMsg('Please enter the verification code from your email.');
         return;
@@ -122,7 +119,7 @@ export const AuthPage: React.FC = () => {
       return;
     }
 
-    if (method === 'email' && trimmedContact) {
+    if (trimmedContact) {
       void recordSignupToGoogleSheet({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
@@ -131,7 +128,7 @@ export const AuthPage: React.FC = () => {
     }
     const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
     signInDemo(
-      trimmedContact || (method === 'phone' ? '+1 (555) 234-5678' : 'maya@troupe.app'),
+      trimmedContact || 'maya@troupe.app',
       fullName || undefined
     );
     const nextRoute = searchParams.get('next');
@@ -189,46 +186,7 @@ export const AuthPage: React.FC = () => {
 
             {step === 1 ? (
               <form onSubmit={handleSendCode} className="flex flex-col gap-lg">
-                <div
-                  role="tablist"
-                  aria-label="Sign up method"
-                  className="grid grid-cols-2 gap-xs p-xs rounded-md bg-surface-container-low border border-outline-variant"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={method === 'email'}
-                    onClick={() => {
-                      setMethod('email');
-                      setContact('');
-                    }}
-                    className={`min-h-[40px] rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change ${
-                      method === 'email'
-                        ? 'bg-surface-container-lowest text-on-surface'
-                        : 'text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    Email
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={method === 'phone'}
-                    onClick={() => {
-                      setMethod('phone');
-                      setContact('');
-                    }}
-                    className={`min-h-[40px] rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change ${
-                      method === 'phone'
-                        ? 'bg-surface-container-lowest text-on-surface'
-                        : 'text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    Phone
-                  </button>
-                </div>
-
-                {method === 'email' && !isLoginMode && (
+                {!isLoginMode && (
                   <div className="grid grid-cols-2 gap-sm">
                     <div className="flex flex-col gap-xs">
                       <label
@@ -272,17 +230,15 @@ export const AuthPage: React.FC = () => {
                     htmlFor="contact-input"
                     className="font-label text-label-lg text-on-surface"
                   >
-                    {method === 'phone' ? 'Phone number' : 'Email address'}
+                    Email address
                   </label>
                   <input
                     id="contact-input"
-                    type={method === 'phone' ? 'tel' : 'email'}
-                    autoComplete={method === 'phone' ? 'tel' : 'email'}
+                    type="email"
+                    autoComplete="email"
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}
-                    placeholder={
-                      method === 'phone' ? '+1 (555) 234-5678' : 'you@example.com'
-                    }
+                    placeholder="you@example.com"
                     className="w-full min-h-[48px] px-lg py-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-body text-body-lg placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
                   />
                 </div>
@@ -332,9 +288,7 @@ export const AuthPage: React.FC = () => {
                     className="w-full min-h-[48px] px-lg py-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-mono text-mono-md tabular-nums tracking-widest placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
                   />
                   <p className="font-body text-body-sm text-on-surface-variant">
-                    {method === 'phone'
-                      ? 'We sent a 6-digit SMS code to your phone.'
-                      : `We sent a verification code to ${contact.trim() || 'your email'}.`}
+                    We sent a verification code to {contact.trim() || 'your email'}.
                   </p>
                 </div>
 
@@ -371,7 +325,7 @@ export const AuthPage: React.FC = () => {
                     }}
                     className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change"
                   >
-                    <span className="text-label-lg">Use a different contact</span>
+                    <span className="text-label-lg">Use a different email</span>
                   </button>
                 </div>
               </form>
