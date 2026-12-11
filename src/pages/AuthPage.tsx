@@ -43,7 +43,7 @@ export const AuthPage: React.FC = () => {
       }
     }
     const nextRoute = searchParams.get('next');
-    navigate(nextRoute || (isLoginMode ? '/trips' : '/trips/new'));
+    navigate(nextRoute || '/trips');
   };
 
   const sendVercelOtp = async (trimmedEmail: string): Promise<'sent' | 'unavailable' | 'error'> => {

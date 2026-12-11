@@ -129,16 +129,24 @@ export const CreateTripPage: React.FC = () => {
           <span className="text-label-lg">Create trip &amp; invite travelers</span>
         </button>
 
-        {trips.length > 0 && (
-          <div className="flex items-center justify-center pt-xs border-t border-outline-variant">
+        <div className="flex items-center justify-between gap-sm pt-xs border-t border-outline-variant">
+          {trips.length > 0 ? (
             <Link
               to="/trips"
               className="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors"
             >
               View my trips
             </Link>
-          </div>
-        )}
+          ) : (
+            <span />
+          )}
+          <Link
+            to="/trips"
+            className="font-label text-label-md text-primary hover:underline"
+          >
+            Have an invite code? Join a trip →
+          </Link>
+        </div>
       </form>
     </AppShell>
   );
