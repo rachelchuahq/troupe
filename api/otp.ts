@@ -113,6 +113,26 @@ export default async function handler(
   `;
 
   try {
+    if (gmailUser && gmailAppPassword) {
+      const transporter = nodemailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: 587,
+        secure: false,
+        auth: {
+          user: gmailUser,
+          pass: gmailAppPassword,
+        },
+      });
+      await transporter.sendMail({
+        from: `Troupe <${gmailUser}>`,
+        to: trimmedEmail,
+        subject: `${otpCode} is your Troupe verification code`,
+        html,
+      });
+      res.status(200).json({ ok: true, challengeToken: token });
+      return;
+    }
+
     if (resendKey) {
       const from = process.env.RESEND_FROM_EMAIL || 'Troupe <onboarding@resend.dev>';
       const response = await fetch('https://api.resend.com/emails', {
@@ -133,26 +153,6 @@ export default async function handler(
         res.status(response.status).json({ ok: false, error: data.message || 'Resend API error' });
         return;
       }
-      res.status(200).json({ ok: true, challengeToken: token });
-      return;
-    }
-
-    if (gmailUser && gmailAppPassword) {
-      const transporter = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
-        port: 587,
-        secure: false,
-        auth: {
-          user: gmailUser,
-          pass: gmailAppPassword,
-        },
-      });
-      await transporter.sendMail({
-        from: `Troupe <${gmailUser}>`,
-        to: trimmedEmail,
-        subject: `${otpCode} is your Troupe verification code`,
-        html,
-      });
       res.status(200).json({ ok: true, challengeToken: token });
       return;
     }
