@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '../lib/firebase';
+import { supabase } from '../lib/supabase';
 import { useTroupe } from '../context/TroupeContext';
 
 export const AuthPage: React.FC = () => {
@@ -12,15 +13,80 @@ export const AuthPage: React.FC = () => {
   const [contact, setContact] = useState('');
   const [code, setCode] = useState('');
   const [isLoginMode, setIsLoginMode] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [resendCooldown, setResendCooldown] = useState(0);
 
-  const handleSendCode = (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendCooldown]);
+
+  const sendOtpCode = async () => {
+    setErrorMsg(null);
+    const trimmed = contact.trim();
+
+    if (method === 'email') {
+      if (!trimmed || !trimmed.includes('@')) {
+        setErrorMsg('Please enter a valid email address.');
+        return;
+      }
+      if (supabase) {
+        setLoading(true);
+        const { error } = await supabase.auth.signInWithOtp({
+          email: trimmed,
+          options: {
+            shouldCreateUser: true,
+          },
+        });
+        setLoading(false);
+        if (error) {
+          setErrorMsg(error.message);
+          return;
+        }
+        showToast(`Verification code sent to ${trimmed}`);
+      }
+    }
+
     setStep(2);
+    setResendCooldown(60);
   };
 
-  const handleVerify = (e: React.FormEvent) => {
+  const handleSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    signInDemo(contact || (method === 'phone' ? '+1 (555) 234-5678' : 'maya@troupe.app'));
+    await sendOtpCode();
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    const trimmedContact = contact.trim();
+    const trimmedCode = code.trim();
+
+    if (method === 'email' && supabase) {
+      if (trimmedCode.length < 6) {
+        setErrorMsg('Please enter the verification code from your email.');
+        return;
+      }
+      setLoading(true);
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: trimmedContact,
+        token: trimmedCode,
+        type: 'email',
+      });
+      setLoading(false);
+      if (error) {
+        setErrorMsg(error.message);
+        return;
+      }
+      signInDemo(data.user?.email ?? trimmedContact);
+      showToast('Email verified!');
+      navigate(isLoginMode ? '/trips' : '/trips/new');
+      return;
+    }
+
+    signInDemo(trimmedContact || (method === 'phone' ? '+1 (555) 234-5678' : 'maya@troupe.app'));
     navigate(isLoginMode ? '/trips' : '/trips/new');
   };
 
@@ -134,11 +200,18 @@ export const AuthPage: React.FC = () => {
                   />
                 </div>
 
+                {errorMsg && (
+                  <p role="alert" className="font-body text-body-sm text-error bg-error/10 border border-error/20 rounded-md px-md py-sm">
+                    {errorMsg}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  disabled={loading}
+                  className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] disabled:opacity-60 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
-                  <span className="text-label-lg">Send sign-in code</span>
+                  <span className="text-label-lg">{loading ? 'Sending code...' : 'Send sign-in code'}</span>
                 </button>
 
                 {isFirebaseConfigured && (
@@ -165,7 +238,7 @@ export const AuthPage: React.FC = () => {
                     id="code-input"
                     type="text"
                     inputMode="numeric"
-                    maxLength={6}
+                    maxLength={8}
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="123456"
@@ -174,20 +247,41 @@ export const AuthPage: React.FC = () => {
                   <p className="font-body text-body-sm text-on-surface-variant">
                     {method === 'phone'
                       ? 'We sent a 6-digit SMS code to your phone.'
-                      : 'We sent a 6-digit code to your email.'}
+                      : `We sent a verification code to ${contact.trim() || 'your email'}.`}
                   </p>
                 </div>
+
+                {errorMsg && (
+                  <p role="alert" className="font-body text-body-sm text-error bg-error/10 border border-error/20 rounded-md px-md py-sm">
+                    {errorMsg}
+                  </p>
+                )}
 
                 <div className="flex flex-col gap-sm">
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] transition-colors duration-state-change ease-state-change"
+                    disabled={loading}
+                    className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] disabled:opacity-60 transition-colors duration-state-change ease-state-change"
                   >
-                    <span className="text-label-lg">Verify &amp; continue</span>
+                    <span className="text-label-lg">{loading ? 'Verifying...' : 'Verify & continue'}</span>
                   </button>
                   <button
                     type="button"
-                    onClick={() => setStep(1)}
+                    disabled={loading || resendCooldown > 0}
+                    onClick={() => void sendOtpCode()}
+                    className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-surface-container-lowest text-on-surface border border-outline-variant font-label hover:bg-surface-container-low disabled:opacity-60 transition-colors duration-state-change ease-state-change"
+                  >
+                    <span className="text-label-lg">
+                      {resendCooldown > 0 ? `Resend code (${resendCooldown}s)` : 'Resend code'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg(null);
+                      setCode('');
+                      setStep(1);
+                    }}
                     className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change"
                   >
                     <span className="text-label-lg">Use a different contact</span>

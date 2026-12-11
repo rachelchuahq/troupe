@@ -318,6 +318,25 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return unsub;
   }, []);
 
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        setIsAuthenticated(true);
+      }
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        setIsAuthenticated(true);
+      }
+    });
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
   const showToast = (msg: string) => {
     setToast(msg);
     window.setTimeout(() => {
@@ -396,6 +415,9 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const signOut = async () => {
     if (auth && authUser) {
       await firebaseSignOut(auth);
+    }
+    if (supabase) {
+      await supabase.auth.signOut();
     }
     setIsAuthenticated(false);
     showToast('Signed out');
