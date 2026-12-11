@@ -433,7 +433,7 @@ export const OnboardingPage: React.FC = () => {
                 onClick={() => navigate('/auth')}
                 className="min-h-[40px] px-4 font-label text-[14px] font-semibold text-[#1B4332]/80 hover:text-[#1B4332] underline underline-offset-4"
               >
-                Sign in
+                Sign Up
               </button>
             </div>
           )}
