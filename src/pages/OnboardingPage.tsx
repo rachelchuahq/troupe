@@ -37,7 +37,7 @@ const SLIDES: SlideData[] = [
   {
     id: 4,
     headline: 'Ready to join your troupe?',
-    body: 'Create a trip, or join one with an invite link or QR code.',
+    body: 'Create a trip, or join one with an invite link.',
     bgTint: '#F1E3EE',
   },
 ];
@@ -426,7 +426,7 @@ export const OnboardingPage: React.FC = () => {
                 onClick={() => setShowJoinModal(true)}
                 className="w-full min-h-[52px] rounded-2xl bg-transparent border-2 border-[#1B4332] text-[#1B4332] font-label text-[16px] font-semibold hover:bg-[#1B4332]/5 active:scale-[0.98] transition-all"
               >
-                Join with link or QR
+                Join with link
               </button>
               <button
                 type="button"
