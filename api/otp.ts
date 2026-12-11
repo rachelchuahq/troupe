@@ -113,6 +113,30 @@ export default async function handler(
   `;
 
   try {
+    if (resendKey) {
+      const from = process.env.RESEND_FROM_EMAIL || 'Troupe <onboarding@resend.dev>';
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [trimmedEmail],
+          subject: `${otpCode} is your Troupe verification code`,
+          html,
+        }),
+      });
+      const data = (await response.json()) as { message?: string };
+      if (!response.ok) {
+        res.status(response.status).json({ ok: false, error: data.message || 'Resend API error' });
+        return;
+      }
+      res.status(200).json({ ok: true, challengeToken: token });
+      return;
+    }
+
     if (gmailUser && gmailAppPassword) {
       const transporter = nodemailer.createTransport({
         host: 'smtp.gmail.com',
@@ -132,27 +156,6 @@ export default async function handler(
       res.status(200).json({ ok: true, challengeToken: token });
       return;
     }
-
-    const from = process.env.RESEND_FROM_EMAIL || 'Troupe <onboarding@resend.dev>';
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from,
-        to: [trimmedEmail],
-        subject: `${otpCode} is your Troupe verification code`,
-        html,
-      }),
-    });
-    const data = (await response.json()) as { message?: string };
-    if (!response.ok) {
-      res.status(response.status).json({ ok: false, error: data.message || 'Resend API error' });
-      return;
-    }
-    res.status(200).json({ ok: true, challengeToken: token });
   } catch (err) {
     console.error('send-otp error:', err);
     res.status(500).json({

@@ -82,6 +82,33 @@ export default async function handler(
   `;
 
   try {
+    if (resendKey) {
+      const from = process.env.RESEND_FROM_EMAIL || 'Troupe <onboarding@resend.dev>';
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [to.trim()],
+          subject,
+          html,
+        }),
+      });
+
+      const data = (await response.json()) as { id?: string; message?: string };
+      if (!response.ok) {
+        console.error('Resend send-invite error:', response.status, data);
+        res.status(response.status).json({ ok: false, error: data.message || 'Resend API error' });
+        return;
+      }
+
+      res.status(200).json({ ok: true, id: data.id, provider: 'resend' });
+      return;
+    }
+
     if (gmailUser && gmailAppPassword) {
       const transporter = nodemailer.createTransport({
         host: 'smtp.gmail.com',
@@ -103,30 +130,6 @@ export default async function handler(
       res.status(200).json({ ok: true, id: info.messageId, provider: 'gmail' });
       return;
     }
-
-    const from = process.env.RESEND_FROM_EMAIL || 'Troupe <onboarding@resend.dev>';
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from,
-        to: [to.trim()],
-        subject,
-        html,
-      }),
-    });
-
-    const data = (await response.json()) as { id?: string; message?: string };
-    if (!response.ok) {
-      console.error('Resend send-invite error:', response.status, data);
-      res.status(response.status).json({ ok: false, error: data.message || 'Resend API error' });
-      return;
-    }
-
-    res.status(200).json({ ok: true, id: data.id, provider: 'resend' });
   } catch (err) {
     console.error('send-invite error:', err);
     res.status(500).json({
