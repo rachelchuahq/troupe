@@ -19,6 +19,7 @@ export const FlightDetailsPage: React.FC = () => {
   const { activeTrip, currentMember, currentRole, updateItineraryStop, showToast } = useTroupe();
   const [brightenScreen, setBrightenScreen] = useState(false);
   const [isEditingDetails, setIsEditingDetails] = useState(false);
+  const [showCheckinProModal, setShowCheckinProModal] = useState(false);
   const [bookingDrafts, setBookingDrafts] = useState<FlightBookingGroup[]>([]);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -601,10 +602,26 @@ export const FlightDetailsPage: React.FC = () => {
         <div className="flex flex-col divide-y divide-[#142D22]/10">
           {reminders.map((rem) => {
             const isMuted = !rem.core && mutedIds.includes(rem.id);
+            const isCheckinOpens = rem.id === 'checkin';
             return (
               <div
                 key={rem.id}
-                className="py-sm first:pt-0 last:pb-0 flex items-center justify-between gap-md"
+                onClick={isCheckinOpens ? () => setShowCheckinProModal(true) : undefined}
+                role={isCheckinOpens ? 'button' : undefined}
+                tabIndex={isCheckinOpens ? 0 : undefined}
+                onKeyDown={
+                  isCheckinOpens
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setShowCheckinProModal(true);
+                        }
+                      }
+                    : undefined
+                }
+                className={`py-sm first:pt-0 last:pb-0 flex items-center justify-between gap-md ${
+                  isCheckinOpens ? 'cursor-pointer hover:bg-[#1B4332]/5 -mx-sm px-sm rounded-lg transition-colors' : ''
+                }`}
               >
                 <div className="flex items-center gap-sm min-w-0">
                   <span
@@ -675,6 +692,44 @@ export const FlightDetailsPage: React.FC = () => {
           Available offline · Saved to this device
         </span>
       </div>
+
+      {showCheckinProModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#1B4332]/40 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowCheckinProModal(false)}
+        >
+          <div
+            className="w-full max-w-[360px] rounded-3xl bg-[#FAF6EE] border border-[#D6CCB8] p-6 shadow-xl flex flex-col gap-4 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto w-12 h-12 rounded-2xl bg-[#FBF1CF] border border-[#E3B93C]/40 flex items-center justify-center text-[#1B4332]">
+              <span className="material-symbols-outlined text-[26px] icon-filled" aria-hidden="true">
+                workspace_premium
+              </span>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="inline-block mx-auto px-3 py-0.5 rounded-full bg-[#E3F1E1] text-[#1B4332] font-label text-[11px] font-bold uppercase tracking-wider">
+                Troupe Pro · In Progress
+              </span>
+              <h3 className="font-headline text-[20px] font-bold text-[#1B4332]">
+                Check-in Open Alerts
+              </h3>
+              <p className="font-body text-[14px] leading-relaxed text-[#455A4F]">
+                This functionality is currently in progress and will be part of the paid{' '}
+                <strong>Troupe Pro</strong> version — automatic check-in reminders and live
+                airline alerts for your whole group.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowCheckinProModal(false)}
+              className="w-full min-h-[46px] rounded-xl bg-[#1B4332] text-[#FAF6EE] font-label text-[15px] font-semibold hover:bg-[#2D6A4F] transition-colors"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
     </AppShell>
   );
 };
