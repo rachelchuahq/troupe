@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { TroupeProvider } from './context/TroupeContext';
 import { AuthPage } from './pages/AuthPage';
+import { OnboardingPage } from './pages/OnboardingPage';
 import { MyTripsPage } from './pages/MyTripsPage';
 import { CreateTripPage } from './pages/CreateTripPage';
 import { TripOverviewPage } from './pages/TripOverviewPage';
@@ -25,7 +26,8 @@ export const App: React.FC = () => {
     <TroupeProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Navigate to="/auth" replace />} />
+          <Route path="/" element={<Navigate to="/welcome" replace />} />
+          <Route path="/welcome" element={<OnboardingPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/trips" element={<MyTripsPage />} />
           <Route path="/trips/new" element={<CreateTripPage />} />
