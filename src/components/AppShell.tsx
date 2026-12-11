@@ -26,7 +26,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   pageTitle,
   hideBottomNav = false,
 }) => {
-  const { currentRole, currentMember, toggleRole, activeTrip, toast } = useTroupe();
+  const { currentMember, activeTrip, toast } = useTroupe();
   const navigate = useNavigate();
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const unreadReminders = activeTrip.reminders.filter((r) => !r.isRead).length;
@@ -72,30 +72,6 @@ export const AppShell: React.FC<AppShellProps> = ({
           )}
 
           <div className="flex items-center gap-sm">
-            {/* Clickable Role Switcher Pill (Admin / Member) */}
-            <button
-              type="button"
-              onClick={toggleRole}
-              title="Tap to switch between Admin (Maya) and Member (Leo) view"
-              className={`inline-flex items-center gap-xs px-md py-xs rounded-full transition-colors duration-state-change ease-state-change cursor-pointer ${
-                currentRole === 'admin'
-                  ? 'bg-secondary-container text-on-secondary-container hover:opacity-90'
-                  : 'bg-surface-container text-on-surface hover:bg-surface-container-high'
-              }`}
-            >
-              <span
-                className={`material-symbols-outlined text-[14px] ${
-                  currentRole === 'admin' ? 'icon-filled' : ''
-                }`}
-                aria-hidden="true"
-              >
-                {currentRole === 'admin' ? 'shield_person' : 'person'}
-              </span>
-              <span className="font-label text-label-md">
-                {currentRole === 'admin' ? 'Admin' : 'Member'}
-              </span>
-            </button>
-
             <button
               type="button"
               onClick={() => navigate('/reminders')}
