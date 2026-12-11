@@ -1524,9 +1524,11 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }),
     })
       .then(async (res) => {
-        const data = (await res.json().catch(() => ({}))) as { ok?: boolean };
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
         if (res.ok && data.ok) {
           showToast(`Invite email sent to ${normalizedEmail}`);
+        } else if (data.error) {
+          showToast(`Added ${newMember.name}, but email failed: ${data.error}`);
         } else {
           showToast(`Added ${newMember.name} to ${activeTrip.title}`);
         }

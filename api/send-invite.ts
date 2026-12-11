@@ -87,6 +87,7 @@ export default async function handler(req: { method?: string; body?: InviteReque
 
     const data = (await response.json()) as { id?: string; message?: string };
     if (!response.ok) {
+      console.error('Resend send-invite error:', response.status, data);
       res.status(response.status).json({ ok: false, error: data.message || 'Resend API error' });
       return;
     }
