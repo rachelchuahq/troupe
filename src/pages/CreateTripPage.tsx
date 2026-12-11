@@ -13,7 +13,6 @@ export const CreateTripPage: React.FC = () => {
   const [destination, setDestination] = useState('Philippines');
   const [startDate, setStartDate] = useState(() => toIsoDateString(addDays(new Date(), 7)));
   const [endDate, setEndDate] = useState(() => toIsoDateString(addDays(new Date(), 13)));
-  const [totalExpected, setTotalExpected] = useState('3600');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,7 +22,7 @@ export const CreateTripPage: React.FC = () => {
       destination,
       startDate,
       endDate,
-      totalExpected: parseFloat(totalExpected) || 0,
+      totalExpected: 0,
     });
     navigate('/invite');
   };
@@ -122,21 +121,6 @@ export const CreateTripPage: React.FC = () => {
             Countdown: {formatCountdownLabel(startDate, endDate)}
           </p>
         )}
-
-        <div className="flex flex-col gap-xs">
-          <label htmlFor="trip-budget" className="font-label text-label-lg text-on-surface">
-            Estimated group total (₱)
-          </label>
-          <input
-            id="trip-budget"
-            type="number"
-            min="0"
-            step="10"
-            value={totalExpected}
-            onChange={(e) => setTotalExpected(e.target.value)}
-            className="w-full min-h-[48px] px-lg py-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-mono text-mono-md tabular-nums focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
-          />
-        </div>
 
         <button
           type="submit"
