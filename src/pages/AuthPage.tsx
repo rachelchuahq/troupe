@@ -368,7 +368,47 @@ export const AuthPage: React.FC = () => {
         <main className="flex-1 flex flex-col justify-center py-2xl">
           <article className="rounded-lg bg-surface-container-lowest border border-outline-variant p-xl flex flex-col gap-xl">
             <div className="flex flex-col gap-sm">
-              <h1 className="font-headline text-display-lg-mobile text-on-surface text-balance">
+              <div
+                role="tablist"
+                aria-label="Account mode"
+                className="grid grid-cols-2 gap-xs p-xs rounded-md bg-surface-container-low border border-outline-variant"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!isLoginMode}
+                  onClick={() => {
+                    setErrorMsg(null);
+                    setStep(1);
+                    setIsLoginMode(false);
+                  }}
+                  className={`min-h-[40px] rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change ${
+                    !isLoginMode
+                      ? 'bg-surface-container-lowest text-on-surface shadow-xs'
+                      : 'text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  Sign up
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isLoginMode}
+                  onClick={() => {
+                    setErrorMsg(null);
+                    setStep(1);
+                    setIsLoginMode(true);
+                  }}
+                  className={`min-h-[40px] rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change ${
+                    isLoginMode
+                      ? 'bg-surface-container-lowest text-on-surface shadow-xs'
+                      : 'text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  Log in
+                </button>
+              </div>
+              <h1 className="font-headline text-display-lg-mobile text-on-surface text-balance pt-xs">
                 {isLoginMode ? 'Welcome back' : 'Join your trip'}
               </h1>
               <p className="font-body text-body-md text-on-surface-variant text-pretty">
