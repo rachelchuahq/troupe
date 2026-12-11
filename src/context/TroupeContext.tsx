@@ -1504,7 +1504,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       initialsBg: 'tertiary',
       joinedAt: 'Just now',
       paymentStatus: 'pending',
-      paymentNote: 'Invited · Pending share',
+      paymentNote: '',
       amountPaid: 0,
       amountDue: 760,
       totalShare: 760,

@@ -5,7 +5,8 @@ import { Avatar } from '../components/Avatar';
 import { useTroupe } from '../context/TroupeContext';
 
 export const InvitePage: React.FC = () => {
-  const { activeTrip, inviteMember, showToast } = useTroupe();
+  const { activeTrip, currentRole, currentMember, inviteMember, removeMember, showToast } = useTroupe();
+  const isAdmin = currentRole === 'admin' || currentMember.role === 'admin';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
 
@@ -124,27 +125,46 @@ export const InvitePage: React.FC = () => {
           </Link>
         </div>
         <div className="rounded-lg bg-surface-container-lowest border border-outline-variant p-md flex flex-wrap gap-sm">
-          {activeTrip.members.map((m) => (
-            <Link
-              key={m.id}
-              to={`/members/${m.id}`}
-              className="inline-flex items-center gap-xs pr-md pl-xs py-xs rounded-full bg-surface-container-low border border-outline-variant hover:bg-surface-container transition-colors"
-            >
-              <Avatar
-                name={m.name}
-                role={m.role}
-                avatarUrl={m.avatarUrl}
-                emoji={m.emoji}
-                initials={m.initials}
-                initialsBg={m.initialsBg}
-                size="xs"
-                showRoleBadge={false}
-              />
-              <span className="font-label text-label-sm text-on-surface">
-                {m.name.split(' ')[0]}
-              </span>
-            </Link>
-          ))}
+          {activeTrip.members.map((m) => {
+            const canDelete = isAdmin && m.id !== currentMember.id;
+            return (
+              <div
+                key={m.id}
+                className="inline-flex items-center gap-xs pr-sm pl-xs py-xs rounded-full bg-surface-container-low border border-outline-variant"
+              >
+                <Link
+                  to={`/members/${m.id}`}
+                  className="inline-flex items-center gap-xs hover:opacity-80 transition-opacity"
+                >
+                  <Avatar
+                    name={m.name}
+                    role={m.role}
+                    avatarUrl={m.avatarUrl}
+                    emoji={m.emoji}
+                    initials={m.initials}
+                    initialsBg={m.initialsBg}
+                    size="xs"
+                    showRoleBadge={false}
+                  />
+                  <span className="font-label text-label-sm text-on-surface">
+                    {m.name.split(' ')[0]}
+                  </span>
+                </Link>
+                {canDelete && (
+                  <button
+                    type="button"
+                    aria-label={`Remove ${m.name}`}
+                    onClick={() => removeMember(m.id)}
+                    className="inline-flex items-center justify-center w-5 h-5 rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                      close
+                    </span>
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 

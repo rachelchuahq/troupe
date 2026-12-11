@@ -8,7 +8,7 @@ import { useTroupe } from '../context/TroupeContext';
 export const MembersPage: React.FC = () => {
   const { activeTrip, currentRole, currentMember, promoteMember, removeMember } = useTroupe();
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const isAdmin = currentRole === 'admin';
+  const isAdmin = currentRole === 'admin' || currentMember.role === 'admin';
   const adminCount = activeTrip.members.filter((m) => m.role === 'admin').length;
   const memberCount = activeTrip.members.length - adminCount;
 
@@ -110,9 +110,11 @@ export const MembersPage: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <span className="font-body text-body-sm text-on-surface-variant truncate tabular-nums">
-                        {member.paymentNote}
-                      </span>
+                      {member.paymentNote && member.paymentNote !== 'Invited · Pending share' && (
+                        <span className="font-body text-body-sm text-on-surface-variant truncate tabular-nums">
+                          {member.paymentNote}
+                        </span>
+                      )}
                     </div>
                   </Link>
 

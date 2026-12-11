@@ -6,6 +6,7 @@ import { StatusChip } from '../components/StatusChip';
 import { useTroupe } from '../context/TroupeContext';
 import { COUNTRIES } from '../data/countries';
 import {
+  computeDaysLeft,
   formatCountdownLabel,
   getLiveCountdown,
   getStopTargetDate,
@@ -918,15 +919,27 @@ export const TripOverviewPage: React.FC = () => {
       {/* Live Updates: What's Happening Next */}
       <section className="flex flex-col gap-md">
         <div className="flex items-center justify-between gap-md">
-          <div className="flex items-center gap-sm">
-            <span className="relative flex h-[10px] w-[10px]" aria-hidden="true">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
-              <span className="relative inline-flex rounded-full h-[10px] w-[10px] bg-success" />
-            </span>
-            <h2 className="font-headline text-title-lg text-success">
-              Happening Now
-            </h2>
-          </div>
+          {(() => {
+            const daysUntilStart = computeDaysLeft(activeTrip.startDate);
+            if (daysUntilStart > 0) {
+              return (
+                <h2 className="font-headline text-title-lg text-primary">
+                  In {daysUntilStart} {daysUntilStart === 1 ? 'day' : 'days'}
+                </h2>
+              );
+            }
+            return (
+              <div className="flex items-center gap-sm">
+                <span className="relative flex h-[10px] w-[10px]" aria-hidden="true">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
+                  <span className="relative inline-flex rounded-full h-[10px] w-[10px] bg-success" />
+                </span>
+                <h2 className="font-headline text-title-lg text-success">
+                  Happening Now
+                </h2>
+              </div>
+            );
+          })()}
           <Link to="/itinerary" className="font-label text-label-lg text-primary">
             See itinerary
           </Link>
