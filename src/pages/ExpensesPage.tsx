@@ -5,7 +5,7 @@ import { Avatar } from '../components/Avatar';
 import { ConfirmDeleteOverlay } from '../components/ConfirmDeleteOverlay';
 import { StatusChip } from '../components/StatusChip';
 import { useTroupe } from '../context/TroupeContext';
-import { generateTripDays } from '../lib/dateUtils';
+import { generateTripDays, getTodayShortDate } from '../lib/dateUtils';
 import {
   simplifyBalances,
   type SettlementTransfer,
@@ -132,7 +132,7 @@ export const ExpensesPage: React.FC = () => {
   const rawYouOweItems = settlements.filter((s) => s.fromMemberId === currentMember.id);
   const rawOwedToYouItems = settlements.filter((s) => s.toMemberId === currentMember.id);
 
-  const { youOweItems, owedToYouItems, settledOwedToYouItems, deductionBySettlementId } = useMemo(() => {
+  const { youOweItems, owedToYouItems, settledItems, deductionBySettlementId } = useMemo(() => {
     const deductionMap: Record<
       string,
       {
@@ -144,43 +144,51 @@ export const ExpensesPage: React.FC = () => {
       }
     > = {};
 
-    const openOweByOther = new Map<string, SettlementItem[]>();
-    const openOwedByOther = new Map<string, SettlementItem[]>();
-    const paidOweByOther = new Map<string, SettlementItem[]>();
-    const paidOwedByOther = new Map<string, SettlementItem[]>();
+    const oweByOther = new Map<string, SettlementItem[]>();
+    const owedByOther = new Map<string, SettlementItem[]>();
 
     rawYouOweItems.forEach((s) => {
-      if (s.status === 'paid') {
-        const list = paidOweByOther.get(s.toMemberId) ?? [];
-        list.push(s);
-        paidOweByOther.set(s.toMemberId, list);
-      } else {
-        const list = openOweByOther.get(s.toMemberId) ?? [];
-        list.push(s);
-        openOweByOther.set(s.toMemberId, list);
-      }
+      const list = oweByOther.get(s.toMemberId) ?? [];
+      list.push(s);
+      oweByOther.set(s.toMemberId, list);
     });
 
     rawOwedToYouItems.forEach((s) => {
-      if (s.status === 'paid') {
-        const list = paidOwedByOther.get(s.fromMemberId) ?? [];
-        list.push(s);
-        paidOwedByOther.set(s.fromMemberId, list);
-      } else {
-        const list = openOwedByOther.get(s.fromMemberId) ?? [];
-        list.push(s);
-        openOwedByOther.set(s.fromMemberId, list);
-      }
+      const list = owedByOther.get(s.fromMemberId) ?? [];
+      list.push(s);
+      owedByOther.set(s.fromMemberId, list);
     });
 
-    const allOpenOthers = new Set([...openOweByOther.keys(), ...openOwedByOther.keys()]);
-    const nettedYouOwe: SettlementItem[] = [];
-    const nettedOwedToYou: SettlementItem[] = [];
-    const settledOwed: SettlementItem[] = [];
+    const expandExpenseReasons = (list: SettlementItem[]) => {
+      const lines: string[] = [];
+      list.forEach((s) => {
+        if (s.expenseHistory && s.expenseHistory.length > 0) {
+          s.expenseHistory.forEach((entry) => {
+            const prefix = s.status === 'paid' ? '[Past] ' : '';
+            lines.push(`${prefix}${entry.title} (₱${entry.amount.toFixed(2)})`);
+          });
+        } else {
+          const prefix = s.status === 'paid' ? '[Past] ' : '';
+          lines.push(`${prefix}${s.reason} (₱${s.totalAmount.toFixed(2)})`);
+        }
+      });
+      return lines;
+    };
 
-    allOpenOthers.forEach((otherId) => {
-      const oweList = openOweByOther.get(otherId) ?? [];
-      const owedList = openOwedByOther.get(otherId) ?? [];
+    const countEntries = (list: SettlementItem[]) =>
+      list.reduce(
+        (sum, s) => sum + (s.expenseHistory && s.expenseHistory.length > 0 ? s.expenseHistory.length : 1),
+        0
+      );
+
+    const allOthers = new Set([...oweByOther.keys(), ...owedByOther.keys()]);
+    const nextYouOwe: SettlementItem[] = [];
+    const nextOwedToYou: SettlementItem[] = [];
+    const nextSettled: SettlementItem[] = [];
+
+    allOthers.forEach((otherId) => {
+      const oweList = oweByOther.get(otherId) ?? [];
+      const owedList = owedByOther.get(otherId) ?? [];
 
       const oweTotalCents = oweList.reduce((sum, s) => sum + Math.round(s.totalAmount * 100), 0);
       const owePaidCents = oweList.reduce((sum, s) => sum + Math.round(s.paidAmount * 100), 0);
@@ -194,153 +202,106 @@ export const ExpensesPage: React.FC = () => {
       const netCents = oweRemCents - owedRemCents;
 
       if (netCents > 0 && oweList.length > 0) {
-        const primary = oweList[0];
+        const primary = oweList.find((s) => s.status !== 'paid') ?? oweList[0];
         const allInstallments = oweList.flatMap((s) => s.installments);
         const totalPesos = oweTotalCents / 100;
         const paidBeforePesos = owePaidCents / 100;
         const deductPesos = offsetCents / 100;
+        const entryCount = countEntries(oweList);
 
         deductionMap[primary.id] = {
           originalAmount: totalPesos,
           paidBeforeDeduction: paidBeforePesos,
           deductedAmount: deductPesos,
-          itemizedReasons: oweList.map(
-            (o) => `${o.reason} (₱${Math.max(0, o.totalAmount - o.paidAmount).toFixed(2)})`
-          ),
-          deductedReasons: owedList.map(
-            (o) => `${o.reason} (₱${Math.max(0, o.totalAmount - o.paidAmount).toFixed(2)})`
-          ),
+          itemizedReasons: expandExpenseReasons(oweList),
+          deductedReasons: expandExpenseReasons(owedList),
         };
 
-        nettedYouOwe.push({
+        nextYouOwe.push({
           ...primary,
           totalAmount: totalPesos,
           paidAmount: Number((paidBeforePesos + deductPesos).toFixed(2)),
           installments: allInstallments,
-          status: owePaidCents > 0 ? 'in_progress' : primary.status,
+          status: owePaidCents > 0 ? 'in_progress' : 'pending',
           reason:
-            oweList.length === 1
+            entryCount === 1
               ? '1 shared expense'
-              : `${oweList.length} shared expenses`,
+              : `${entryCount} shared expenses`,
         });
-
-        // Record the offset amount as settled under People owe you
-        if (owedList.length > 0 && offsetCents > 0) {
-          const settledPrimary = owedList[0];
-          const settledTotalPesos = owedTotalCents / 100;
-          const settledId = `settled-offset-${settledPrimary.id}`;
-          deductionMap[settledId] = {
-            originalAmount: settledTotalPesos,
-            paidBeforeDeduction: owedPaidCents / 100,
-            deductedAmount: deductPesos,
-            itemizedReasons: owedList.map(
-              (o) => `${o.reason} (₱${Math.max(0, o.totalAmount - o.paidAmount).toFixed(2)})`
-            ),
-            deductedReasons: oweList.map(
-              (o) => `${o.reason} (₱${Math.max(0, o.totalAmount - o.paidAmount).toFixed(2)})`
-            ),
-          };
-          settledOwed.push({
-            ...settledPrimary,
-            id: settledId,
-            totalAmount: settledTotalPesos,
-            paidAmount: settledTotalPesos,
-            status: 'paid',
-            reason: `Evened out with ${settledPrimary.fromMemberName.split(' ')[0]}`,
-          });
-        }
       } else if (netCents < 0 && owedList.length > 0) {
-        const primary = owedList[0];
+        const primary = owedList.find((s) => s.status !== 'paid') ?? owedList[0];
         const allInstallments = owedList.flatMap((s) => s.installments);
         const totalPesos = owedTotalCents / 100;
         const paidBeforePesos = owedPaidCents / 100;
         const deductPesos = offsetCents / 100;
+        const entryCount = countEntries(owedList);
 
         deductionMap[primary.id] = {
           originalAmount: totalPesos,
           paidBeforeDeduction: paidBeforePesos,
           deductedAmount: deductPesos,
-          itemizedReasons: owedList.map(
-            (o) => `${o.reason} (₱${Math.max(0, o.totalAmount - o.paidAmount).toFixed(2)})`
-          ),
-          deductedReasons: oweList.map(
-            (o) => `${o.reason} (₱${Math.max(0, o.totalAmount - o.paidAmount).toFixed(2)})`
-          ),
+          itemizedReasons: expandExpenseReasons(owedList),
+          deductedReasons: expandExpenseReasons(oweList),
         };
 
-        nettedOwedToYou.push({
+        nextOwedToYou.push({
           ...primary,
           totalAmount: totalPesos,
           paidAmount: Number((paidBeforePesos + deductPesos).toFixed(2)),
           installments: allInstallments,
-          status: owedPaidCents > 0 ? 'in_progress' : primary.status,
+          status: owedPaidCents > 0 ? 'in_progress' : 'pending',
           reason:
-            owedList.length === 1
+            entryCount === 1
               ? '1 shared expense'
-              : `${owedList.length} shared expenses`,
+              : `${entryCount} shared expenses`,
         });
-      } else if (netCents === 0 && owedList.length > 0) {
-        const primary = owedList[0];
-        const totalPesos = owedTotalCents / 100;
-        const settledId = `settled-even-${primary.id}`;
-        deductionMap[settledId] = {
+      } else if (oweList.length > 0 || owedList.length > 0) {
+        // Fully settled 1:1 relationship between currentMember and otherId
+        const useOwed = owedTotalCents >= oweTotalCents && owedList.length > 0;
+        const primaryList = useOwed ? owedList : oweList;
+        const secondaryList = useOwed ? oweList : owedList;
+        const primary = primaryList[0];
+        const totalPesos = (useOwed ? owedTotalCents : oweTotalCents) / 100;
+        const paidBeforePesos = (useOwed ? owedPaidCents : owePaidCents) / 100;
+        const deductPesos = offsetCents / 100;
+        const entryCount = countEntries(primaryList);
+        const otherFirst = (
+          useOwed ? primary.fromMemberName : primary.toMemberName
+        ).split(' ')[0];
+
+        deductionMap[primary.id] = {
           originalAmount: totalPesos,
-          paidBeforeDeduction: owedPaidCents / 100,
-          deductedAmount: offsetCents / 100,
-          itemizedReasons: owedList.map(
-            (o) => `${o.reason} (₱${Math.max(0, o.totalAmount - o.paidAmount).toFixed(2)})`
-          ),
-          deductedReasons: oweList.map(
-            (o) => `${o.reason} (₱${Math.max(0, o.totalAmount - o.paidAmount).toFixed(2)})`
-          ),
+          paidBeforeDeduction: paidBeforePesos,
+          deductedAmount: deductPesos,
+          itemizedReasons: expandExpenseReasons(primaryList),
+          deductedReasons: expandExpenseReasons(secondaryList),
         };
-        settledOwed.push({
+
+        nextSettled.push({
           ...primary,
-          id: settledId,
           totalAmount: totalPesos,
           paidAmount: totalPesos,
+          installments: primaryList.flatMap((s) => s.installments),
           status: 'paid',
-          reason: `Evened out with ${primary.fromMemberName.split(' ')[0]}`,
+          reason:
+            offsetCents > 0
+              ? `Evened out with ${otherFirst}`
+              : entryCount === 1
+                ? '1 shared expense'
+                : `${entryCount} shared expenses`,
         });
       }
     });
 
-    // Include at most one settled card per traveler if they have no open card in that section
-    paidOweByOther.forEach((list, otherId) => {
-      if (nettedYouOwe.some((s) => s.toMemberId === otherId)) return;
-      const first = list[0];
-      const totalPesos = list.reduce((sum, s) => sum + s.totalAmount, 0);
-      nettedYouOwe.push({
-        ...first,
-        totalAmount: totalPesos,
-        paidAmount: totalPesos,
-        installments: list.flatMap((s) => s.installments),
-        reason: list.length > 1 ? `${list.length} settled expenses` : first.reason,
-      });
-    });
-
-    paidOwedByOther.forEach((list, otherId) => {
-      if (settledOwed.some((s) => s.fromMemberId === otherId)) return;
-      const first = list[0];
-      const totalPesos = list.reduce((sum, s) => sum + s.totalAmount, 0);
-      settledOwed.push({
-        ...first,
-        totalAmount: totalPesos,
-        paidAmount: totalPesos,
-        installments: list.flatMap((s) => s.installments),
-        reason: list.length > 1 ? `${list.length} settled expenses` : first.reason,
-      });
-    });
-
     return {
-      youOweItems: nettedYouOwe,
-      owedToYouItems: nettedOwedToYou,
-      settledOwedToYouItems: settledOwed,
+      youOweItems: nextYouOwe,
+      owedToYouItems: nextOwedToYou,
+      settledItems: nextSettled,
       deductionBySettlementId: deductionMap,
     };
   }, [rawYouOweItems, rawOwedToYouItems]);
 
-  const totalSettledOwedToYou = settledOwedToYouItems.reduce(
+  const totalSettledAmount = settledItems.reduce(
     (sum, s) => sum + s.totalAmount,
     0
   );
@@ -469,7 +430,7 @@ export const ExpensesPage: React.FC = () => {
       title: pTitle.trim(),
       amount: parsed,
       category: pCategory,
-      dateLabel: pDate.trim() || 'Jun 15',
+      dateLabel: pDate.trim() || getTodayShortDate(),
       itineraryStopTitle: pStopTitle || undefined,
     };
 
@@ -1431,21 +1392,31 @@ export const ExpensesPage: React.FC = () => {
             ) : (
               owedToYouItems.map((item) => renderSettlementCard(item, 'owed_to_you'))
             )}
+          </section>
 
-            {settledOwedToYouItems.length > 0 && (
-              <div className="flex flex-col gap-sm pt-xs">
-                <div className="flex items-center justify-between gap-md">
-                  <span className="font-label text-label-md text-on-surface-variant">
-                    Settled amounts
-                  </span>
-                  <span className="font-mono text-mono-sm text-success tabular-nums">
-                    ₱{totalSettledOwedToYou.toFixed(2)} settled
-                  </span>
-                </div>
-                {settledOwedToYouItems.map((item) =>
-                  renderSettlementCard(item, 'owed_to_you')
-                )}
+          {/* Settled Amounts Section */}
+          <section className="flex flex-col gap-md">
+            <div className="flex items-center justify-between gap-md">
+              <h2 className="font-headline text-title-lg text-on-surface">Settled amounts:</h2>
+              <span className="font-label text-label-md text-success tabular-nums">
+                {settledItems.length} settled
+                {totalSettledAmount > 0 ? ` · ₱${totalSettledAmount.toFixed(2)}` : ''}
+              </span>
+            </div>
+
+            {settledItems.length === 0 ? (
+              <div className="rounded-lg bg-surface-container-lowest border border-outline-variant p-lg text-center">
+                <p className="font-body text-body-md text-on-surface-variant">
+                  No settled balances yet.
+                </p>
               </div>
+            ) : (
+              settledItems.map((item) =>
+                renderSettlementCard(
+                  item,
+                  item.fromMemberId === currentMember.id ? 'you_owe' : 'owed_to_you'
+                )
+              )
             )}
 
             <Link

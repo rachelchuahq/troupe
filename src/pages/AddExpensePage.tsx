@@ -1,10 +1,25 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { Avatar } from '../components/Avatar';
 import { useTroupe } from '../context/TroupeContext';
-import { generateTripDays } from '../lib/dateUtils';
+import { formatShortDate, openDatePicker, toIsoDateString } from '../lib/dateUtils';
 import type { ExpenseItem } from '../types/troupe';
+
+function dateLabelToIso(label?: string, fallbackYear = new Date().getFullYear()): string {
+  if (!label) return toIsoDateString(new Date());
+  const parsed = new Date(`${label} ${fallbackYear}`);
+  if (!Number.isNaN(parsed.getTime())) {
+    return toIsoDateString(parsed);
+  }
+  return toIsoDateString(new Date());
+}
+
+function isoToDateLabel(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return formatShortDate(new Date());
+  return formatShortDate(new Date(y, m - 1, d));
+}
 
 function buildEqualMap(total: number, ids: string[]): Record<string, string> {
   const map: Record<string, string> = {};
@@ -41,9 +56,6 @@ export const AddExpensePage: React.FC = () => {
   const [paidById, setPaidById] = useState(
     existingExpense?.paidById ?? currentMember.id
   );
-  const [itineraryStopId, setItineraryStopId] = useState(
-    existingExpense?.itineraryStopId ?? ''
-  );
   const [splitIds, setSplitIds] = useState<string[]>(
     existingExpense?.splitMemberIds ?? activeTrip.members.map((m) => m.id)
   );
@@ -63,29 +75,18 @@ export const AddExpensePage: React.FC = () => {
   const [isCustomSplit, setIsCustomSplit] = useState<boolean>(
     Boolean(existingExpense?.splitAmounts)
   );
-  const tripDays = useMemo(
-    () => generateTripDays(activeTrip.startDate, activeTrip.endDate),
-    [activeTrip.startDate, activeTrip.endDate]
-  );
-
   const [category, setCategory] = useState<ExpenseItem['category']>(
     existingExpense?.category ?? 'dining'
   );
-  const [dateLabel, setDateLabel] = useState(
-    existingExpense?.dateLabel ?? tripDays[0]?.dateLabel ?? 'Day 1'
+  const tripStartYear = Number(activeTrip.startDate?.split('-')[0]) || new Date().getFullYear();
+  const [logIsoDate, setLogIsoDate] = useState(() =>
+    existingExpense?.dateLabel
+      ? dateLabelToIso(existingExpense.dateLabel, tripStartYear)
+      : toIsoDateString(new Date())
   );
   const [status, setStatus] = useState<ExpenseItem['status']>(
     existingExpense?.status ?? 'pending'
   );
-
-  useEffect(() => {
-    if (!existingExpense && tripDays.length > 0) {
-      const validLabels = tripDays.map((d) => d.dateLabel || d.label);
-      if (!validLabels.includes(dateLabel)) {
-        setDateLabel(tripDays[0].dateLabel || tripDays[0].label);
-      }
-    }
-  }, [tripDays, existingExpense]);
 
   const parsedAmount = parseFloat(amount) || 0;
 
@@ -146,18 +147,10 @@ export const AddExpensePage: React.FC = () => {
     setMemberAmounts(buildEqualMap(parsedAmount, splitIds));
   };
 
-  const handleSelectItineraryStop = (stopId: string) => {
-    setItineraryStopId(stopId);
-    const stop = activeTrip.itinerary.find((s) => s.id === stopId);
-    if (stop && !title.trim()) {
-      setTitle(stop.title);
-    }
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || parsedAmount <= 0 || splitIds.length === 0 || isMismatch) return;
-    const linkedStop = activeTrip.itinerary.find((s) => s.id === itineraryStopId);
+    const formattedDateLabel = isoToDateLabel(logIsoDate);
 
     const numericSplits: Record<string, number> = {};
     splitIds.forEach((id) => {
@@ -172,10 +165,8 @@ export const AddExpensePage: React.FC = () => {
         splitMemberIds: splitIds,
         splitAmounts: numericSplits,
         category,
-        dateLabel,
+        dateLabel: formattedDateLabel,
         status,
-        itineraryStopId: linkedStop?.id,
-        itineraryStopTitle: linkedStop?.title,
       });
     } else {
       addExpense({
@@ -185,9 +176,7 @@ export const AddExpensePage: React.FC = () => {
         splitMemberIds: splitIds,
         splitAmounts: numericSplits,
         category,
-        dateLabel,
-        itineraryStopId: linkedStop?.id,
-        itineraryStopTitle: linkedStop?.title,
+        dateLabel: formattedDateLabel,
       });
     }
     navigate('/expenses');
@@ -203,29 +192,6 @@ export const AddExpensePage: React.FC = () => {
         onSubmit={handleSubmit}
         className="rounded-lg bg-surface-container-lowest border border-outline-variant p-xl flex flex-col gap-lg"
       >
-        {/* Linked Itinerary Activity Dropdown */}
-        <div className="flex flex-col gap-xs">
-          <label
-            htmlFor="exp-itinerary"
-            className="font-label text-label-lg text-on-surface"
-          >
-            Link to itinerary activity
-          </label>
-          <select
-            id="exp-itinerary"
-            value={itineraryStopId}
-            onChange={(e) => handleSelectItineraryStop(e.target.value)}
-            className="w-full min-h-[48px] px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
-          >
-            <option value="">None (general trip expense)</option>
-            {activeTrip.itinerary.map((stop) => (
-              <option key={stop.id} value={stop.id}>
-                {stop.dayLabel} · {stop.timeLabel} — {stop.title}
-              </option>
-            ))}
-          </select>
-        </div>
-
         <div className="flex flex-col gap-xs">
           <label htmlFor="exp-title" className="font-label text-label-lg text-on-surface">
             What was it for?
@@ -262,29 +228,15 @@ export const AddExpensePage: React.FC = () => {
             <label htmlFor="exp-date" className="font-label text-label-md text-on-surface">
               Log Date
             </label>
-            <select
+            <input
               id="exp-date"
-              value={dateLabel}
-              onChange={(e) => setDateLabel(e.target.value)}
-              className="w-full min-h-[48px] px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-mono text-mono-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
-            >
-              {existingExpense?.dateLabel &&
-                !tripDays.some(
-                  (d) => (d.dateLabel || d.label) === existingExpense.dateLabel
-                ) && (
-                  <option value={existingExpense.dateLabel}>
-                    {existingExpense.dateLabel}
-                  </option>
-                )}
-              {tripDays.map((day) => {
-                const val = day.dateLabel || day.label;
-                return (
-                  <option key={day.key} value={val}>
-                    {day.label}
-                  </option>
-                );
-              })}
-            </select>
+              type="date"
+              required
+              value={logIsoDate}
+              onClick={openDatePicker}
+              onChange={(e) => setLogIsoDate(e.target.value)}
+              className="w-full min-h-[48px] px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-body text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none cursor-pointer"
+            />
           </div>
         </div>
 

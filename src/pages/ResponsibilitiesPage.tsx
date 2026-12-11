@@ -4,8 +4,25 @@ import { Avatar } from '../components/Avatar';
 import { ConfirmDeleteOverlay } from '../components/ConfirmDeleteOverlay';
 import { StatusChip } from '../components/StatusChip';
 import { useTroupe } from '../context/TroupeContext';
+import { formatShortDate, openDatePicker, toIsoDateString } from '../lib/dateUtils';
 
 import type { ResponsibilityTask } from '../types/troupe';
+
+function taskDueToIso(label?: string, fallbackYear = new Date().getFullYear()): string {
+  if (!label) return '';
+  const parsed = new Date(`${label} ${fallbackYear}`);
+  if (!Number.isNaN(parsed.getTime())) {
+    return toIsoDateString(parsed);
+  }
+  return '';
+}
+
+function isoToTaskDue(iso: string): string {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return '';
+  return formatShortDate(new Date(y, m - 1, d));
+}
 
 export const ResponsibilitiesPage: React.FC = () => {
   const {
@@ -27,14 +44,14 @@ export const ResponsibilitiesPage: React.FC = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [assigneeId, setAssigneeId] = useState(activeTrip.members[0]?.id ?? 'maya');
-  const [dueDate, setDueDate] = useState('Jun 12');
+  const [dueDateIso, setDueDateIso] = useState('');
 
   const resetForm = () => {
     setEditingTaskId(null);
     setTitle('');
     setDescription('');
     setAssigneeId(activeTrip.members[0]?.id ?? currentMember.id);
-    setDueDate('Jun 12');
+    setDueDateIso('');
     setShowForm(false);
   };
 
@@ -43,7 +60,7 @@ export const ResponsibilitiesPage: React.FC = () => {
     setTitle('');
     setDescription('');
     setAssigneeId(activeTrip.members[0]?.id ?? currentMember.id);
-    setDueDate('Jun 12');
+    setDueDateIso('');
     setShowForm((v) => !v);
   };
 
@@ -52,13 +69,15 @@ export const ResponsibilitiesPage: React.FC = () => {
     setTitle(task.title);
     setDescription(task.description);
     setAssigneeId(task.assigneeId);
-    setDueDate(task.dueDate);
+    const tripYear = Number(activeTrip.startDate?.split('-')[0]) || new Date().getFullYear();
+    setDueDateIso(taskDueToIso(task.dueDate, tripYear));
     setShowForm(true);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+    const formattedDue = isoToTaskDue(dueDateIso);
     const assignee =
       activeTrip.members.find((m) => m.id === assigneeId) ?? activeTrip.members[0];
     if (editingTaskId) {
@@ -68,7 +87,7 @@ export const ResponsibilitiesPage: React.FC = () => {
         assigneeId: assignee.id,
         assigneeName: assignee.name,
         assigneeAvatar: assignee.avatarUrl,
-        dueDate,
+        dueDate: formattedDue,
       });
     } else {
       addTask({
@@ -77,7 +96,7 @@ export const ResponsibilitiesPage: React.FC = () => {
         assigneeId: assignee.id,
         assigneeName: assignee.name,
         assigneeAvatar: assignee.avatarUrl,
-        dueDate,
+        dueDate: formattedDue,
         status: 'todo',
         category: 'booking',
       });
@@ -123,25 +142,37 @@ export const ResponsibilitiesPage: React.FC = () => {
             placeholder="Details or checklist notes"
             className="w-full min-h-[44px] px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-body-sm"
           />
-          <div className="grid grid-cols-2 gap-sm">
-            <select
-              value={assigneeId}
-              onChange={(e) => setAssigneeId(e.target.value)}
-              className="w-full min-h-[40px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm"
-            >
-              {activeTrip.members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-            <input
-              type="text"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-              placeholder="Due date"
-              className="w-full min-h-[40px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant font-mono text-mono-sm"
-            />
+          <div className="grid grid-cols-2 gap-sm items-end">
+            <div className="flex flex-col gap-xs">
+              <label htmlFor="task-assignee" className="font-label text-label-sm text-on-surface-variant">
+                Assignee
+              </label>
+              <select
+                id="task-assignee"
+                value={assigneeId}
+                onChange={(e) => setAssigneeId(e.target.value)}
+                className="w-full min-h-[40px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm"
+              >
+                {activeTrip.members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-xs">
+              <label htmlFor="task-due-date" className="font-label text-label-sm text-on-surface-variant">
+                Due Date
+              </label>
+              <input
+                id="task-due-date"
+                type="date"
+                value={dueDateIso}
+                onClick={openDatePicker}
+                onChange={(e) => setDueDateIso(e.target.value)}
+                className="w-full min-h-[40px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm cursor-pointer"
+              />
+            </div>
           </div>
           <div className="flex items-center gap-sm">
             <button
@@ -214,7 +245,7 @@ export const ResponsibilitiesPage: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-xs">
                     <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums mr-xs">
-                      Due {task.dueDate}
+                      {task.dueDate ? `Due ${task.dueDate}` : 'No due date'}
                     </span>
                     <button
                       type="button"

@@ -6,6 +6,8 @@ import { MyTripsPage } from './pages/MyTripsPage';
 import { CreateTripPage } from './pages/CreateTripPage';
 import { TripOverviewPage } from './pages/TripOverviewPage';
 import { ItineraryPage } from './pages/ItineraryPage';
+import { FlightDetailsPage } from './pages/FlightDetailsPage';
+import { HotelDetailsPage } from './pages/HotelDetailsPage';
 import { SuggestionsPage } from './pages/SuggestionsPage';
 import { ExpensesPage } from './pages/ExpensesPage';
 import { AddExpensePage } from './pages/AddExpensePage';
@@ -29,6 +31,8 @@ export const App: React.FC = () => {
           <Route path="/trips/new" element={<CreateTripPage />} />
           <Route path="/trip" element={<TripOverviewPage />} />
           <Route path="/itinerary" element={<ItineraryPage />} />
+          <Route path="/itinerary/flight/:stopId" element={<FlightDetailsPage />} />
+          <Route path="/itinerary/stay/:stayId" element={<HotelDetailsPage />} />
           <Route path="/suggestions" element={<SuggestionsPage />} />
           <Route path="/payments" element={<Navigate to="/expenses?tab=payments" replace />} />
           <Route path="/expenses" element={<ExpensesPage />} />

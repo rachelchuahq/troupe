@@ -22,14 +22,33 @@ export interface Member {
 }
 
 export type StopCategory =
+  | 'wake'
+  | 'break'
+  | 'food'
   | 'flight'
   | 'train'
   | 'bus'
   | 'ferry'
-  | 'stay'
-  | 'food'
   | 'must_see'
-  | 'activity';
+  | 'activity'
+  | 'free_time'
+  | 'stay'
+  | 'important';
+
+export interface FlightBookingGroup {
+  bookingRef: string;
+  airline?: string;
+  flightNumber?: string;
+  fromDest?: string;
+  toDest?: string;
+  etd?: string;
+  eta?: string;
+  terminal?: string;
+  gate?: string;
+  seat?: string;
+  baggage?: string;
+  memberIds: string[];
+}
 
 export interface ItineraryStop {
   id: string;
@@ -47,6 +66,34 @@ export interface ItineraryStop {
   addedByRole: Role;
   addedByAvatar?: string;
   order: number;
+  airline?: string;
+  flightNumber?: string;
+  fromCode?: string;
+  fromCity?: string;
+  toCode?: string;
+  toCity?: string;
+  stopType?: string;
+  terminal?: string;
+  gate?: string;
+  seat?: string;
+  baggage?: string;
+  bookingRef?: string;
+  flightBookings?: FlightBookingGroup[];
+  memberQrCodes?: Record<string, string>;
+  mutedReminders?: Record<string, string[]>;
+  stayId?: string;
+  stayAction?: 'check_in' | 'check_out';
+  hotelName?: string;
+  confirmationNumber?: string;
+  bookingId?: string;
+  leadGuest?: string;
+  hotelAddress?: string;
+  roomList?: string[];
+  starRating?: number;
+  hotelPhone?: string;
+  hotelAmenities?: string[];
+  roomAssignments?: { roomName: string; memberIds: string[] }[];
+  checkoutChecklist?: string[];
 }
 
 export interface Poll {
@@ -169,6 +216,13 @@ export interface PersonalExpenseItem {
   notes?: string;
 }
 
+export interface SettlementExpenseEntry {
+  id: string;
+  title: string;
+  amount: number;
+  dateLabel?: string;
+}
+
 export interface SettlementItem {
   id: string;
   fromMemberId: string;
@@ -180,6 +234,7 @@ export interface SettlementItem {
   paidAmount: number;
   installmentPlan?: number;
   installments: InstallmentRecord[];
+  expenseHistory?: SettlementExpenseEntry[];
   status: 'pending' | 'in_progress' | 'paid';
 }
 

@@ -1037,6 +1037,21 @@ export const TripOverviewPage: React.FC = () => {
               Swipe right to vote 👍 or left to pass 👎
             </p>
           </div>
+        ) : (activeTrip.polls ?? []).length === 0 ? (
+          <div className="rounded-lg bg-surface-container-low border border-outline-variant p-lg flex flex-col items-center gap-sm text-center">
+            <span className="font-body text-body-sm text-on-surface-variant">
+              No group polls yet. Ask the group a question to decide together.
+            </span>
+            <Link
+              to="/suggestions?compose=1"
+              className="inline-flex items-center justify-center gap-xs min-h-[42px] px-lg py-xs rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95 transition-opacity"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                add
+              </span>
+              <span>Create your first group poll</span>
+            </Link>
+          </div>
         ) : (
           <div className="rounded-lg bg-surface-container-low border border-outline-variant p-md flex items-center justify-between gap-md">
             <div className="flex items-center gap-sm">

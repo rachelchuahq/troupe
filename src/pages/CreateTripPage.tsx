@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { useTroupe } from '../context/TroupeContext';
 import { COUNTRIES } from '../data/countries';
-import { formatCountdownLabel, openDatePicker } from '../lib/dateUtils';
+import { addDays, formatCountdownLabel, openDatePicker, toIsoDateString } from '../lib/dateUtils';
 
 export const CreateTripPage: React.FC = () => {
   const { createTrip } = useTroupe();
@@ -11,8 +11,8 @@ export const CreateTripPage: React.FC = () => {
 
   const [title, setTitle] = useState('');
   const [destination, setDestination] = useState('Philippines');
-  const [startDate, setStartDate] = useState('2026-08-12');
-  const [endDate, setEndDate] = useState('2026-08-18');
+  const [startDate, setStartDate] = useState(() => toIsoDateString(addDays(new Date(), 7)));
+  const [endDate, setEndDate] = useState(() => toIsoDateString(addDays(new Date(), 13)));
   const [totalExpected, setTotalExpected] = useState('3600');
 
   const handleSubmit = (e: React.FormEvent) => {

@@ -13,6 +13,7 @@ export const RemindersPage: React.FC = () => {
     addReminder,
     toggleReminderRead,
     deleteReminder,
+    clearReminders,
   } = useTroupe();
   const [searchParams] = useSearchParams();
   const [showForm, setShowForm] = useState(() => searchParams.get('compose') === '1');
@@ -45,6 +46,25 @@ export const RemindersPage: React.FC = () => {
 
   return (
     <AppShell backTo="/trip" pageTitle="Reminders">
+      {activeTrip.reminders.length > 0 && (
+        <div className="flex items-center justify-between gap-md">
+          <span className="font-label text-label-md text-on-surface-variant tabular-nums">
+            {activeTrip.reminders.length}{' '}
+            {activeTrip.reminders.length === 1 ? 'reminder' : 'reminders'}
+          </span>
+          <button
+            type="button"
+            onClick={clearReminders}
+            className="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-md hover:bg-error-container/50 hover:text-error hover:border-error/40 transition-colors"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              clear_all
+            </span>
+            <span>Clear</span>
+          </button>
+        </div>
+      )}
+
       {showForm && (
         <form
           onSubmit={handleSubmit}
@@ -91,7 +111,14 @@ export const RemindersPage: React.FC = () => {
       )}
 
       <section className="flex flex-col gap-md">
-        {activeTrip.reminders.map((rem) => {
+        {activeTrip.reminders.length === 0 ? (
+          <div className="rounded-lg bg-surface-container-lowest border border-outline-variant p-lg text-center">
+            <p className="font-body text-body-md text-on-surface-variant">
+              No reminders right now.
+            </p>
+          </div>
+        ) : (
+        activeTrip.reminders.map((rem) => {
           const isHighlight = !rem.isRead;
           const isDeleting = confirmDeleteId === rem.id;
           return (
@@ -167,7 +194,8 @@ export const RemindersPage: React.FC = () => {
               />
             </article>
           );
-        })}
+        })
+        )}
       </section>
     </AppShell>
   );

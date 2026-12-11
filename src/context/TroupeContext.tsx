@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { onAuthStateChanged, signOut as firebaseSignOut, type User } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured } from '../lib/firebase';
+import { fetchTripsFromSupabase, supabase, upsertTripToSupabase } from '../lib/supabase';
 import { INITIAL_TRIPS } from '../data/seedData';
 import { computeDaysLeft, formatDateRange, generateTripDays } from '../lib/dateUtils';
 import type {
@@ -155,6 +156,7 @@ interface TroupeContextValue {
   addReminder: (input: Omit<ReminderItem, 'id' | 'isRead'>) => void;
   toggleReminderRead: (reminderId: string) => void;
   deleteReminder: (reminderId: string) => void;
+  clearReminders: () => void;
   clearAnnouncement: () => void;
   toggleAnnouncementReaction: (emoji: string, announcementId?: string) => void;
   addAnnouncementComment: (text: string, announcementId?: string) => void;
@@ -184,8 +186,65 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                 avatarUrl: isOldStockUrl ? undefined : m.avatarUrl,
               };
             });
+            const hasStaleSeedDates =
+              Boolean(seed) &&
+              ((t.id === 'amalfi-2026' && t.startDate === '2026-06-14') ||
+                (t.id === 'kyoto-autumn-2026' && t.startDate === '2026-11-08'));
+            const hasOldDay3Only =
+              t.id === 'amalfi-2026' &&
+              t.itinerary.some((s) => s.id === 'stop-6') &&
+              !t.itinerary.some((s) => s.id === 'stop-day3-1');
+            const seedDay3Stops =
+              hasOldDay3Only && seed
+                ? seed.itinerary.filter((s) => s.dayKey === 'day3')
+                : [];
+            const baseItinerary = hasOldDay3Only
+              ? [...t.itinerary.filter((s) => s.id !== 'stop-6'), ...seedDay3Stops]
+              : t.itinerary;
+            const seedFlight =
+              t.id === 'amalfi-2026' &&
+              !baseItinerary.some((s) => s.id === 'stop-flight-1') &&
+              seed
+                ? seed.itinerary.find((s) => s.id === 'stop-flight-1')
+                : undefined;
+            const seedStayOut =
+              t.id === 'amalfi-2026' &&
+              !baseItinerary.some((s) => s.id === 'stop-stay-out-1') &&
+              seed
+                ? seed.itinerary.find((s) => s.id === 'stop-stay-out-1')
+                : undefined;
+            const seedStayIn =
+              t.id === 'amalfi-2026' && seed
+                ? seed.itinerary.find((s) => s.id === 'stop-2')
+                : undefined;
+            const withStayLink = baseItinerary.map((s) => {
+              if (s.id === 'stop-2' && s.hotelName === 'Villa Solare' && seedStayIn) {
+                return seedStayIn;
+              }
+              if (s.id === 'stop-stay-out-1' && s.hotelName === 'Villa Solare' && seedStayOut) {
+                return seedStayOut;
+              }
+              if (s.id === 'stop-2' && !s.stayId && seedStayIn) {
+                return seedStayIn;
+              }
+              return s;
+            });
+            const nextItinerary = [
+              ...(seedFlight ? [seedFlight] : []),
+              ...withStayLink,
+              ...(seedStayOut ? [seedStayOut] : []),
+            ];
             return {
               ...t,
+              ...(hasStaleSeedDates && seed
+                ? {
+                    startDate: seed.startDate,
+                    endDate: seed.endDate,
+                    dateRange: seed.dateRange,
+                    daysLeft: seed.daysLeft,
+                  }
+                : {}),
+              itinerary: nextItinerary,
               members,
               personalExpenses: Array.isArray(t.personalExpenses)
                 ? t.personalExpenses
@@ -218,6 +277,36 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } catch {
       // ignore quota errors
     }
+  }, [trips]);
+
+  // Initial load / seed from Supabase
+  useEffect(() => {
+    if (!supabase) return;
+    let cancelled = false;
+    fetchTripsFromSupabase().then((remoteTrips) => {
+      if (cancelled || !remoteTrips) return;
+      if (remoteTrips.length > 0) {
+        setTrips(remoteTrips);
+      } else {
+        trips.forEach((t) => {
+          void upsertTripToSupabase(t);
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Debounced sync of trip changes to Supabase
+  useEffect(() => {
+    if (!supabase) return;
+    const timer = window.setTimeout(() => {
+      trips.forEach((t) => {
+        void upsertTripToSupabase(t);
+      });
+    }, 450);
+    return () => window.clearTimeout(timer);
   }, [trips]);
 
   useEffect(() => {
@@ -448,7 +537,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         ...t.itinerary,
         {
           ...stop,
-          id: `stop-${Date.now()}`,
+          id: `stop-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           order: t.itinerary.filter((i) => i.dayKey === stop.dayKey).length + 1,
         },
       ],
@@ -781,27 +870,64 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         itineraryStopTitle,
         notes,
       };
-      const newSettlements: SettlementItem[] = splitMemberIds
+      const existingSettlements = [...(t.settlements ?? [])];
+      const newSettlements: SettlementItem[] = [];
+
+      splitMemberIds
         .filter((id) => id !== payer.id && shareFor(id) > 0)
-        .map((memberId) => {
-          const debtor = t.members.find((m) => m.id === memberId);
-          return {
-            id: `set-${Date.now()}-${memberId}`,
-            fromMemberId: memberId,
-            fromMemberName: debtor?.name ?? 'Traveler',
-            toMemberId: payer.id,
-            toMemberName: payer.name,
-            reason: title,
-            totalAmount: Number(shareFor(memberId).toFixed(2)),
-            paidAmount: 0,
-            installments: [],
-            status: 'pending',
-          };
+        .forEach((memberId) => {
+          const addedShare = Number(shareFor(memberId).toFixed(2));
+          const existingIdx = existingSettlements.findIndex(
+            (s) => s.fromMemberId === memberId && s.toMemberId === payer.id
+          );
+
+          if (existingIdx !== -1) {
+            // Reopen / merge into the existing 1:1 card between these two travelers
+            const cur = existingSettlements[existingIdx];
+            const prevHistory =
+              cur.expenseHistory && cur.expenseHistory.length > 0
+                ? cur.expenseHistory
+                : [{ id: `${cur.id}-init`, title: cur.reason, amount: cur.totalAmount }];
+            const nextHistory = [
+              ...prevHistory,
+              { id: newExpense.id, title, amount: addedShare, dateLabel },
+            ];
+            const nextTotal = Number((cur.totalAmount + addedShare).toFixed(2));
+            const nextStatus: SettlementItem['status'] =
+              cur.paidAmount >= nextTotal
+                ? 'paid'
+                : cur.paidAmount > 0
+                  ? 'in_progress'
+                  : 'pending';
+            existingSettlements[existingIdx] = {
+              ...cur,
+              totalAmount: nextTotal,
+              status: nextStatus,
+              expenseHistory: nextHistory,
+              reason: `${nextHistory.length} shared expenses`,
+            };
+          } else {
+            const debtor = t.members.find((m) => m.id === memberId);
+            newSettlements.push({
+              id: `set-${Date.now()}-${memberId}`,
+              fromMemberId: memberId,
+              fromMemberName: debtor?.name ?? 'Traveler',
+              toMemberId: payer.id,
+              toMemberName: payer.name,
+              reason: title,
+              totalAmount: addedShare,
+              paidAmount: 0,
+              installments: [],
+              expenseHistory: [{ id: newExpense.id, title, amount: addedShare, dateLabel }],
+              status: 'pending',
+            });
+          }
         });
+
       return {
         ...t,
         expenses: [newExpense, ...t.expenses],
-        settlements: [...newSettlements, ...(t.settlements ?? [])],
+        settlements: [...newSettlements, ...existingSettlements],
         members: t.members.map((m) => {
           const isPayer = m.id === payer.id;
           const isInSplit = splitMemberIds.includes(m.id);
@@ -1413,6 +1539,14 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast('Reminder deleted');
   };
 
+  const clearReminders = () => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      reminders: [],
+    }));
+    showToast('All reminders cleared');
+  };
+
   const value: TroupeContextValue = {
     trips,
     activeTrip,
@@ -1473,6 +1607,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     addReminder,
     toggleReminderRead,
     deleteReminder,
+    clearReminders,
     clearAnnouncement,
     toggleAnnouncementReaction,
     addAnnouncementComment,

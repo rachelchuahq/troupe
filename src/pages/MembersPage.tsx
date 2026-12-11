@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { Avatar } from '../components/Avatar';
+import { ConfirmDeleteOverlay } from '../components/ConfirmDeleteOverlay';
 import { useTroupe } from '../context/TroupeContext';
 
 export const MembersPage: React.FC = () => {
-  const { activeTrip, currentRole, promoteMember } = useTroupe();
+  const { activeTrip, currentRole, currentMember, promoteMember, removeMember } = useTroupe();
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const isAdmin = currentRole === 'admin';
   const adminCount = activeTrip.members.filter((m) => m.role === 'admin').length;
   const memberCount = activeTrip.members.length - adminCount;
@@ -68,54 +70,93 @@ export const MembersPage: React.FC = () => {
       <section className="flex flex-col gap-md">
         <h2 className="font-headline text-title-lg text-on-surface">Travelers</h2>
         <article className="rounded-lg bg-surface-container-lowest border border-outline-variant divide-y divide-outline-variant overflow-hidden">
-          {activeTrip.members.map((member) => (
-            <div
-              key={member.id}
-              className="p-lg flex items-center justify-between gap-sm"
-            >
-              <Link
-                to={`/members/${member.id}`}
-                className="flex items-center gap-md min-w-0 flex-1 group"
+          {activeTrip.members.map((member) => {
+            const isDeleting = confirmDeleteId === member.id;
+            const canDelete =
+              isAdmin &&
+              member.id !== currentMember.id &&
+              !(member.role === 'admin' && adminCount <= 1);
+            return (
+              <div
+                key={member.id}
+                className="relative p-lg flex items-center justify-between gap-sm overflow-hidden"
               >
-                <Avatar
-                  name={member.name}
-                  role={member.role}
-                  avatarUrl={member.avatarUrl}
-                  emoji={member.emoji}
-                  initials={member.initials}
-                  initialsBg={member.initialsBg}
-                  size="lg"
-                />
-                <div className="flex flex-col gap-xs min-w-0">
-                  <div className="flex items-center gap-sm">
-                    <span className="font-body text-title-md text-on-surface group-hover:text-primary transition-colors truncate">
-                      {member.name}
-                    </span>
-                    {member.role === 'admin' && (
-                      <span className="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm shrink-0">
-                        Admin
+                <div
+                  className={`flex items-center justify-between gap-sm w-full transition-all duration-surface-enter ${
+                    isDeleting ? 'blur-[4px] opacity-55 pointer-events-none select-none' : ''
+                  }`}
+                >
+                  <Link
+                    to={`/members/${member.id}`}
+                    className="flex items-center gap-md min-w-0 flex-1 group"
+                  >
+                    <Avatar
+                      name={member.name}
+                      role={member.role}
+                      avatarUrl={member.avatarUrl}
+                      emoji={member.emoji}
+                      initials={member.initials}
+                      initialsBg={member.initialsBg}
+                      size="lg"
+                    />
+                    <div className="flex flex-col gap-xs min-w-0">
+                      <div className="flex items-center gap-sm">
+                        <span className="font-body text-title-md text-on-surface group-hover:text-primary transition-colors truncate">
+                          {member.name}
+                        </span>
+                        {member.role === 'admin' && (
+                          <span className="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm shrink-0">
+                            Admin
+                          </span>
+                        )}
+                      </div>
+                      <span className="font-body text-body-sm text-on-surface-variant truncate tabular-nums">
+                        {member.paymentNote}
                       </span>
+                    </div>
+                  </Link>
+
+                  <div className="flex items-center gap-xs shrink-0">
+                    {isAdmin && member.role !== 'admin' && (
+                      <button
+                        type="button"
+                        onClick={() => promoteMember(member.id)}
+                        className="inline-flex items-center justify-center min-h-[36px] px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant text-primary font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change shrink-0"
+                      >
+                        <span className="text-label-sm">Make Admin</span>
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        aria-label={`Delete ${member.name}`}
+                        title={`Remove ${member.name}`}
+                        onClick={() => setConfirmDeleteId(member.id)}
+                        className="inline-flex items-center justify-center w-[36px] h-[36px] rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">delete</span>
+                      </button>
                     )}
                   </div>
-                  <span className="font-body text-body-sm text-on-surface-variant truncate tabular-nums">
-                    {member.paymentNote}
-                  </span>
                 </div>
-              </Link>
-
-              {isAdmin && member.role !== 'admin' && (
-                <button
-                  type="button"
-                  onClick={() => promoteMember(member.id)}
-                  className="inline-flex items-center justify-center min-h-[36px] px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant text-primary font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change shrink-0"
-                >
-                  <span className="text-label-sm">Make Admin</span>
-                </button>
-              )}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </article>
       </section>
+
+      <ConfirmDeleteOverlay
+        open={Boolean(confirmDeleteId)}
+        fullPage
+        subtitle={activeTrip.members.find((m) => m.id === confirmDeleteId)?.name}
+        onConfirm={() => {
+          if (confirmDeleteId) {
+            removeMember(confirmDeleteId);
+          }
+          setConfirmDeleteId(null);
+        }}
+        onCancel={() => setConfirmDeleteId(null)}
+      />
     </AppShell>
   );
 };
