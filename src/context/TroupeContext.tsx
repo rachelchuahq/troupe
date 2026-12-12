@@ -488,7 +488,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       .then(async () => {
         if (supabase) {
           const remote = await fetchTripByIdFromSupabase(tripId);
-          const base = remote ?? fallbackTrip;
+          const base = remote ? reconcileTripMembers(remote) : fallbackTrip;
           const mergedRaw = remote ? updater(base) : fallbackTrip;
           const baseReconciled = reconcileTripMembers({
             ...mergedRaw,
@@ -1930,7 +1930,11 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const removeMember = (memberId: string) => {
     mutateActiveTrip((t) => {
       const removed = t.members.find((m) => m.id === memberId);
-      const removedEmail = removed?.email?.trim().toLowerCase();
+      const removedEmail =
+        removed?.email?.trim().toLowerCase() ??
+        (memberId.startsWith('member-') && memberId.includes('@')
+          ? memberId.slice('member-'.length).trim().toLowerCase()
+          : undefined);
       return {
         ...t,
         members: t.members.filter((m) => m.id !== memberId),
