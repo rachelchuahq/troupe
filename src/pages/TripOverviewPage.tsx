@@ -640,25 +640,20 @@ export const TripOverviewPage: React.FC = () => {
                   />
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-sm">
-                <span className="font-mono text-mono-sm text-primary tabular-nums">
-                  {formatCountdownLabel(editStartDate, editEndDate)}
-                </span>
-                <select
-                  value={editDestination}
-                  onChange={(e) => setEditDestination(e.target.value)}
-                  className="px-md py-sm rounded-sm bg-surface-container-lowest border border-outline-variant text-body-sm"
-                >
-                  {!COUNTRIES.includes(editDestination) && editDestination && (
-                    <option value={editDestination}>{editDestination}</option>
-                  )}
-                  {COUNTRIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <select
+                value={editDestination}
+                onChange={(e) => setEditDestination(e.target.value)}
+                className="w-full px-md py-sm rounded-sm bg-surface-container-lowest border border-outline-variant text-body-md"
+              >
+                {!COUNTRIES.includes(editDestination) && editDestination && (
+                  <option value={editDestination}>{editDestination}</option>
+                )}
+                {COUNTRIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
               <div className="flex items-center gap-sm pt-xs">
                 <button
                   type="submit"
