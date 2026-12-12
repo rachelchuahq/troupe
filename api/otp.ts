@@ -2,11 +2,12 @@ import crypto from 'node:crypto';
 import nodemailer from 'nodemailer';
 
 interface OtpRequestBody {
-  action?: 'send' | 'verify';
+  action?: 'send' | 'verify' | 'reset';
   email?: string;
   firstName?: string;
   code?: string;
   challengeToken?: string;
+  newPassword?: string;
 }
 
 function getSigningSecret(): string {
@@ -57,7 +58,7 @@ export default async function handler(
     return;
   }
 
-  const { action, email, firstName, code, challengeToken } = req.body ?? {};
+  const { action, email, firstName, code, challengeToken, newPassword } = req.body ?? {};
   const trimmedEmail = (email ?? '').trim().toLowerCase();
 
   if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
@@ -77,6 +78,80 @@ export default async function handler(
       return;
     }
     res.status(200).json({ ok: true });
+    return;
+  }
+
+  if (action === 'reset') {
+    const trimmedCode = (code ?? '').trim();
+    if (!trimmedCode || !challengeToken) {
+      res.status(400).json({ ok: false, error: 'Verification code is required.' });
+      return;
+    }
+    if (!newPassword || newPassword.length < 6) {
+      res.status(400).json({ ok: false, error: 'New password must be at least 6 characters.' });
+      return;
+    }
+    const check = verifyChallenge(trimmedEmail, trimmedCode, challengeToken);
+    if (!check.ok) {
+      res.status(400).json({ ok: false, error: check.error });
+      return;
+    }
+
+    const supabaseUrl = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL)?.replace(/\/+$/, '');
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    if (!supabaseUrl || !serviceRoleKey) {
+      res.status(503).json({
+        ok: false,
+        error: 'Password reset requires SUPABASE_SERVICE_ROLE_KEY in Vercel environment variables.',
+      });
+      return;
+    }
+
+    try {
+      const listRes = await fetch(
+        `${supabaseUrl}/auth/v1/admin/users?email=${encodeURIComponent(trimmedEmail)}`,
+        {
+          headers: {
+            apikey: serviceRoleKey,
+            Authorization: `Bearer ${serviceRoleKey}`,
+          },
+        }
+      );
+      const listData = (await listRes.json()) as {
+        users?: Array<{ id: string; email?: string }>;
+        msg?: string;
+      };
+      const matchedUser = listData.users?.find(
+        (u) => u.email?.toLowerCase() === trimmedEmail
+      );
+      if (!matchedUser) {
+        res.status(404).json({ ok: false, error: 'No account found with that email.' });
+        return;
+      }
+
+      const updateRes = await fetch(`${supabaseUrl}/auth/v1/admin/users/${matchedUser.id}`, {
+        method: 'PUT',
+        headers: {
+          apikey: serviceRoleKey,
+          Authorization: `Bearer ${serviceRoleKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ password: newPassword }),
+      });
+      if (!updateRes.ok) {
+        const errData = (await updateRes.json().catch(() => ({}))) as { msg?: string; message?: string };
+        res.status(updateRes.status).json({
+          ok: false,
+          error: errData.msg || errData.message || 'Could not update password.',
+        });
+        return;
+      }
+
+      res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error('password reset error:', err);
+      res.status(500).json({ ok: false, error: 'Failed to reset password.' });
+    }
     return;
   }
 

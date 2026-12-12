@@ -19,6 +19,8 @@ export const AuthPage: React.FC = () => {
   const [code, setCode] = useState('');
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
   const [isLoginMode, setIsLoginMode] = useState(false);
+  const [isForgotMode, setIsForgotMode] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
@@ -119,6 +121,21 @@ export const AuthPage: React.FC = () => {
       setErrorMsg('Please enter a valid email address (e.g. name@example.com).');
       return;
     }
+
+    if (isForgotMode) {
+      setLoading(true);
+      const otpStatus = await sendVercelOtp(trimmedEmail);
+      setLoading(false);
+      if (otpStatus === 'sent') {
+        showToast(`Reset code sent to ${trimmedEmail}`);
+        setStep(2);
+        setResendCooldown(60);
+      } else if (otpStatus === 'unavailable') {
+        setErrorMsg('Password reset is available on the live site (troupe-mocha.vercel.app).');
+      }
+      return;
+    }
+
     if (password.length < 6) {
       setErrorMsg('Password must be at least 6 characters.');
       return;
@@ -213,6 +230,49 @@ export const AuthPage: React.FC = () => {
     setErrorMsg(null);
     const trimmedContact = contact.trim();
     const trimmedCode = code.trim();
+
+    if (isForgotMode) {
+      if (trimmedCode.length < 6) {
+        setErrorMsg('Please enter the 6-digit verification code from your email.');
+        return;
+      }
+      if (newPassword.length < 6) {
+        setErrorMsg('New password must be at least 6 characters.');
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await fetch('/api/otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'reset',
+            email: trimmedContact,
+            code: trimmedCode,
+            challengeToken,
+            newPassword,
+          }),
+        });
+        const resetData = (await res.json()) as { ok?: boolean; error?: string };
+        setLoading(false);
+        if (!res.ok || !resetData.ok) {
+          setErrorMsg(resetData.error || 'Could not reset password.');
+          return;
+        }
+        showToast('Password updated! You can now log in.');
+        setIsForgotMode(false);
+        setIsLoginMode(true);
+        setStep(1);
+        setCode('');
+        setNewPassword('');
+        setPassword('');
+        setChallengeToken(null);
+      } catch {
+        setLoading(false);
+        setErrorMsg('Could not reset password. Please try again.');
+      }
+      return;
+    }
 
     if (challengeToken) {
       if (trimmedCode.length < 6) {
@@ -380,10 +440,11 @@ export const AuthPage: React.FC = () => {
                   onClick={() => {
                     setErrorMsg(null);
                     setStep(1);
+                    setIsForgotMode(false);
                     setIsLoginMode(false);
                   }}
                   className={`min-h-[40px] rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change ${
-                    !isLoginMode
+                    !isLoginMode && !isForgotMode
                       ? 'bg-surface-container-lowest text-on-surface shadow-xs'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
@@ -393,14 +454,15 @@ export const AuthPage: React.FC = () => {
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={isLoginMode}
+                  aria-selected={isLoginMode || isForgotMode}
                   onClick={() => {
                     setErrorMsg(null);
                     setStep(1);
+                    setIsForgotMode(false);
                     setIsLoginMode(true);
                   }}
                   className={`min-h-[40px] rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change ${
-                    isLoginMode
+                    isLoginMode || isForgotMode
                       ? 'bg-surface-container-lowest text-on-surface shadow-xs'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
@@ -409,10 +471,12 @@ export const AuthPage: React.FC = () => {
                 </button>
               </div>
               <h1 className="font-headline text-display-lg-mobile text-on-surface text-balance pt-xs">
-                {isLoginMode ? 'Welcome back' : 'Join your trip'}
+                {isForgotMode ? 'Reset password' : isLoginMode ? 'Welcome back' : 'Join your trip'}
               </h1>
               <p className="font-body text-body-md text-on-surface-variant text-pretty">
-                Plan together, track who has paid, and keep every travel detail in one place.
+                {isForgotMode
+                  ? 'Enter your email and we will send a 6-digit code to set a new password.'
+                  : 'Plan together, track who has paid, and keep every travel detail in one place.'}
               </p>
             </div>
 
@@ -475,13 +539,29 @@ export const AuthPage: React.FC = () => {
                   />
                 </div>
 
+                {!isForgotMode && (
                 <div className="flex flex-col gap-sm">
-                  <label
-                    htmlFor="password-input"
-                    className="font-label text-label-lg text-on-surface"
-                  >
-                    {isLoginMode ? 'Password' : 'Create password'}
-                  </label>
+                  <div className="flex items-center justify-between gap-sm">
+                    <label
+                      htmlFor="password-input"
+                      className="font-label text-label-lg text-on-surface"
+                    >
+                      {isLoginMode ? 'Password' : 'Create password'}
+                    </label>
+                    {isLoginMode && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setErrorMsg(null);
+                          setStep(1);
+                          setIsForgotMode(true);
+                        }}
+                        className="font-label text-label-sm text-primary hover:underline underline-offset-4"
+                      >
+                        Forgot password?
+                      </button>
+                    )}
+                  </div>
                   <div className="relative">
                     <input
                       id="password-input"
@@ -504,6 +584,7 @@ export const AuthPage: React.FC = () => {
                     </button>
                   </div>
                 </div>
+                )}
 
                 {errorMsg && (
                   <p role="alert" className="font-body text-body-sm text-error bg-error/10 border border-error/20 rounded-md px-md py-sm">
@@ -518,14 +599,32 @@ export const AuthPage: React.FC = () => {
                 >
                   <span className="text-label-lg">
                     {loading
-                      ? isLoginMode
-                        ? 'Signing in...'
-                        : 'Creating account...'
-                      : isLoginMode
-                        ? 'Log in'
-                        : 'Create account'}
+                      ? isForgotMode
+                        ? 'Sending code...'
+                        : isLoginMode
+                          ? 'Signing in...'
+                          : 'Creating account...'
+                      : isForgotMode
+                        ? 'Send reset code'
+                        : isLoginMode
+                          ? 'Log in'
+                          : 'Create account'}
                   </span>
                 </button>
+
+                {isForgotMode && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg(null);
+                      setIsForgotMode(false);
+                      setIsLoginMode(true);
+                    }}
+                    className="w-full inline-flex items-center justify-center min-h-[40px] font-label text-label-md text-primary hover:underline underline-offset-4"
+                  >
+                    Back to Log in
+                  </button>
+                )}
 
                 {isFirebaseConfigured && (
                   <button
@@ -562,6 +661,26 @@ export const AuthPage: React.FC = () => {
                   </p>
                 </div>
 
+                {isForgotMode && (
+                  <div className="flex flex-col gap-sm">
+                    <label
+                      htmlFor="new-password-input"
+                      className="font-label text-label-lg text-on-surface"
+                    >
+                      New password
+                    </label>
+                    <input
+                      id="new-password-input"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="At least 6 characters"
+                      className="w-full min-h-[48px] px-lg py-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-body text-body-lg placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                )}
+
                 {errorMsg && (
                   <p role="alert" className="font-body text-body-sm text-error bg-error/10 border border-error/20 rounded-md px-md py-sm">
                     {errorMsg}
@@ -574,7 +693,15 @@ export const AuthPage: React.FC = () => {
                     disabled={loading}
                     className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] disabled:opacity-60 transition-colors duration-state-change ease-state-change"
                   >
-                    <span className="text-label-lg">{loading ? 'Verifying...' : 'Verify & continue'}</span>
+                    <span className="text-label-lg">
+                      {loading
+                        ? isForgotMode
+                          ? 'Updating password...'
+                          : 'Verifying...'
+                        : isForgotMode
+                          ? 'Reset password'
+                          : 'Verify & continue'}
+                    </span>
                   </button>
                   <button
                     type="button"
