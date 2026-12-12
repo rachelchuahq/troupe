@@ -5,7 +5,7 @@ import { Avatar } from '../components/Avatar';
 import { useTroupe } from '../context/TroupeContext';
 
 export const InvitePage: React.FC = () => {
-  const { activeTrip, currentRole, currentMember, inviteMember, removeMember, showToast } = useTroupe();
+  const { activeTrip, currentRole, currentMember, removeMember, showToast } = useTroupe();
   const isAdmin = currentRole === 'admin' || currentMember.role === 'admin';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -23,8 +23,24 @@ export const InvitePage: React.FC = () => {
 
   const handleInvite = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) return;
-    inviteMember(name, email);
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    if (!trimmedName || !trimmedEmail) return;
+
+    const subject = `Join my trip "${activeTrip.title}" on Troupe`;
+    const body = [
+      `Hi ${trimmedName},`,
+      '',
+      `Join my trip "${activeTrip.title}" (${activeTrip.dateRange}) by signing up to Troupe!`,
+      '',
+      `Trip invite code: ${activeTrip.inviteCode}`,
+      `Sign up & join here: ${shareLink}`,
+    ].join('\n');
+
+    window.location.href = `mailto:${encodeURIComponent(trimmedEmail)}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
+    showToast(`Opening email invite for ${trimmedEmail}`);
     setName('');
     setEmail('');
   };
@@ -68,10 +84,10 @@ export const InvitePage: React.FC = () => {
         </div>
       </article>
 
-      {/* Direct Add Traveler Form */}
+      {/* Email Invite Form */}
       <section className="flex flex-col gap-md">
         <h2 className="font-headline text-title-lg text-on-surface">
-          Add traveler directly
+          Invite via email
         </h2>
         <form
           onSubmit={handleInvite}
@@ -93,12 +109,12 @@ export const InvitePage: React.FC = () => {
           </div>
           <div className="flex flex-col gap-xs">
             <label htmlFor="inv-email" className="font-label text-label-md text-on-surface">
-              Email or phone
+              Email
             </label>
             <input
               id="inv-email"
               required
-              type="text"
+              type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="marco@example.com"
