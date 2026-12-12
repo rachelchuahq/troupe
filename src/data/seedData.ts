@@ -566,6 +566,10 @@ export const INITIAL_TRIPS: Trip[] = [
         totalAmount: 48.5,
         paidAmount: 0,
         installments: [],
+        expenseHistory: [
+          { id: 'exp-1', title: 'Villa Groceries & Wine', amount: 24.5, dateLabel: day1Short },
+          { id: 'exp-3', title: 'Naples Airport Van', amount: 24.0, dateLabel: day1Short },
+        ],
         status: 'pending',
       },
       {
@@ -578,6 +582,9 @@ export const INITIAL_TRIPS: Trip[] = [
         totalAmount: 32.0,
         paidAmount: 0,
         installments: [],
+        expenseHistory: [
+          { id: 'exp-2', title: 'Beach Umbrellas', amount: 32.0, dateLabel: day2Short },
+        ],
         status: 'pending',
       },
       {
@@ -590,6 +597,9 @@ export const INITIAL_TRIPS: Trip[] = [
         totalAmount: 22.75,
         paidAmount: 0,
         installments: [],
+        expenseHistory: [
+          { id: 'exp-1', title: 'Villa Groceries & Wine', amount: 22.75, dateLabel: day1Short },
+        ],
         status: 'pending',
       },
       {
@@ -602,6 +612,9 @@ export const INITIAL_TRIPS: Trip[] = [
         totalAmount: 22.75,
         paidAmount: 0,
         installments: [],
+        expenseHistory: [
+          { id: 'exp-1', title: 'Villa Groceries & Wine', amount: 22.75, dateLabel: day1Short },
+        ],
         status: 'pending',
       },
       {
@@ -614,6 +627,9 @@ export const INITIAL_TRIPS: Trip[] = [
         totalAmount: 54.13,
         paidAmount: 0,
         installments: [],
+        expenseHistory: [
+          { id: 'exp-2', title: 'Beach Umbrellas', amount: 54.13, dateLabel: day2Short },
+        ],
         status: 'pending',
       },
     ],

@@ -1379,14 +1379,22 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           }
 
           // Fallback for settlements without expenseHistory that match this expense
-          const expectedShare = Number(shareFor(s.fromMemberId).toFixed(2));
           if (
             s.toMemberId === target.paidById &&
-            target.splitMemberIds.includes(s.fromMemberId) &&
-            s.reason === target.title &&
-            Math.abs(s.totalAmount - expectedShare) < 0.02
+            target.splitMemberIds.includes(s.fromMemberId)
           ) {
-            return null;
+            if (s.reason.trim().toLowerCase() === target.title.trim().toLowerCase()) {
+              return null;
+            }
+            const remainingForPair = t.expenses.filter(
+              (e) =>
+                e.id !== expenseId &&
+                e.paidById === s.toMemberId &&
+                e.splitMemberIds.includes(s.fromMemberId)
+            );
+            if (remainingForPair.length === 0) {
+              return null;
+            }
           }
 
           return s;
