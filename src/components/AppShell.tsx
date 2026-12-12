@@ -31,8 +31,12 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const unreadReminders = activeTrip.reminders.filter((r) => !r.isRead).length;
   const openExpensesCount =
-    activeTrip.payments.filter((p) => p.status !== 'paid').length +
-    activeTrip.settlements.filter((s) => s.status !== 'paid').length;
+    activeTrip.payments.filter(
+      (p) => p.memberId === currentMember.id && p.status !== 'paid'
+    ).length +
+    activeTrip.settlements.filter(
+      (s) => s.fromMemberId === currentMember.id && s.status !== 'paid'
+    ).length;
 
   return (
     <div className="min-h-screen bg-surface-container-low/60 flex justify-center">
