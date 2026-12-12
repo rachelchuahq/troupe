@@ -1692,10 +1692,16 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const addReminder: TroupeContextValue['addReminder'] = (input) => {
-    const timeLabel = new Date().toLocaleTimeString('en-US', {
+    const now = new Date();
+    const datePart = now.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    });
+    const timeLabel = now.toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
     });
+    const dateTimeStamp = `${datePart} · ${timeLabel}`;
     const text = input.message.trim() || input.title.trim();
     const firstName = currentMember.name.split(' ')[0];
     const newAnnouncement = {
@@ -1704,10 +1710,14 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       authorAvatar: currentMember.avatarUrl,
       authorEmoji: currentMember.emoji,
       message: text,
-      sentAt: `Just now · ${timeLabel}`,
+      sentAt: dateTimeStamp,
       reactions: {},
       comments: [],
     };
+    const resolvedDateLabel =
+      input.dateLabel && input.dateLabel !== 'Today' && input.dateLabel !== 'Just now'
+        ? `${input.dateLabel} · ${timeLabel}`
+        : dateTimeStamp;
     mutateActiveTrip((t) => {
       const existingList =
         t.announcements && t.announcements.length > 0
@@ -1720,7 +1730,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         announcement: newAnnouncement,
         announcements: [newAnnouncement, ...existingList],
         reminders: [
-          { ...input, id: `rem-${Date.now()}`, isRead: false },
+          { ...input, dateLabel: resolvedDateLabel, id: `rem-${Date.now()}`, isRead: false },
           ...t.reminders,
         ],
       };
