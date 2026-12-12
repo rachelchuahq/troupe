@@ -28,6 +28,62 @@ import type {
 
 const STORAGE_KEY = 'troupe_state_v1';
 const AUTH_EMAIL_KEY = 'troupe_user_email';
+
+export function reconcileSettlementsWithExpenses(
+  settlements: SettlementItem[],
+  expenses: ExpenseItem[]
+): SettlementItem[] {
+  const expenseIds = new Set(expenses.map((e) => e.id));
+  return settlements
+    .map((s): SettlementItem | null => {
+      const hasPairExpense = expenses.some(
+        (e) => e.paidById === s.toMemberId && e.splitMemberIds.includes(s.fromMemberId)
+      );
+
+      if (s.expenseHistory && s.expenseHistory.length > 0) {
+        const remainingHistory = s.expenseHistory.filter(
+          (entry) => !entry.id.startsWith('exp-') || expenseIds.has(entry.id)
+        );
+        const removedAmount = s.expenseHistory
+          .filter((entry) => entry.id.startsWith('exp-') && !expenseIds.has(entry.id))
+          .reduce((sum, entry) => sum + entry.amount, 0);
+
+        const hasLiveExpEntry = remainingHistory.some((e) => expenseIds.has(e.id));
+        if (!hasLiveExpEntry && !hasPairExpense) {
+          return null;
+        }
+        if (removedAmount === 0) return s;
+
+        const nextTotal = Math.max(0, Number((s.totalAmount - removedAmount).toFixed(2)));
+        if (remainingHistory.length === 0 || nextTotal <= 0) {
+          return null;
+        }
+
+        const nextPaid = Math.min(s.paidAmount, nextTotal);
+        const nextStatus: SettlementItem['status'] =
+          nextPaid >= nextTotal
+            ? 'paid'
+            : nextPaid > 0
+              ? 'in_progress'
+              : 'pending';
+
+        return {
+          ...s,
+          totalAmount: nextTotal,
+          paidAmount: nextPaid,
+          status: nextStatus,
+          expenseHistory: remainingHistory,
+          reason:
+            remainingHistory.length === 1
+              ? remainingHistory[0].title
+              : `${remainingHistory.length} shared expenses`,
+        };
+      }
+
+      return hasPairExpense ? s : null;
+    })
+    .filter((s): s is SettlementItem => s !== null);
+}
 const AUTH_NAME_KEY = 'troupe_user_name';
 
 const EMPTY_TRIP_FALLBACK: Trip = {
@@ -305,9 +361,12 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               personalExpenses: Array.isArray(t.personalExpenses)
                 ? t.personalExpenses
                 : (seed?.personalExpenses ?? []),
-              settlements: Array.isArray(t.settlements)
-                ? t.settlements
-                : (seed?.settlements ?? []),
+              settlements: reconcileSettlementsWithExpenses(
+                Array.isArray(t.settlements)
+                  ? t.settlements
+                  : (seed?.settlements ?? []),
+                Array.isArray(t.expenses) ? t.expenses : (seed?.expenses ?? [])
+              ),
               comments: Array.isArray(t.comments)
                 ? t.comments
                 : (seed?.comments ?? []),
@@ -1401,10 +1460,11 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         })
         .filter((s): s is SettlementItem => s !== null);
 
+      const remainingExpenses = t.expenses.filter((e) => e.id !== expenseId);
       return {
         ...t,
-        expenses: t.expenses.filter((e) => e.id !== expenseId),
-        settlements: updatedSettlements,
+        expenses: remainingExpenses,
+        settlements: reconcileSettlementsWithExpenses(updatedSettlements, remainingExpenses),
         members: t.members.map((m) => {
           const isPayer = m.id === target.paidById;
           const isInSplit = target.splitMemberIds.includes(m.id);

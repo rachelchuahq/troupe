@@ -4,7 +4,7 @@ import { AppShell } from '../components/AppShell';
 import { Avatar } from '../components/Avatar';
 import { ConfirmDeleteOverlay } from '../components/ConfirmDeleteOverlay';
 import { StatusChip } from '../components/StatusChip';
-import { useTroupe } from '../context/TroupeContext';
+import { reconcileSettlementsWithExpenses, useTroupe } from '../context/TroupeContext';
 import {
   computeDaysLeft,
   generateTripDays,
@@ -107,7 +107,14 @@ export const ExpensesPage: React.FC = () => {
   }, [tripDays, editingPersonalId]);
 
   const paidReceiptsCount = activeTrip.expenses.filter((e) => e.status === 'paid').length;
-  const settlements = activeTrip.settlements ?? [];
+  const settlements = useMemo(
+    () =>
+      reconcileSettlementsWithExpenses(
+        activeTrip.settlements ?? [],
+        activeTrip.expenses
+      ),
+    [activeTrip.settlements, activeTrip.expenses]
+  );
   const [showSettleUpModal, setShowSettleUpModal] = useState(false);
 
   const settleUpResult = useMemo(() => {
