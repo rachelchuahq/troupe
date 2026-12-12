@@ -5,7 +5,14 @@ import { Avatar } from '../components/Avatar';
 import { ConfirmDeleteOverlay } from '../components/ConfirmDeleteOverlay';
 import { StatusChip } from '../components/StatusChip';
 import { useTroupe } from '../context/TroupeContext';
-import { generateTripDays, getTodayShortDate } from '../lib/dateUtils';
+import {
+  computeDaysLeft,
+  generateTripDays,
+  getStopEndMinutes,
+  getStopStartMinutes,
+  getStopTargetDate,
+  getTodayShortDate,
+} from '../lib/dateUtils';
 import {
   simplifyBalances,
   type SettlementTransfer,
@@ -293,6 +300,11 @@ export const ExpensesPage: React.FC = () => {
       }
     });
 
+    const sortOldestFirst = (a: SettlementItem, b: SettlementItem) =>
+      a.id.localeCompare(b.id);
+    nextYouOwe.sort(sortOldestFirst);
+    nextOwedToYou.sort(sortOldestFirst);
+
     return {
       youOweItems: nextYouOwe,
       owedToYouItems: nextOwedToYou,
@@ -300,6 +312,22 @@ export const ExpensesPage: React.FC = () => {
       deductionBySettlementId: deductionMap,
     };
   }, [rawYouOweItems, rawOwedToYouItems]);
+
+  const isTripComplete = useMemo(() => {
+    const nowMs = Date.now();
+    if (activeTrip.itinerary.length === 0) {
+      return computeDaysLeft(activeTrip.endDate) < 0;
+    }
+    return activeTrip.itinerary.every((stop) => {
+      const start = getStopTargetDate(activeTrip.startDate, stop.dayKey, stop.timeLabel);
+      if (!start) return false;
+      const startMins = getStopStartMinutes(stop.timeLabel);
+      const endMins = getStopEndMinutes(stop.timeLabel);
+      const durationMins =
+        endMins > startMins && endMins < 24 * 60 ? endMins - startMins : 60;
+      return start.getTime() + durationMins * 60_000 <= nowMs;
+    });
+  }, [activeTrip.endDate, activeTrip.itinerary, activeTrip.startDate]);
 
   const totalSettledAmount = settledItems.reduce(
     (sum, s) => sum + s.totalAmount,
@@ -758,7 +786,7 @@ export const ExpensesPage: React.FC = () => {
                   {mode === 'you_owe' ? 'payments' : 'check_circle'}
                 </span>
                 <span>
-                  {mode === 'you_owe' ? 'Pay bill' : 'Mark paid'} (₱{remaining.toFixed(2)})
+                  Mark as PAID (₱{remaining.toFixed(2)})
                 </span>
               </button>
               <button
@@ -1093,6 +1121,75 @@ export const ExpensesPage: React.FC = () => {
 
       {activeTab === 'expenses' ? (
         <>
+          {/* Post-Trip Settle Banner & Push Reminder Mock-up */}
+          {isTripComplete && (
+            youOweItems.length === 0 && owedToYouItems.length === 0 ? (
+              <div className="rounded-2xl bg-gradient-to-r from-[#FAF6EE] to-[#E3F1E1] border border-[#1B4332]/20 p-lg flex items-center justify-between gap-md">
+                <div className="flex items-center gap-sm">
+                  <span className="material-symbols-outlined text-[22px] text-[#2D6A4F] icon-filled" aria-hidden="true">
+                    check_circle
+                  </span>
+                  <div className="flex flex-col">
+                    <span className="font-headline text-title-md text-[#1B4332]">
+                      All settled ✓
+                    </span>
+                    <span className="font-body text-body-sm text-[#455A4F]">
+                      Every balance from {activeTrip.title} is squared up.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-sm">
+                <div className="rounded-xl bg-[#E3F1E1]/80 border border-[#1B4332]/15 px-lg py-md flex items-center gap-sm">
+                  <span className="material-symbols-outlined text-[20px] text-[#1B4332]" aria-hidden="true">
+                    notifications_active
+                  </span>
+                  <span className="font-body text-body-md font-medium text-[#1B4332]">
+                    Trip&apos;s over. Settle up with your troupe.
+                  </span>
+                </div>
+
+                {(() => {
+                  const firstOwe = youOweItems[0];
+                  const reminderName = firstOwe ? firstOwe.toMemberName.split(' ')[0] : 'Maria';
+                  const reminderAmt = firstOwe
+                    ? Math.max(0, firstOwe.totalAmount - firstOwe.paidAmount).toFixed(0)
+                    : '250';
+                  const reminderDest = activeTrip.destination || 'Krabi';
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (firstOwe) {
+                          setOpenPayProofId(firstOwe.id);
+                        }
+                      }}
+                      className="w-full text-left rounded-2xl bg-[#1E1B16]/95 text-[#FAF6EE] px-4 py-3 shadow-md flex items-start gap-3 hover:opacity-95 transition-opacity"
+                    >
+                      <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#1B4332] text-[#E3F1E1] shrink-0 mt-0.5">
+                        <span className="material-symbols-outlined text-[18px] icon-filled" aria-hidden="true">
+                          explore
+                        </span>
+                      </span>
+                      <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-sm">
+                          <span className="font-label text-[11px] font-semibold uppercase tracking-wider text-[#95D5B2]">
+                            Troupe · Push reminder
+                          </span>
+                          <span className="font-mono text-[10px] text-[#FAF6EE]/60">now</span>
+                        </div>
+                        <p className="font-body text-[13px] leading-snug text-[#FAF6EE]">
+                          Quick reminder: you owe {reminderName} ₱{reminderAmt} from {reminderDest}. Tap to mark it paid.
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })()}
+              </div>
+            )
+          )}
+
           {/* Your Balance Summary Card */}
           <article className="rounded-lg bg-surface-container-lowest border border-outline-variant p-lg flex flex-col gap-md">
             <div className="flex items-center gap-md">

@@ -1052,15 +1052,15 @@ export const TripOverviewPage: React.FC = () => {
                 </div>
 
                 {openPaymentsCount > 0 ? (
-                  <div className="flex items-center justify-between gap-md pt-1">
-                    <span className="font-body text-[13px] font-medium text-[#455A4F]">
+                  <div className="rounded-xl bg-[#FBF1CF]/85 border border-[#E3B93C]/50 px-3.5 py-2.5 flex items-center justify-between gap-md">
+                    <span className="font-body text-[13px] font-semibold text-[#1B4332]">
                       {openPaymentsCount} {openPaymentsCount === 1 ? 'payment' : 'payments'} waiting
                     </span>
                     <Link
                       to="/expenses"
-                      className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-xl bg-[#1B4332] text-[#FAF6EE] font-label text-[13px] font-semibold hover:bg-[#2D6A4F] transition-colors shrink-0"
+                      className="inline-flex items-center justify-center min-h-[38px] px-4 rounded-xl bg-[#1B4332] text-[#FAF6EE] font-label text-[13px] font-semibold hover:bg-[#2D6A4F] transition-colors shrink-0"
                     >
-                      Go to Expenses
+                      Settle now
                     </Link>
                   </div>
                 ) : (

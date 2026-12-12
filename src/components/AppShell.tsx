@@ -30,6 +30,9 @@ export const AppShell: React.FC<AppShellProps> = ({
   const navigate = useNavigate();
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const unreadReminders = activeTrip.reminders.filter((r) => !r.isRead).length;
+  const openExpensesCount =
+    activeTrip.payments.filter((p) => p.status !== 'paid').length +
+    activeTrip.settlements.filter((s) => s.status !== 'paid').length;
 
   return (
     <div className="min-h-screen bg-surface-container-low/60 flex justify-center">
@@ -148,13 +151,23 @@ export const AppShell: React.FC<AppShellProps> = ({
                   >
                     {({ isActive }) => (
                       <>
-                        <span
-                          className={`material-symbols-outlined text-[22px] ${
-                            isActive ? 'icon-filled' : ''
-                          }`}
-                          aria-hidden="true"
-                        >
-                          {item.icon}
+                        <span className="relative inline-flex items-center justify-center">
+                          <span
+                            className={`material-symbols-outlined text-[22px] ${
+                              isActive ? 'icon-filled' : ''
+                            }`}
+                            aria-hidden="true"
+                          >
+                            {item.icon}
+                          </span>
+                          {item.to === '/expenses' && openExpensesCount > 0 && (
+                            <span
+                              aria-label={`${openExpensesCount} open expenses`}
+                              className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-secondary text-on-secondary font-mono text-[10px] font-bold leading-[16px] text-center tabular-nums ring-2 ring-surface-container-lowest"
+                            >
+                              {openExpensesCount}
+                            </span>
+                          )}
                         </span>
                         <span className="font-label text-[11px] leading-tight text-center">
                           {item.label}
@@ -193,13 +206,23 @@ export const AppShell: React.FC<AppShellProps> = ({
                   >
                     {({ isActive }) => (
                       <>
-                        <span
-                          className={`material-symbols-outlined text-[22px] ${
-                            isActive ? 'icon-filled' : ''
-                          }`}
-                          aria-hidden="true"
-                        >
-                          {item.icon}
+                        <span className="relative inline-flex items-center justify-center">
+                          <span
+                            className={`material-symbols-outlined text-[22px] ${
+                              isActive ? 'icon-filled' : ''
+                            }`}
+                            aria-hidden="true"
+                          >
+                            {item.icon}
+                          </span>
+                          {item.to === '/expenses' && openExpensesCount > 0 && (
+                            <span
+                              aria-label={`${openExpensesCount} open expenses`}
+                              className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-secondary text-on-secondary font-mono text-[10px] font-bold leading-[16px] text-center tabular-nums ring-2 ring-surface-container-lowest"
+                            >
+                              {openExpensesCount}
+                            </span>
+                          )}
                         </span>
                         <span className="font-label text-[11px] leading-tight text-center">
                           {item.label}
