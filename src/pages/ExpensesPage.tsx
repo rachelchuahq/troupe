@@ -428,10 +428,36 @@ export const ExpensesPage: React.FC = () => {
     }
     const reader = new FileReader();
     reader.onload = () => {
-      setProofFile({
-        name: file.name,
-        dataUrl: typeof reader.result === 'string' ? reader.result : undefined,
-      });
+      const rawDataUrl = typeof reader.result === 'string' ? reader.result : undefined;
+      if (!rawDataUrl) {
+        setProofFile({ name: file.name });
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 900;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.72);
+          setProofFile({ name: file.name, dataUrl: compressed });
+        } else {
+          setProofFile({ name: file.name, dataUrl: rawDataUrl });
+        }
+      };
+      img.onerror = () => {
+        setProofFile({ name: file.name, dataUrl: rawDataUrl });
+      };
+      img.src = rawDataUrl;
     };
     reader.readAsDataURL(file);
   };
