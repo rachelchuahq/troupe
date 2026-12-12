@@ -1342,9 +1342,61 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         target.splitAmounts && typeof target.splitAmounts[id] === 'number'
           ? target.splitAmounts[id]
           : defaultShare;
+
+      const updatedSettlements = (t.settlements ?? [])
+        .map((s): SettlementItem | null => {
+          if (s.expenseHistory && s.expenseHistory.length > 0) {
+            const removed = s.expenseHistory.filter((entry) => entry.id === expenseId);
+            if (removed.length === 0) return s;
+
+            const remainingHistory = s.expenseHistory.filter((entry) => entry.id !== expenseId);
+            const removedAmount = removed.reduce((sum, entry) => sum + entry.amount, 0);
+            const nextTotal = Math.max(0, Number((s.totalAmount - removedAmount).toFixed(2)));
+
+            if (remainingHistory.length === 0 || nextTotal <= 0) {
+              return null;
+            }
+
+            const nextPaid = Math.min(s.paidAmount, nextTotal);
+            const nextStatus: SettlementItem['status'] =
+              nextPaid >= nextTotal
+                ? 'paid'
+                : nextPaid > 0
+                  ? 'in_progress'
+                  : 'pending';
+
+            return {
+              ...s,
+              totalAmount: nextTotal,
+              paidAmount: nextPaid,
+              status: nextStatus,
+              expenseHistory: remainingHistory,
+              reason:
+                remainingHistory.length === 1
+                  ? remainingHistory[0].title
+                  : `${remainingHistory.length} shared expenses`,
+            };
+          }
+
+          // Fallback for settlements without expenseHistory that match this expense
+          const expectedShare = Number(shareFor(s.fromMemberId).toFixed(2));
+          if (
+            s.toMemberId === target.paidById &&
+            target.splitMemberIds.includes(s.fromMemberId) &&
+            s.reason === target.title &&
+            Math.abs(s.totalAmount - expectedShare) < 0.02
+          ) {
+            return null;
+          }
+
+          return s;
+        })
+        .filter((s): s is SettlementItem => s !== null);
+
       return {
         ...t,
         expenses: t.expenses.filter((e) => e.id !== expenseId),
+        settlements: updatedSettlements,
         members: t.members.map((m) => {
           const isPayer = m.id === target.paidById;
           const isInSplit = target.splitMemberIds.includes(m.id);
