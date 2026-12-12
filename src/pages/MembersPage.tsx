@@ -86,37 +86,68 @@ export const MembersPage: React.FC = () => {
                     isDeleting ? 'blur-[4px] opacity-55 pointer-events-none select-none' : ''
                   }`}
                 >
-                  <Link
-                    to={`/members/${member.id}`}
-                    className="flex items-center gap-md min-w-0 flex-1 group"
-                  >
-                    <Avatar
-                      name={member.name}
-                      role={member.role}
-                      avatarUrl={member.avatarUrl}
-                      emoji={member.emoji}
-                      initials={member.initials}
-                      initialsBg={member.initialsBg}
-                      size="lg"
-                    />
-                    <div className="flex flex-col gap-xs min-w-0">
-                      <div className="flex items-center gap-sm">
-                        <span className="font-body text-title-md text-on-surface group-hover:text-primary transition-colors truncate">
-                          {member.name}
-                        </span>
-                        {member.role === 'admin' && (
-                          <span className="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm shrink-0">
-                            Admin
+                  {member.id === currentMember.id ? (
+                    <Link
+                      to="/profile"
+                      className="flex items-center gap-md min-w-0 flex-1 group"
+                    >
+                      <Avatar
+                        name={member.name}
+                        role={member.role}
+                        avatarUrl={member.avatarUrl}
+                        emoji={member.emoji}
+                        initials={member.initials}
+                        initialsBg={member.initialsBg}
+                        size="lg"
+                      />
+                      <div className="flex flex-col gap-xs min-w-0">
+                        <div className="flex items-center gap-sm">
+                          <span className="font-body text-title-md text-on-surface group-hover:text-primary transition-colors truncate">
+                            {member.name}
+                          </span>
+                          {member.role === 'admin' && (
+                            <span className="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm shrink-0">
+                              Admin
+                            </span>
+                          )}
+                        </div>
+                        {member.paymentNote && member.paymentNote !== 'Invited · Pending share' && (
+                          <span className="font-body text-body-sm text-on-surface-variant truncate tabular-nums">
+                            {member.paymentNote}
                           </span>
                         )}
                       </div>
-                      {member.paymentNote && member.paymentNote !== 'Invited · Pending share' && (
-                        <span className="font-body text-body-sm text-on-surface-variant truncate tabular-nums">
-                          {member.paymentNote}
-                        </span>
-                      )}
+                    </Link>
+                  ) : (
+                    <div className="flex items-center gap-md min-w-0 flex-1">
+                      <Avatar
+                        name={member.name}
+                        role={member.role}
+                        avatarUrl={member.avatarUrl}
+                        emoji={member.emoji}
+                        initials={member.initials}
+                        initialsBg={member.initialsBg}
+                        size="lg"
+                      />
+                      <div className="flex flex-col gap-xs min-w-0">
+                        <div className="flex items-center gap-sm">
+                          <span className="font-body text-title-md text-on-surface truncate">
+                            {member.name}
+                          </span>
+                          {member.role === 'admin' && (
+                            <span className="px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm shrink-0">
+                              Admin
+                            </span>
+                          )}
+                        </div>
+                        {member.paymentNote && member.paymentNote !== 'Invited · Pending share' && (
+                          <span className="font-body text-body-sm text-on-surface-variant truncate tabular-nums">
+                            {member.paymentNote}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </Link>
+                  )}
 
                   <div className="flex items-center gap-xs shrink-0">
                     {isAdmin && member.role !== 'admin' && (

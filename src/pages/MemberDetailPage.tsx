@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { Avatar } from '../components/Avatar';
 import { StatusChip } from '../components/StatusChip';
@@ -7,12 +7,16 @@ import { useTroupe } from '../context/TroupeContext';
 
 export const MemberDetailPage: React.FC = () => {
   const { memberId } = useParams<{ memberId: string }>();
-  const { activeTrip, currentRole, confirmPayment } = useTroupe();
+  const { activeTrip, currentMember, currentRole, confirmPayment } = useTroupe();
 
   const member =
     activeTrip.members.find((m) => m.id === memberId) ??
     activeTrip.members[1] ??
     activeTrip.members[0];
+
+  if (member.id !== currentMember.id) {
+    return <Navigate to="/members" replace />;
+  }
   const isAdmin = currentRole === 'admin';
 
   const memberPayments = activeTrip.payments.filter((p) => p.memberId === member.id);

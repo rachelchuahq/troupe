@@ -132,24 +132,42 @@ export const InvitePage: React.FC = () => {
                 key={m.id}
                 className="inline-flex items-center gap-xs pr-sm pl-xs py-xs rounded-full bg-surface-container-low border border-outline-variant"
               >
-                <Link
-                  to={`/members/${m.id}`}
-                  className="inline-flex items-center gap-xs hover:opacity-80 transition-opacity"
-                >
-                  <Avatar
-                    name={m.name}
-                    role={m.role}
-                    avatarUrl={m.avatarUrl}
-                    emoji={m.emoji}
-                    initials={m.initials}
-                    initialsBg={m.initialsBg}
-                    size="xs"
-                    showRoleBadge={false}
-                  />
-                  <span className="font-label text-label-sm text-on-surface">
-                    {m.name.split(' ')[0]}
+                {m.id === currentMember.id ? (
+                  <Link
+                    to="/profile"
+                    className="inline-flex items-center gap-xs hover:opacity-80 transition-opacity"
+                  >
+                    <Avatar
+                      name={m.name}
+                      role={m.role}
+                      avatarUrl={m.avatarUrl}
+                      emoji={m.emoji}
+                      initials={m.initials}
+                      initialsBg={m.initialsBg}
+                      size="xs"
+                      showRoleBadge={false}
+                    />
+                    <span className="font-label text-label-sm text-on-surface">
+                      {m.name.split(' ')[0]}
+                    </span>
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-xs">
+                    <Avatar
+                      name={m.name}
+                      role={m.role}
+                      avatarUrl={m.avatarUrl}
+                      emoji={m.emoji}
+                      initials={m.initials}
+                      initialsBg={m.initialsBg}
+                      size="xs"
+                      showRoleBadge={false}
+                    />
+                    <span className="font-label text-label-sm text-on-surface">
+                      {m.name.split(' ')[0]}
+                    </span>
                   </span>
-                </Link>
+                )}
                 {canDelete && (
                   <button
                     type="button"
