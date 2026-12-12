@@ -403,6 +403,14 @@ export const ItineraryPage: React.FC = () => {
   const [transitAlertText, setTransitAlertText] = useState('');
   const [transitRiderIds, setTransitRiderIds] = useState<string[]>([]);
   const [transitInProgress, setTransitInProgress] = useState(false);
+  const [foodMealType, setFoodMealType] = useState('Dinner');
+  const [foodCuisines, setFoodCuisines] = useState('');
+  const [foodPriceLevel, setFoodPriceLevel] = useState('₱₱');
+  const [foodMustTry, setFoodMustTry] = useState('');
+  const [foodTableSize, setFoodTableSize] = useState('');
+  const [foodReservationStatus, setFoodReservationStatus] = useState<'Reserved' | 'Walk-in' | 'Pending'>('Reserved');
+  const [foodDietaryNote, setFoodDietaryNote] = useState('');
+  const [foodAddress, setFoodAddress] = useState('');
 
   const openCreateModal = (presetTime = '4:00 PM') => {
     setEditingStopId(null);
@@ -451,6 +459,14 @@ export const ItineraryPage: React.FC = () => {
     setTransitAlertText('Leave in 15 min');
     setTransitRiderIds(activeTrip.members.map((m) => m.id));
     setTransitInProgress(false);
+    setFoodMealType('Dinner');
+    setFoodCuisines('');
+    setFoodPriceLevel('₱₱');
+    setFoodMustTry('');
+    setFoodTableSize('');
+    setFoodReservationStatus('Reserved');
+    setFoodDietaryNote('');
+    setFoodAddress('');
     setShowSuggestForm(true);
   };
 
@@ -536,6 +552,14 @@ export const ItineraryPage: React.FC = () => {
         : activeTrip.members.map((m) => m.id)
     );
     setTransitInProgress(Boolean(stop.transitInProgress));
+    setFoodMealType(stop.foodMealType ?? 'Dinner');
+    setFoodCuisines((stop.foodCuisines ?? []).join(', '));
+    setFoodPriceLevel(stop.foodPriceLevel ?? '₱₱');
+    setFoodMustTry((stop.foodMustTry ?? []).join(', '));
+    setFoodTableSize(stop.foodTableSize ?? '');
+    setFoodReservationStatus(stop.foodReservationStatus ?? 'Reserved');
+    setFoodDietaryNote(stop.foodDietaryNote ?? '');
+    setFoodAddress(stop.foodAddress ?? stop.location ?? '');
     setShowSuggestForm(true);
   };
 
@@ -932,6 +956,45 @@ export const ItineraryPage: React.FC = () => {
         } else {
           addItineraryStop({
             ...transitPayload,
+            status: 'confirmed',
+            addedByName: currentMember.name.split(' ')[0],
+            addedByRole: 'admin',
+            addedByAvatar: currentMember.avatarUrl,
+          });
+        }
+      } else if (category === 'food') {
+        const parsedCuisines = foodCuisines
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const parsedMustTry = foodMustTry
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const foodPayload = {
+          dayKey: dayObj.key,
+          dayLabel: dayObj.upperLabel,
+          timeLabel: computedTime,
+          title: computedTitle,
+          location: foodAddress.trim() || computedLocation,
+          notes: computedNotes,
+          metaTag: foodPriceLevel.trim() || computedMeta,
+          category: 'food' as const,
+          locked: isLocked,
+          foodMealType: foodMealType.trim() || 'Dinner',
+          foodCuisines: parsedCuisines,
+          foodPriceLevel: foodPriceLevel.trim() || '₱₱',
+          foodMustTry: parsedMustTry,
+          foodTableSize: foodTableSize.trim() || undefined,
+          foodReservationStatus,
+          foodDietaryNote: foodDietaryNote.trim() || undefined,
+          foodAddress: foodAddress.trim() || undefined,
+        };
+        if (editingStopId) {
+          updateItineraryStop(editingStopId, foodPayload);
+        } else {
+          addItineraryStop({
+            ...foodPayload,
             status: 'confirmed',
             addedByName: currentMember.name.split(' ')[0],
             addedByRole: 'admin',
@@ -1781,6 +1844,126 @@ export const ItineraryPage: React.FC = () => {
                       onChange={(e) => setTimeLabel(e.target.value)}
                       placeholder="7:30 PM"
                       className="w-full min-h-[44px] px-md py-sm rounded-md bg-surface-container-low border border-outline-variant font-mono text-mono-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-sm">
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Meal
+                    </label>
+                    <select
+                      value={foodMealType}
+                      onChange={(e) => setFoodMealType(e.target.value)}
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    >
+                      <option value="Breakfast">Breakfast</option>
+                      <option value="Lunch">Lunch</option>
+                      <option value="Dinner">Dinner</option>
+                      <option value="Snacks">Snacks</option>
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Price level
+                    </label>
+                    <div className="flex gap-xs">
+                      {['₱', '₱₱', '₱₱₱'].map((lvl) => (
+                        <button
+                          key={lvl}
+                          type="button"
+                          onClick={() => setFoodPriceLevel(lvl)}
+                          className={`flex-1 min-h-[42px] rounded-md border font-label text-label-sm transition-colors ${
+                            foodPriceLevel === lvl
+                              ? 'bg-[#E39A5B] text-[#FDFBF5] border-[#E39A5B]'
+                              : 'bg-surface-container-low text-on-surface border-outline-variant'
+                          }`}
+                        >
+                          {lvl}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-xs">
+                  <label className="font-label text-label-sm text-on-surface-variant">
+                    Cuisines (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={foodCuisines}
+                    onChange={(e) => setFoodCuisines(e.target.value)}
+                    placeholder="e.g. Thai, Seafood"
+                    className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                </div>
+                <div className="flex flex-col gap-xs">
+                  <label className="font-label text-label-sm text-on-surface-variant">
+                    Must try dishes (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={foodMustTry}
+                    onChange={(e) => setFoodMustTry(e.target.value)}
+                    placeholder="e.g. Tom yum, Grilled prawns"
+                    className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-sm">
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Reservation / Table
+                    </label>
+                    <input
+                      type="text"
+                      value={foodTableSize}
+                      onChange={(e) => setFoodTableSize(e.target.value)}
+                      placeholder="e.g. Table for 12"
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Status
+                    </label>
+                    <select
+                      value={foodReservationStatus}
+                      onChange={(e) =>
+                        setFoodReservationStatus(
+                          e.target.value as 'Reserved' | 'Walk-in' | 'Pending'
+                        )
+                      }
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    >
+                      <option value="Reserved">Reserved</option>
+                      <option value="Walk-in">Walk-in</option>
+                      <option value="Pending">Pending</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-sm">
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Dietary note (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={foodDietaryNote}
+                      onChange={(e) => setFoodDietaryNote(e.target.value)}
+                      placeholder="e.g. 2 vegetarian"
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Address
+                    </label>
+                    <input
+                      type="text"
+                      value={foodAddress}
+                      onChange={(e) => setFoodAddress(e.target.value)}
+                      placeholder="e.g. Ao Nang Beachfront Rd"
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
                     />
                   </div>
                 </div>
@@ -3800,6 +3983,452 @@ export const ItineraryPage: React.FC = () => {
                                 onCancel={() => setConfirmDeleteKey(null)}
                               />
                             </div>
+                          </article>
+                        );
+                      })()
+                    ) : stop.category === 'food' ? (
+                      (() => {
+                        const mealLabel = stop.foodMealType?.trim() || 'Dinner';
+                        const cuisines = stop.foodCuisines ?? [];
+                        const priceLevel = stop.foodPriceLevel?.trim() || '';
+                        const mustTry = stop.foodMustTry ?? [];
+                        const tableSize = stop.foodTableSize?.trim() || '';
+                        const resStatus = stop.foodReservationStatus ?? 'Reserved';
+                        const dietaryNote = stop.foodDietaryNote?.trim() || '';
+                        const addressText =
+                          stop.foodAddress?.trim() ||
+                          (stop.location &&
+                          stop.location.trim().toLowerCase() !==
+                            activeTrip.destination.trim().toLowerCase()
+                            ? stop.location.trim()
+                            : '');
+                        const alertLabel = stop.foodAlertText?.trim() || 'Reservation in 1h';
+                        const isDoneFood =
+                          !isHappeningNow &&
+                          Boolean(endTarget && nowMs > endTarget.getTime());
+                        const diningIds =
+                          stop.foodDiningMemberIds && stop.foodDiningMemberIds.length > 0
+                            ? stop.foodDiningMemberIds
+                            : activeTrip.members.map((m) => m.id);
+                        const diningMembers = activeTrip.members.filter((m) =>
+                          diningIds.includes(m.id)
+                        );
+                        const mapsFoodUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          `${stop.title} ${addressText || activeTrip.destination}`
+                        )}`;
+
+                        return (
+                          <article
+                            id={`stop-card-${stop.id}`}
+                            draggable={isDraggable && !isMenuOpen}
+                            onDragStart={(e) => {
+                              if (!isDraggable) return;
+                              e.dataTransfer.effectAllowed = 'move';
+                              e.dataTransfer.setData('text/plain', stop.id);
+                              setDraggedStopId(stop.id);
+                            }}
+                            onDragOver={(e) => {
+                              if (!isDraggable || !draggedStopId || draggedStopId === stop.id) return;
+                              e.preventDefault();
+                              e.dataTransfer.dropEffect = 'move';
+                              if (dragOverStopId !== stop.id) setDragOverStopId(stop.id);
+                            }}
+                            onDragLeave={() => {
+                              if (dragOverStopId === stop.id) setDragOverStopId(null);
+                            }}
+                            onDrop={(e) => {
+                              if (!isDraggable) return;
+                              e.preventDefault();
+                              handleDropOnStop(stop.id);
+                            }}
+                            onDragEnd={() => {
+                              setDraggedStopId(null);
+                              setDragOverStopId(null);
+                            }}
+                            style={{
+                              backgroundColor: isDoneFood ? '#FDF1E6' : '#FBE6D4',
+                            }}
+                            className={`relative rounded-2xl overflow-hidden transition-all shadow-xs ${
+                              isHappeningNow || highlightedStopId === stop.id
+                                ? 'border-2 border-[#1B4332] shadow-md'
+                                : 'border border-[#E39A5B]/45'
+                            } ${isDoneFood ? 'opacity-80' : ''} ${
+                              overlapsPrev ? 'shadow-md' : ''
+                            } ${isDraggable ? 'cursor-grab active:cursor-grabbing' : ''} ${
+                              isDragging ? 'opacity-50 scale-[0.98]' : ''
+                            } ${isDropTarget ? 'ring-2 ring-primary' : ''}`}
+                          >
+                            {/* Soft Peach-and-Cream Gingham Top Band */}
+                            <div
+                              aria-hidden="true"
+                              className="h-[14px] w-full border-b border-[#E39A5B]/30"
+                              style={{
+                                backgroundColor: '#FDFBF5',
+                                backgroundImage:
+                                  'linear-gradient(90deg, rgba(227,154,91,0.28) 50%, transparent 50%), linear-gradient(rgba(227,154,91,0.28) 50%, transparent 50%)',
+                                backgroundSize: '12px 12px',
+                              }}
+                            />
+
+                            {/* Large Round Plate Illustration with Fork & Spoon, partly cropped by right edge */}
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute -right-[26px] top-[34px] w-[108px] h-[108px] opacity-90"
+                            >
+                              <svg viewBox="0 0 110 110" className="w-full h-full">
+                                <circle
+                                  cx="55"
+                                  cy="55"
+                                  r="50"
+                                  fill="#FDFBF5"
+                                  stroke="#E39A5B"
+                                  strokeOpacity="0.45"
+                                  strokeWidth="2"
+                                />
+                                <circle
+                                  cx="55"
+                                  cy="55"
+                                  r="36"
+                                  fill="none"
+                                  stroke="#E39A5B"
+                                  strokeOpacity="0.28"
+                                  strokeWidth="1.5"
+                                  strokeDasharray="3 3"
+                                />
+                                <g
+                                  stroke="#E39A5B"
+                                  strokeOpacity="0.7"
+                                  strokeWidth="2.2"
+                                  strokeLinecap="round"
+                                >
+                                  <line x1="40" y1="32" x2="40" y2="76" />
+                                  <line x1="35" y1="32" x2="35" y2="44" />
+                                  <line x1="45" y1="32" x2="45" y2="44" />
+                                  <path d="M35 44 Q40 49 45 44" fill="none" />
+                                </g>
+                                <g
+                                  stroke="#E39A5B"
+                                  strokeOpacity="0.7"
+                                  strokeWidth="2.2"
+                                  strokeLinecap="round"
+                                >
+                                  <ellipse
+                                    cx="64"
+                                    cy="40"
+                                    rx="6"
+                                    ry="8.5"
+                                    fill="#FBE6D4"
+                                  />
+                                  <line x1="64" y1="49" x2="64" y2="76" />
+                                </g>
+                              </svg>
+                              {isDoneFood && (
+                                <span className="absolute left-[14px] bottom-[14px] inline-flex items-center justify-center w-[22px] h-[22px] rounded-full bg-[#1B4332] text-[#FDFBF5] shadow-xs">
+                                  <span className="material-symbols-outlined text-[14px]">
+                                    check
+                                  </span>
+                                </span>
+                              )}
+                            </div>
+
+                            <div
+                              className={`relative z-10 p-md flex flex-col gap-sm transition-all duration-surface-enter ${
+                                isDeletingStop
+                                  ? 'blur-[4px] opacity-55 pointer-events-none select-none'
+                                  : ''
+                              }`}
+                            >
+                              {/* Top Row: Napkin Tag + Alert / Dining Now + Admin ⋯ */}
+                              <div className="flex items-center justify-between gap-xs">
+                                <div className="flex items-center gap-[6px] min-w-0">
+                                  {isAdmin && (
+                                    <span
+                                      title={stop.locked ? 'Locked stop' : 'Drag to reorder'}
+                                      aria-hidden="true"
+                                      className={`material-symbols-outlined text-[16px] shrink-0 -ml-xs ${
+                                        stop.locked ? 'text-[#142D22]/25' : 'text-[#142D22]/50'
+                                      }`}
+                                    >
+                                      drag_indicator
+                                    </span>
+                                  )}
+                                  <span className="inline-flex items-center gap-[5px] px-sm py-[3px] rounded-tl-sm rounded-tr-lg rounded-bl-lg rounded-br-sm bg-[#FDFBF5] border border-[#E39A5B]/55 shadow-xs font-label text-[11px] font-semibold text-[#142D22]">
+                                    <span
+                                      className="material-symbols-outlined text-[13px] text-[#E39A5B]"
+                                      aria-hidden="true"
+                                    >
+                                      restaurant
+                                    </span>
+                                    <span>
+                                      {mealLabel} · {displayStartTime}
+                                    </span>
+                                  </span>
+
+                                  {isHappeningNow ? (
+                                    <span className="inline-flex items-center gap-[4px] px-sm py-[2px] rounded-full bg-[#1B4332] text-[#FDFBF5] font-label text-[10px] font-semibold">
+                                      <span className="relative flex h-[6px] w-[6px]">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#9FE3B6] opacity-85" />
+                                        <span className="relative inline-flex rounded-full h-[6px] w-[6px] bg-[#9FE3B6]" />
+                                      </span>
+                                      <span>Dining now</span>
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-[3px] font-label text-[11px] text-[#142D22]/75 truncate">
+                                      <span
+                                        className="material-symbols-outlined text-[13px] text-[#C97635] shrink-0"
+                                        aria-hidden="true"
+                                      >
+                                        notifications_active
+                                      </span>
+                                      <span className="truncate">{alertLabel}</span>
+                                    </span>
+                                  )}
+                                </div>
+
+                                {isAdmin && (
+                                  <div className="relative shrink-0">
+                                    <button
+                                      type="button"
+                                      aria-label={`Actions for ${stop.title}`}
+                                      onMouseDown={(e) => e.stopPropagation()}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setOpenMenuStopId(isMenuOpen ? null : stop.id);
+                                      }}
+                                      className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-[#FDFBF5]/85 text-[#142D22]/75 hover:text-[#142D22] hover:bg-[#FDFBF5] transition-colors"
+                                    >
+                                      <span className="material-symbols-outlined text-[17px]">
+                                        more_horiz
+                                      </span>
+                                    </button>
+                                    {isMenuOpen && (
+                                      <div
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="absolute right-0 top-[32px] z-50 min-w-[132px] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-xs flex flex-col"
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenMenuStopId(null);
+                                            openEditStopModal(stop);
+                                          }}
+                                          className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                        >
+                                          <span className="material-symbols-outlined text-[16px]">
+                                            edit
+                                          </span>
+                                          <span>Edit</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenMenuStopId(null);
+                                            updateItineraryStop(stop.id, { locked: !stop.locked });
+                                          }}
+                                          className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                        >
+                                          <span className="material-symbols-outlined text-[16px]">
+                                            {stop.locked ? 'lock_open' : 'lock'}
+                                          </span>
+                                          <span>{stop.locked ? 'Unlock' : 'Lock'}</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenMenuStopId(null);
+                                            setConfirmDeleteKey(`stop-${stop.id}`);
+                                          }}
+                                          className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-error hover:bg-error-container/40"
+                                        >
+                                          <span className="material-symbols-outlined text-[16px]">
+                                            delete
+                                          </span>
+                                          <span>Delete</span>
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Restaurant Name + Troupe's Pick Badge */}
+                              <div className="flex flex-col gap-[4px] pr-[64px]">
+                                <h3 className="font-headline text-[19px] font-bold text-[#142D22] leading-snug tracking-tight">
+                                  {stop.title}
+                                </h3>
+                                {typeof stop.foodLikedCount === 'number' && stop.foodLikedCount > 0 && (
+                                  <span className="self-start inline-flex items-center gap-[4px] px-sm py-[2px] rounded-full bg-[#FDFBF5] border border-[#E39A5B]/55 font-label text-[11px] font-semibold text-[#1B4332]">
+                                    <span className="text-[#D9534F] text-[11px]" aria-hidden="true">
+                                      ♥
+                                    </span>
+                                    <span>
+                                      Troupe&apos;s pick · Most liked by {stop.foodLikedCount}{' '}
+                                      {stop.foodLikedCount === 1 ? 'member' : 'members'}
+                                    </span>
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Cuisine & Price Level Chips */}
+                              {(cuisines.length > 0 || priceLevel) && (
+                                <div className="flex flex-wrap items-center gap-[5px] pr-[48px]">
+                                  {cuisines.map((c) => (
+                                    <span
+                                      key={c}
+                                      className="inline-flex items-center px-sm py-[2px] rounded-full bg-[#FDFBF5]/90 border border-[#E39A5B]/45 font-label text-[11px] font-medium text-[#142D22]"
+                                    >
+                                      {c}
+                                    </span>
+                                  ))}
+                                  {priceLevel && (
+                                    <span className="inline-flex items-center px-sm py-[2px] rounded-full bg-[#E39A5B]/20 border border-[#E39A5B]/50 font-label text-[11px] font-bold text-[#142D22] tabular-nums">
+                                      {priceLevel}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+
+                              {/* Must Try Printed Menu Card */}
+                              {mustTry.length > 0 && (
+                                <div className="rounded-xl bg-[#FDFBF5]/85 border border-[#E39A5B]/40 px-md py-sm flex flex-col gap-[4px]">
+                                  <span className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#B86E30]">
+                                    Must try
+                                  </span>
+                                  {mustTry.map((dish) => (
+                                    <div
+                                      key={dish}
+                                      className="flex items-baseline gap-xs text-[12px] text-[#142D22]"
+                                    >
+                                      <span className="font-body font-medium shrink-0">
+                                        {dish}
+                                      </span>
+                                      <span className="flex-1 border-b border-dotted border-[#E39A5B]/60" />
+                                      <span
+                                        className="text-[#E39A5B] text-[12px] shrink-0"
+                                        aria-hidden="true"
+                                      >
+                                        ★
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+
+                              {/* Reservation Line */}
+                              {(tableSize || stop.foodReservationStatus) && (
+                                <div className="flex items-center justify-between gap-xs flex-wrap">
+                                  <span className="font-body text-[12px] font-medium text-[#142D22]/85">
+                                    {tableSize ? `${tableSize} · ` : ''}
+                                    {resStatus}
+                                  </span>
+                                  <span
+                                    className={`inline-flex items-center px-sm py-[2px] rounded-full font-label text-[10px] font-semibold border ${
+                                      resStatus === 'Reserved'
+                                        ? 'bg-[#1B4332]/10 text-[#1B4332] border-[#1B4332]/25'
+                                        : resStatus === 'Pending'
+                                          ? 'bg-[#FBF1CF] text-[#7A5901] border-[#E3B93C]/50'
+                                          : 'bg-[#FDFBF5] text-[#142D22] border-[#E39A5B]/45'
+                                    }`}
+                                  >
+                                    {resStatus}
+                                  </span>
+                                </div>
+                              )}
+
+                              {/* Dining With Row + Dietary Note */}
+                              <div className="flex items-center justify-between gap-xs flex-wrap">
+                                <div className="flex items-center gap-[6px]">
+                                  <span className="font-label text-[11px] font-medium text-[#142D22]/75">
+                                    Dining with
+                                  </span>
+                                  <div className="flex -space-x-[5px]">
+                                    {diningMembers.slice(0, 6).map((m) => (
+                                      <span
+                                        key={`food-diner-${stop.id}-${m.id}`}
+                                        className="inline-flex rounded-full ring-2 ring-[#FBE6D4]"
+                                      >
+                                        <Avatar
+                                          name={m.name}
+                                          role={m.role}
+                                          avatarUrl={m.avatarUrl}
+                                          emoji={m.emoji}
+                                          size="xs"
+                                          showRoleBadge={false}
+                                        />
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                                {dietaryNote && (
+                                  <span className="px-sm py-[2px] rounded-full bg-[#FDFBF5]/85 border border-[#E39A5B]/40 font-label text-[10px] font-medium text-[#142D22]/85">
+                                    {dietaryNote}
+                                  </span>
+                                )}
+                              </div>
+
+                              {stop.notes && (
+                                <p className="font-body text-[12px] text-[#142D22]/75">
+                                  {stop.notes}
+                                </p>
+                              )}
+
+                              {/* Footer: Map Pin + Address, Add as expense, Suggested by */}
+                              <div className="pt-xs border-t border-[#E39A5B]/30 flex items-center justify-between gap-xs flex-wrap text-[11px]">
+                                <div className="flex items-center gap-sm min-w-0 flex-wrap">
+                                  {addressText && (
+                                    <a
+                                      href={mapsFoodUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onMouseDown={(e) => e.stopPropagation()}
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center gap-[2px] text-[#142D22]/80 hover:text-[#1B4332] hover:underline truncate max-w-[175px]"
+                                    >
+                                      <span
+                                        className="material-symbols-outlined text-[13px] text-[#C97635] shrink-0"
+                                        aria-hidden="true"
+                                      >
+                                        location_on
+                                      </span>
+                                      <span className="truncate">{addressText}</span>
+                                    </a>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onMouseDown={(e) => e.stopPropagation()}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      navigate('/expenses/new', {
+                                        state: {
+                                          title: stop.title,
+                                          category: 'dining',
+                                          splitMemberIds: diningIds,
+                                          itineraryStopId: stop.id,
+                                          itineraryStopTitle: stop.title,
+                                        },
+                                      });
+                                    }}
+                                    className="font-label text-[11px] font-semibold text-[#1B4332] hover:underline shrink-0"
+                                  >
+                                    + Add as expense
+                                  </button>
+                                </div>
+                                <span className="font-body text-[11px] text-[#142D22]/65 shrink-0">
+                                  Suggested by {stop.addedByName}
+                                </span>
+                              </div>
+                            </div>
+
+                            <ConfirmDeleteOverlay
+                              open={isDeletingStop}
+                              subtitle={stop.title}
+                              onConfirm={() => {
+                                deleteItineraryStop(stop.id);
+                                setConfirmDeleteKey(null);
+                              }}
+                              onCancel={() => setConfirmDeleteKey(null)}
+                            />
                           </article>
                         );
                       })()

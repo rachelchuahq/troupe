@@ -1122,6 +1122,10 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         timeLabel: target.dayLabel.split('·').pop()?.trim() || 'TBD',
         title: target.title,
         location: target.description,
+        category: target.category === 'dining' ? 'food' : undefined,
+        ...(target.category === 'dining' && target.votes.length > 0
+          ? { foodLikedCount: target.votes.length }
+          : {}),
         status: 'confirmed',
         addedByName: target.suggestedByName,
         addedByRole: 'member',

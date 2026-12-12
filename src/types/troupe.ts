@@ -116,6 +116,17 @@ export interface ItineraryStop {
   transitRiderIds?: string[];
   transitAlertText?: string;
   transitInProgress?: boolean;
+  foodMealType?: string;
+  foodCuisines?: string[];
+  foodPriceLevel?: string;
+  foodMustTry?: string[];
+  foodTableSize?: string;
+  foodReservationStatus?: 'Reserved' | 'Walk-in' | 'Pending';
+  foodDietaryNote?: string;
+  foodAddress?: string;
+  foodAlertText?: string;
+  foodLikedCount?: number;
+  foodDiningMemberIds?: string[];
 }
 
 export interface PollOption {
