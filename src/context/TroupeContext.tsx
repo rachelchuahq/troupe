@@ -413,28 +413,70 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [trips]);
 
-  // Initial load / seed from Supabase
+  const skipRemoteSyncRef = React.useRef(false);
+
+  // Initial load + live sync (Realtime, focus, and periodic poll) from Supabase
   useEffect(() => {
     if (!supabase) return;
+    const client = supabase;
     let cancelled = false;
-    fetchTripsFromSupabase().then((remoteTrips) => {
+    let isFirstLoad = true;
+
+    const applyRemoteTrips = (remoteTrips: Trip[] | null) => {
       if (cancelled || !remoteTrips) return;
       if (remoteTrips.length > 0) {
+        skipRemoteSyncRef.current = true;
         setTrips(remoteTrips);
-      } else {
+      } else if (isFirstLoad) {
         trips.forEach((t) => {
           void upsertTripToSupabase(t);
         });
       }
-    });
+      isFirstLoad = false;
+    };
+
+    const syncNow = () => {
+      fetchTripsFromSupabase().then(applyRemoteTrips);
+    };
+
+    syncNow();
+
+    const channel = client
+      .channel('troupe_trips_live_sync')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'troupe_trips' },
+        () => {
+          syncNow();
+        }
+      )
+      .subscribe();
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        syncNow();
+      }
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    const pollId = window.setInterval(syncNow, 12000);
+
     return () => {
       cancelled = true;
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.clearInterval(pollId);
+      void client.removeChannel(channel);
     };
   }, []);
 
-  // Debounced sync of trip changes to Supabase
+  // Debounced sync of local trip changes to Supabase (skipping remote-applied updates)
   useEffect(() => {
     if (!supabase) return;
+    if (skipRemoteSyncRef.current) {
+      skipRemoteSyncRef.current = false;
+      return;
+    }
     const timer = window.setTimeout(() => {
       trips.forEach((t) => {
         void upsertTripToSupabase(t);
@@ -655,9 +697,10 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       .map((p) => p[0]?.toUpperCase() ?? '')
       .join('') || 'TR';
 
-    let target = trips.find((t) => t.inviteCode.toUpperCase() === cleaned) ?? null;
+    // Always fetch latest trip from Supabase first so we don't overwrite recently joined members
+    let target = await fetchTripByInviteCodeFromSupabase(cleaned);
     if (!target) {
-      target = await fetchTripByInviteCodeFromSupabase(cleaned);
+      target = trips.find((t) => t.inviteCode.toUpperCase() === cleaned) ?? null;
     }
     if (!target) return null;
 
