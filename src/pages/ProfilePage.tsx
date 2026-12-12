@@ -42,7 +42,7 @@ export const ProfilePage: React.FC = () => {
   const handleSaveDetails = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    updateCurrentProfile({ name: name.trim(), email: email.trim() });
+    updateCurrentProfile({ name: name.trim() });
     setShowEditDetails(false);
   };
 
@@ -203,9 +203,10 @@ export const ProfilePage: React.FC = () => {
               <input
                 id="prof-email"
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-lowest border border-outline-variant text-body-md focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                readOnly
+                disabled
+                value={currentMember.email}
+                className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container border border-outline-variant text-body-md text-on-surface-variant cursor-not-allowed"
               />
             </div>
 

@@ -322,7 +322,6 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   });
 
   const [activeTripId, setActiveTripId] = useState<string>(trips[0]?.id ?? 'amalfi-2026');
-  const [currentRole, setCurrentRole] = useState<Role>('admin');
   const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(() => {
     try {
       return localStorage.getItem(AUTH_EMAIL_KEY);
@@ -461,21 +460,39 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 
   const currentMember = useMemo(() => {
-    if (currentUserEmail) {
-      const normalized = currentUserEmail.trim().toLowerCase();
+    const normalized = (currentUserEmail ?? '').trim().toLowerCase();
+    if (normalized) {
       const matched = activeTrip.members.find((m) => m.email?.toLowerCase() === normalized);
       if (matched) return matched;
     }
-    if (currentRole === 'admin') {
-      return activeTrip.members.find((m) => m.role === 'admin') ?? activeTrip.members[0] ?? EMPTY_TRIP_FALLBACK.members[0];
+    const displayName =
+      currentUserName?.trim() ||
+      (normalized.includes('@') ? normalized.split('@')[0] : normalized) ||
+      'Traveler';
+    const initials = displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? '')
+      .join('') || 'TR';
+    return {
+      ...EMPTY_TRIP_FALLBACK.members[0],
+      id: normalized || 'self',
+      userId: normalized || 'self',
+      name: displayName,
+      email: normalized,
+      role: (activeTrip.ownerEmail?.toLowerCase() === normalized ? 'admin' : 'member') as Role,
+      initials,
+    };
+  }, [activeTrip, currentUserEmail, currentUserName]);
+
+  const currentRole: Role = useMemo(() => {
+    const normalized = (currentUserEmail ?? '').trim().toLowerCase();
+    if (normalized && activeTrip.ownerEmail?.toLowerCase() === normalized) {
+      return 'admin';
     }
-    return (
-      activeTrip.members.find((m) => m.id === 'leo') ??
-      activeTrip.members.find((m) => m.role === 'member') ??
-      activeTrip.members[0] ??
-      EMPTY_TRIP_FALLBACK.members[0]
-    );
-  }, [activeTrip, currentRole, currentUserEmail]);
+    return currentMember.role;
+  }, [activeTrip.ownerEmail, currentMember.role, currentUserEmail]);
 
   const syncTripToFirestore = async (trip: Trip) => {
     if (!db || !authUser) return;
@@ -517,11 +534,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const toggleRole = () => {
-    setCurrentRole((r) => {
-      const next = r === 'admin' ? 'member' : 'admin';
-      showToast(next === 'admin' ? 'Switched to Admin view (Maya Lin)' : 'Switched to Member view (Leo Torres)');
-      return next;
-    });
+    // Role switching across accounts is disabled; role is tied to the signed-in user.
   };
 
   const signInDemo = (contact: string, displayName?: string) => {
@@ -712,7 +725,6 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
     setTrips((prev) => [newTrip, ...prev]);
     setActiveTripId(newTrip.id);
-    setCurrentRole('admin');
     void syncTripToFirestore(newTrip);
     showToast(`Created "${newTrip.title}"`);
     return newTrip;
@@ -1925,7 +1937,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     currentRole,
     currentMember,
     toggleRole,
-    setRole: setCurrentRole,
+    setRole: () => {},
     isAuthenticated,
     currentUserEmail,
     currentUserName,
