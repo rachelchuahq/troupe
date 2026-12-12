@@ -1009,28 +1009,28 @@ export const TripOverviewPage: React.FC = () => {
 
             return (
               <article className="rounded-2xl bg-gradient-to-br from-[#FAF6EE] via-[#E3F1E1]/65 to-[#E3F1E1] border border-[#1B4332]/20 p-5 shadow-xs flex flex-col gap-4">
-                <div className="flex items-start justify-between gap-sm">
-                  <div className="flex flex-col gap-1.5">
-                    <span className="inline-flex items-center gap-1.5 w-fit px-3 py-1 rounded-full bg-white/85 border border-[#1B4332]/15 text-[#1B4332] font-label text-[11px] font-semibold">
-                      <span className="material-symbols-outlined text-[14px] text-[#2D6A4F] icon-filled" aria-hidden="true">
+                <div className="flex items-center justify-between gap-sm">
+                  <h3 className="font-headline text-[20px] leading-[26px] font-bold text-[#1B4332] min-w-0 truncate">
+                    {activeTrip.title}
+                  </h3>
+                  <div className="flex items-center gap-xs shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#1B4332]/20 text-[#1B4332] font-label text-[13px] font-bold shadow-xs">
+                      <span className="material-symbols-outlined text-[17px] text-[#2D6A4F] icon-filled" aria-hidden="true">
                         check_circle
                       </span>
                       Trip complete
                     </span>
-                    <h3 className="font-headline text-[20px] leading-[26px] font-bold text-[#1B4332]">
-                      {activeTrip.title}
-                    </h3>
+                    {isAllSettled && (
+                      <button
+                        type="button"
+                        onClick={() => setTripCompleteExpanded(false)}
+                        aria-label="Collapse trip complete summary"
+                        className="w-8 h-8 rounded-full hover:bg-[#1B4332]/10 flex items-center justify-center text-[#1B4332]/70"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">expand_less</span>
+                      </button>
+                    )}
                   </div>
-                  {isAllSettled && (
-                    <button
-                      type="button"
-                      onClick={() => setTripCompleteExpanded(false)}
-                      aria-label="Collapse trip complete summary"
-                      className="w-8 h-8 rounded-full hover:bg-[#1B4332]/10 flex items-center justify-center text-[#1B4332]/70"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">expand_less</span>
-                    </button>
-                  )}
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
