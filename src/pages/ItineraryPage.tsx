@@ -2197,7 +2197,7 @@ export const ItineraryPage: React.FC = () => {
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute left-1/2 -translate-x-1/2 top-1/2 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                    className="absolute left-1/2 -translate-x-1/2 top-1/2 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
                   />
                   {draggedStopId ? (
                     <span className="relative z-10 inline-flex px-md py-[3px] rounded-full bg-primary-95 text-primary border border-primary/40 font-label text-[11px] tabular-nums">
@@ -2261,7 +2261,7 @@ export const ItineraryPage: React.FC = () => {
                     <div className="relative py-[6px] flex items-center justify-center">
                       <span
                         aria-hidden="true"
-                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
                       />
                       <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-surface-container-lowest border border-outline-variant/80 shadow-xs select-none">
                         <span
@@ -2399,7 +2399,7 @@ export const ItineraryPage: React.FC = () => {
                       <div className="relative py-sm flex items-center justify-center">
                         <span
                           aria-hidden="true"
-                          className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                          className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
                         />
                         <div className="relative z-10 inline-flex flex-col items-center gap-[4px]">
                           <button
@@ -2526,7 +2526,7 @@ export const ItineraryPage: React.FC = () => {
                     <div className="relative py-[6px] flex items-center justify-center">
                       <span
                         aria-hidden="true"
-                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
                       />
                       <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-surface-container-lowest border border-outline-variant/80 shadow-xs select-none">
                         <span
@@ -2583,10 +2583,10 @@ export const ItineraryPage: React.FC = () => {
                         )}&destination=${encodeURIComponent(toPlace)}&travelmode=${modeMeta.mapsMode}`;
 
                         return (
-                          <div className="relative py-xs">
+                          <div className="relative py-sm">
                             <span
                               aria-hidden="true"
-                              className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                              className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
                             />
                             <article
                               draggable={isDraggable}
@@ -4119,7 +4119,7 @@ export const ItineraryPage: React.FC = () => {
                     >
                       <span
                         aria-hidden="true"
-                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
                       />
                       <div className="relative z-10 inline-flex flex-col items-center gap-[4px]">
                         {draggedStopId ? (
@@ -4199,7 +4199,7 @@ export const ItineraryPage: React.FC = () => {
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute left-1/2 -translate-x-1/2 top-0 bottom-1/2 w-0 border-l-2 border-dashed border-outline-variant/80"
+                    className="absolute left-1/2 -translate-x-1/2 top-0 bottom-1/2 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
                   />
                   {draggedStopId ? (
                     <span className="relative z-10 inline-flex px-md py-[3px] rounded-full bg-primary-95 text-primary border border-primary/40 font-label text-[11px] tabular-nums">
