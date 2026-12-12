@@ -2341,7 +2341,7 @@ export const ItineraryPage: React.FC = () => {
                     </div>
 
                     {/* Centered Gap Between Suggestion & Next Stop */}
-                    {nextItem && !overlapsNext && (
+                    {nextItem && (
                       <div className="relative py-sm flex items-center justify-center">
                         <span
                           aria-hidden="true"
@@ -2363,9 +2363,12 @@ export const ItineraryPage: React.FC = () => {
                               add
                             </span>
                           </button>
-                          <span className="px-sm py-[2px] rounded-full bg-surface-container-low border border-outline-variant/60 font-body text-[12px] text-on-surface-variant/90">
-                            {gapLabel ?? 'Free time'}
-                          </span>
+                          {!overlapsNext &&
+                            !(nextItem.kind === 'stop' && nextItem.stop.category === 'transit') && (
+                              <span className="px-sm py-[2px] rounded-full bg-surface-container-low border border-outline-variant/60 font-body text-[12px] text-on-surface-variant/90">
+                                {gapLabel ?? 'Free time'}
+                              </span>
+                            )}
                         </div>
                       </div>
                     )}
@@ -2531,7 +2534,7 @@ export const ItineraryPage: React.FC = () => {
                         )}&destination=${encodeURIComponent(toPlace)}&travelmode=${modeMeta.mapsMode}`;
 
                         return (
-                          <div className="relative py-md">
+                          <div className="relative py-xs">
                             <span
                               aria-hidden="true"
                               className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
@@ -4008,11 +4011,8 @@ export const ItineraryPage: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Centered Time Gap Between Stops (replaced by Transit Card when adjacent) */}
-                  {nextItem &&
-                    !overlapsNext &&
-                    stop.category !== 'transit' &&
-                    !(nextItem.kind === 'stop' && nextItem.stop.category === 'transit') && (
+                  {/* Centered Plus & Time Gap Between Stops */}
+                  {nextItem && (
                     <div
                       onDragOver={(e) => {
                         if (!draggedStopId) return;
@@ -4075,9 +4075,13 @@ export const ItineraryPage: React.FC = () => {
                                 add
                               </span>
                             </button>
-                            <span className="px-sm py-[2px] rounded-full bg-surface-container-low border border-outline-variant/60 font-body text-[12px] text-on-surface-variant/90">
-                              {gapLabel ?? 'Free time'}
-                            </span>
+                            {!overlapsNext &&
+                              stop.category !== 'transit' &&
+                              !(nextItem.kind === 'stop' && nextItem.stop.category === 'transit') && (
+                                <span className="px-sm py-[2px] rounded-full bg-surface-container-low border border-outline-variant/60 font-body text-[12px] text-on-surface-variant/90">
+                                  {gapLabel ?? 'Free time'}
+                                </span>
+                              )}
                           </>
                         )}
                       </div>
