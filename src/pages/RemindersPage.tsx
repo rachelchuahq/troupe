@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { ConfirmDeleteOverlay } from '../components/ConfirmDeleteOverlay';
 import { useTroupe } from '../context/TroupeContext';
-import type { ReminderItem } from '../types/troupe';
 
 export const RemindersPage: React.FC = () => {
   const {
@@ -25,8 +24,6 @@ export const RemindersPage: React.FC = () => {
   }, [searchParams]);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
-  const [dateLabel, setDateLabel] = useState('Just now');
-  const [type, setType] = useState<ReminderItem['type']>('travel');
 
   const isAdmin = currentRole === 'admin';
 
@@ -36,9 +33,9 @@ export const RemindersPage: React.FC = () => {
     addReminder({
       title: `${currentMember.name.split(' ')[0]} says:`,
       message: message.trim(),
-      dateLabel,
-      type,
-      targetAudience: type === 'payment' ? 'unpaid' : 'all',
+      dateLabel: 'Just now',
+      type: 'travel',
+      targetAudience: 'all',
     });
     setMessage('');
     setShowForm(false);
@@ -83,23 +80,6 @@ export const RemindersPage: React.FC = () => {
               placeholder='Say something to the group (e.g. "Bilisan Nyo!")'
               className="w-full px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-body-md focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
             />
-          </div>
-          <div className="grid grid-cols-2 gap-sm">
-            <input
-              type="text"
-              value={dateLabel}
-              onChange={(e) => setDateLabel(e.target.value)}
-              className="w-full min-h-[40px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant font-mono text-mono-sm"
-            />
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value as ReminderItem['type'])}
-              className="w-full min-h-[40px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm"
-            >
-              <option value="travel">Travel</option>
-              <option value="payment">Payment</option>
-              <option value="task">Task</option>
-            </select>
           </div>
           <button
             type="submit"
