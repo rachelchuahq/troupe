@@ -224,7 +224,15 @@ export const MyTripsPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-between gap-md pt-xs border-t border-outline-variant">
-                    <div className="flex items-center gap-sm">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveTripId(trip.id);
+                        navigate('/members');
+                      }}
+                      className="flex items-center gap-sm rounded-md py-xs px-xs -ml-xs hover:bg-surface-container transition-colors"
+                    >
                       <div className="flex items-center -space-x-2">
                         {trip.members.slice(0, 4).map((m) => (
                           <Avatar
@@ -240,10 +248,10 @@ export const MyTripsPage: React.FC = () => {
                           />
                         ))}
                       </div>
-                      <span className="font-label text-label-md text-on-surface-variant tabular-nums">
-                        {trip.members.length} travelers
+                      <span className="font-label text-label-md text-primary underline underline-offset-4 tabular-nums">
+                        {trip.members.length} {trip.members.length === 1 ? 'traveler' : 'travelers'}
                       </span>
-                    </div>
+                    </button>
                     <span className="font-label text-label-md text-primary inline-flex items-center gap-xs">
                       Open
                       <span className="material-symbols-outlined text-[16px]">
