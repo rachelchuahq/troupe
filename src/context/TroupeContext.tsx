@@ -784,6 +784,19 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const addItineraryStop: TroupeContextValue['addItineraryStop'] = (stop) => {
+    const nowTime = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const newReminder: ReminderItem = {
+      id: `rem-stop-${Date.now()}`,
+      title: `New itinerary stop: ${stop.title}`,
+      message: `${stop.dayLabel}${stop.timeLabel ? ` · ${stop.timeLabel}` : ''}${stop.location ? ` · ${stop.location}` : ''}`,
+      dateLabel: `Just now · ${nowTime}`,
+      type: 'travel',
+      targetAudience: 'all',
+      isRead: false,
+    };
     mutateActiveTrip((t) => ({
       ...t,
       itinerary: [
@@ -794,6 +807,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           order: t.itinerary.filter((i) => i.dayKey === stop.dayKey).length + 1,
         },
       ],
+      reminders: [newReminder, ...t.reminders],
     }));
     showToast(`Added "${stop.title}" to itinerary`);
   };
@@ -1592,12 +1606,26 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const addTask: TroupeContextValue['addTask'] = (input) => {
+    const nowTime = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const newReminder: ReminderItem = {
+      id: `rem-task-${Date.now()}`,
+      title: `New task: ${input.title}`,
+      message: `Assigned to ${input.assigneeName || 'troupe'}${input.dueDate ? ` · Due ${input.dueDate}` : ''}`,
+      dateLabel: `Just now · ${nowTime}`,
+      type: 'task',
+      targetAudience: 'all',
+      isRead: false,
+    };
     mutateActiveTrip((t) => ({
       ...t,
       responsibilities: [
         { ...input, id: `task-${Date.now()}` },
         ...t.responsibilities,
       ],
+      reminders: [newReminder, ...t.reminders],
     }));
     showToast('Task added');
   };

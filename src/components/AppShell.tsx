@@ -85,7 +85,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                 notifications
               </span>
               {unreadReminders > 0 && (
-                <span className="absolute top-[8px] right-[8px] w-[8px] h-[8px] rounded-full bg-secondary ring-2 ring-surface-container-lowest" />
+                <span
+                  aria-label={`${unreadReminders} unread notifications`}
+                  className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-secondary text-on-secondary font-mono text-[10px] font-bold leading-[16px] text-center tabular-nums ring-2 ring-surface-container-lowest"
+                >
+                  {unreadReminders}
+                </span>
               )}
             </button>
 
