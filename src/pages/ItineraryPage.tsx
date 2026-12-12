@@ -169,7 +169,6 @@ function getSuggestionCategoryMeta(category: Suggestion['category']) {
 
 const STOP_CATEGORIES: { key: StopCategory; label: string; icon: string }[] = [
   { key: 'wake', label: 'Wake time', icon: 'wb_sunny' },
-  { key: 'break', label: 'Break time', icon: 'coffee' },
   { key: 'food', label: 'Meal', icon: 'restaurant' },
   { key: 'flight', label: 'Flight', icon: 'flight' },
   { key: 'train', label: 'Train', icon: 'train' },
@@ -177,9 +176,7 @@ const STOP_CATEGORIES: { key: StopCategory; label: string; icon: string }[] = [
   { key: 'ferry', label: 'Ferry', icon: 'directions_boat' },
   { key: 'activity', label: 'Activity', icon: 'photo_camera' },
   { key: 'must_see', label: 'Sightseeing', icon: 'photo_camera' },
-  { key: 'free_time', label: 'Free time', icon: 'auto_awesome' },
   { key: 'stay', label: 'Hotel Accomodation', icon: 'key' },
-  { key: 'important', label: 'Important', icon: 'flag' },
 ];
 
 interface StopTheme {
