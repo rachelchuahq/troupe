@@ -427,6 +427,25 @@ export const AuthPage: React.FC = () => {
         {/* Brand Mark */}
         <header className="flex items-center justify-between gap-md">
           <div className="flex items-center gap-sm">
+            <button
+              type="button"
+              onClick={() => {
+                if (step === 2) {
+                  setErrorMsg(null);
+                  setStep(1);
+                } else if (window.history.length > 1) {
+                  navigate(-1);
+                } else {
+                  navigate('/welcome');
+                }
+              }}
+              aria-label="Go back"
+              className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                arrow_back
+              </span>
+            </button>
             <span className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-md bg-primary text-on-primary">
               <span
                 className="material-symbols-outlined text-[22px] icon-filled"
