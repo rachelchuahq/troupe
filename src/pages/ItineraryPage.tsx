@@ -1472,7 +1472,7 @@ export const ItineraryPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-sm">
+                <div className="grid grid-cols-2 gap-sm items-end">
                   <div className="flex flex-col gap-xs">
                     <label className="font-label text-label-sm text-on-surface-variant">
                       Pickup Time
@@ -1484,18 +1484,17 @@ export const ItineraryPage: React.FC = () => {
                       required
                     />
                   </div>
-                  <div className="flex flex-col gap-xs">
-                    <label className="font-label text-label-sm text-on-surface-variant">
-                      Pickup Point
-                    </label>
+                  <label className="inline-flex items-center gap-xs min-h-[42px] px-md rounded-md bg-[#DCEAF5]/60 border border-[#6FA3CC]/50 cursor-pointer select-none">
                     <input
-                      type="text"
-                      value={transitPickupPoint}
-                      onChange={(e) => setTransitPickupPoint(e.target.value)}
-                      placeholder="e.g. Hotel lobby"
-                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                      type="checkbox"
+                      checked={transitInProgress}
+                      onChange={(e) => setTransitInProgress(e.target.checked)}
+                      className="accent-[#1B4332]"
                     />
-                  </div>
+                    <span className="font-label text-[12px] text-[#142D22]">
+                      In transit now
+                    </span>
+                  </label>
                 </div>
 
                 <div className="grid grid-cols-2 gap-sm">
@@ -1523,59 +1522,6 @@ export const ItineraryPage: React.FC = () => {
                       className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant font-mono text-mono-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
                     />
                   </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-sm">
-                  <div className="flex flex-col gap-xs">
-                    <label className="font-label text-label-sm text-on-surface-variant">
-                      Driver Name (optional)
-                    </label>
-                    <input
-                      type="text"
-                      value={transitDriverName}
-                      onChange={(e) => setTransitDriverName(e.target.value)}
-                      placeholder="e.g. Somchai"
-                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-xs">
-                    <label className="font-label text-label-sm text-on-surface-variant">
-                      Driver Phone (optional)
-                    </label>
-                    <input
-                      type="tel"
-                      value={transitDriverPhone}
-                      onChange={(e) => setTransitDriverPhone(e.target.value)}
-                      placeholder="e.g. +66 81 234 5678"
-                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-sm items-end">
-                  <div className="flex flex-col gap-xs">
-                    <label className="font-label text-label-sm text-on-surface-variant">
-                      Next Alert
-                    </label>
-                    <input
-                      type="text"
-                      value={transitAlertText}
-                      onChange={(e) => setTransitAlertText(e.target.value)}
-                      placeholder="Leave in 15 min"
-                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
-                    />
-                  </div>
-                  <label className="inline-flex items-center gap-xs min-h-[42px] px-md rounded-md bg-[#DCEAF5]/60 border border-[#6FA3CC]/50 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={transitInProgress}
-                      onChange={(e) => setTransitInProgress(e.target.checked)}
-                      className="accent-[#1B4332]"
-                    />
-                    <span className="font-label text-[12px] text-[#142D22]">
-                      In transit now
-                    </span>
-                  </label>
                 </div>
 
                 <div className="flex flex-col gap-[4px]">
