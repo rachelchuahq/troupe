@@ -428,26 +428,16 @@ export const OnboardingPage: React.FC = () => {
               >
                 Join with a link
               </button>
-              <div className="flex items-center justify-center gap-4 min-h-[40px]">
+              <p className="min-h-[40px] flex items-center justify-center font-body text-[14px] text-[#455A4F]">
+                Have an account?{' '}
                 <button
                   type="button"
-                  onClick={() => navigate('/auth')}
-                  className="font-label text-[14px] font-semibold text-[#1B4332] underline underline-offset-4 hover:opacity-80"
+                  onClick={() => navigate('/auth?mode=login')}
+                  className="ml-1 font-label font-semibold text-[#1B4332] underline underline-offset-4 hover:opacity-80"
                 >
-                  Sign Up
+                  Login
                 </button>
-                <span className="text-[#D6CCB8]" aria-hidden="true">·</span>
-                <p className="font-body text-[14px] text-[#455A4F]">
-                  Have an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => navigate('/auth?mode=login')}
-                    className="font-label font-semibold text-[#1B4332] underline underline-offset-4 hover:opacity-80"
-                  >
-                    Login
-                  </button>
-                </p>
-              </div>
+              </p>
             </div>
           )}
         </footer>
