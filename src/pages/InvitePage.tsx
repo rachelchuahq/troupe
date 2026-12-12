@@ -9,6 +9,13 @@ export const InvitePage: React.FC = () => {
   const isAdmin = currentRole === 'admin' || currentMember.role === 'admin';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [lastInvite, setLastInvite] = useState<{
+    name: string;
+    email: string;
+    mailtoUrl: string;
+    gmailUrl: string;
+    message: string;
+  } | null>(null);
 
   const shareLink = `${window.location.origin}/auth?invite=${activeTrip.inviteCode}`;
 
@@ -37,10 +44,29 @@ export const InvitePage: React.FC = () => {
       `Sign up & join here: ${shareLink}`,
     ].join('\n');
 
-    window.location.href = `mailto:${encodeURIComponent(trimmedEmail)}?subject=${encodeURIComponent(
+    const mailtoUrl = `mailto:${encodeURIComponent(trimmedEmail)}?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(body)}`;
-    showToast(`Opening email invite for ${trimmedEmail}`);
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      trimmedEmail
+    )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    setLastInvite({
+      name: trimmedName,
+      email: trimmedEmail,
+      mailtoUrl,
+      gmailUrl,
+      message: `${subject}\n\n${body}`,
+    });
+
+    const link = document.createElement('a');
+    link.href = mailtoUrl;
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    showToast(`Invite ready for ${trimmedEmail}`);
     setName('');
     setEmail('');
   };
@@ -127,6 +153,40 @@ export const InvitePage: React.FC = () => {
           >
             Send invite
           </button>
+
+          {lastInvite && (
+            <div className="rounded-md bg-surface-container-low border border-outline-variant p-md flex flex-col gap-sm">
+              <span className="font-label text-label-sm text-on-surface-variant">
+                Invite ready for <strong>{lastInvite.name}</strong> ({lastInvite.email})
+              </span>
+              <div className="flex flex-wrap gap-xs">
+                <a
+                  href={lastInvite.mailtoUrl}
+                  className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-primary hover:bg-surface-container"
+                >
+                  <span className="material-symbols-outlined text-[15px]">mail</span>
+                  <span>Open Mail app</span>
+                </a>
+                <a
+                  href={lastInvite.gmailUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-primary hover:bg-surface-container"
+                >
+                  <span className="material-symbols-outlined text-[15px]">open_in_new</span>
+                  <span>Open in Gmail</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(lastInvite.message, 'invite message')}
+                  className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-primary hover:bg-surface-container"
+                >
+                  <span className="material-symbols-outlined text-[15px]">content_copy</span>
+                  <span>Copy message</span>
+                </button>
+              </div>
+            </div>
+          )}
         </form>
       </section>
 
