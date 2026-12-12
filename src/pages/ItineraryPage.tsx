@@ -192,6 +192,10 @@ function getTransitModeMeta(mode?: TransitMode) {
   return TRANSIT_MODES.find((m) => m.key === mode) ?? TRANSIT_MODES[0];
 }
 
+function isTransitStop(cat?: StopCategory): boolean {
+  return cat === 'transit' || cat === 'train' || cat === 'bus' || cat === 'ferry';
+}
+
 const STOP_CATEGORIES: { key: StopCategory; label: string; icon: string }[] = [
   { key: 'wake', label: 'Wake time', icon: 'wb_sunny' },
   { key: 'food', label: 'Meal', icon: 'restaurant' },
@@ -479,7 +483,7 @@ export const ItineraryPage: React.FC = () => {
     setLinkUrl('');
     setLinkError('');
     setTimeLabel(stop.timeLabel);
-    setCategory(stop.category ?? 'activity');
+    setCategory(isTransitStop(stop.category) ? 'transit' : stop.category ?? 'activity');
     const routeSource = stop.title.includes('→') ? stop.title : stop.location;
     const arrowParts = routeSource.split('→').map((s) => s.trim());
     setFromDest(arrowParts[0]?.replace(/^[^:]+:\s*/, '') ?? '');
@@ -540,7 +544,12 @@ export const ItineraryPage: React.FC = () => {
     setReferenceId(stop.confirmationNumber ?? '');
     setLeadGuest(stop.leadGuest ?? '');
     setIsLocked(Boolean(stop.locked));
-    setTransitMode(stop.transitMode ?? 'van');
+    setTransitMode(
+      stop.transitMode ??
+        (stop.category === 'train' || stop.category === 'bus' || stop.category === 'ferry'
+          ? stop.category
+          : 'van')
+    );
     setTransitDuration(stop.transitDuration ?? '30 min');
     setTransitPickupPoint(stop.transitPickupPoint ?? stop.location ?? '');
     setTransitDriverName(stop.transitDriverName ?? '');
@@ -2547,7 +2556,7 @@ export const ItineraryPage: React.FC = () => {
                             </span>
                           </button>
                           {!overlapsNext &&
-                            !(nextItem.kind === 'stop' && nextItem.stop.category === 'transit') && (
+                            !(nextItem.kind === 'stop' && isTransitStop(nextItem.stop.category)) && (
                               <span className="px-sm py-[2px] rounded-full bg-surface-container-low border border-outline-variant/60 font-body text-[12px] text-on-surface-variant/90">
                                 {gapLabel ?? 'Free time'}
                               </span>
@@ -2654,7 +2663,7 @@ export const ItineraryPage: React.FC = () => {
                   }}
                 >
                   {/* Centered Time Indicator & Connector (skipped for slim Transit journey strip) */}
-                  {stop.category !== 'transit' && (
+                  {!isTransitStop(stop.category) && (
                     <div className="relative py-sm flex items-center justify-center">
                       <span
                         aria-hidden="true"
@@ -2680,9 +2689,16 @@ export const ItineraryPage: React.FC = () => {
 
                   {/* Stop Card */}
                   <div className="w-full min-w-0">
-                    {stop.category === 'transit' ? (
+                    {isTransitStop(stop.category) ? (
                       (() => {
-                        const modeMeta = getTransitModeMeta(stop.transitMode);
+                        const modeMeta = getTransitModeMeta(
+                          stop.transitMode ??
+                            (stop.category === 'train' ||
+                            stop.category === 'bus' ||
+                            stop.category === 'ferry'
+                              ? stop.category
+                              : undefined)
+                        );
                         const fromPlace =
                           stop.transitFrom?.trim() ||
                           stop.title.split('→')[0]?.trim() ||
@@ -4705,8 +4721,8 @@ export const ItineraryPage: React.FC = () => {
                               </span>
                             </button>
                             {!overlapsNext &&
-                              stop.category !== 'transit' &&
-                              !(nextItem.kind === 'stop' && nextItem.stop.category === 'transit') && (
+                              !isTransitStop(stop.category) &&
+                              !(nextItem.kind === 'stop' && isTransitStop(nextItem.stop.category)) && (
                                 <span className="px-sm py-[2px] rounded-full bg-surface-container-low border border-outline-variant/60 font-body text-[12px] text-on-surface-variant/90">
                                   {gapLabel ?? 'Free time'}
                                 </span>
