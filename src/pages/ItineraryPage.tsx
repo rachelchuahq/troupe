@@ -412,6 +412,7 @@ export const ItineraryPage: React.FC = () => {
 
   const openEditStopModal = (stop: (typeof activeTrip.itinerary)[number]) => {
     setEditingStopId(stop.id);
+    if (stop.dayKey) setSelectedDay(stop.dayKey);
     setTitle(stop.hotelName || stop.title);
     setDescription(stop.hotelAddress || stop.location);
     setNotes(stop.notes ?? '');
@@ -2243,10 +2244,13 @@ export const ItineraryPage: React.FC = () => {
               return (
                 <div
                   key={item.id}
-                  className={`animate-timeline-item flex flex-col ${
-                    overlapsPrev ? '-mt-[10px] relative z-10' : ''
+                  className={`animate-timeline-item flex flex-col relative ${
+                    overlapsPrev ? '-mt-[10px] z-10' : ''
                   }`}
-                  style={{ animationDelay: `${idx * 55}ms`, zIndex: overlapsPrev ? 10 + idx : undefined }}
+                  style={{
+                    animationDelay: `${idx * 55}ms`,
+                    zIndex: isMenuOpen ? 50 : overlapsPrev ? 10 + idx : undefined,
+                  }}
                 >
                   {/* Centered Time Indicator & Connector */}
                   <div className="relative py-[6px] flex items-center justify-center">
@@ -3163,7 +3167,7 @@ export const ItineraryPage: React.FC = () => {
                     ) : (
                     <article
                         id={`stop-card-${stop.id}`}
-                        draggable={isDraggable}
+                        draggable={isDraggable && !isMenuOpen}
                         onDragStart={(e) => {
                           if (!isDraggable) return;
                           e.dataTransfer.effectAllowed = 'move';
@@ -3265,9 +3269,11 @@ export const ItineraryPage: React.FC = () => {
                                 <button
                                   type="button"
                                   aria-label={`Actions for ${stop.title}`}
-                                  onClick={() =>
-                                    setOpenMenuStopId(isMenuOpen ? null : stop.id)
-                                  }
+                                  onMouseDown={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setOpenMenuStopId(isMenuOpen ? null : stop.id);
+                                  }}
                                   className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full text-[#142D22]/70 hover:text-[#142D22] hover:bg-black/5 transition-colors"
                                 >
                                   <span className="material-symbols-outlined text-[18px]">
@@ -3275,7 +3281,11 @@ export const ItineraryPage: React.FC = () => {
                                   </span>
                                 </button>
                                 {isMenuOpen && (
-                                  <div className="absolute right-0 top-[36px] z-30 min-w-[132px] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-xs flex flex-col">
+                                  <div
+                                    onMouseDown={(e) => e.stopPropagation()}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="absolute right-0 top-[36px] z-50 min-w-[132px] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-xs flex flex-col"
+                                  >
                                     <button
                                       type="button"
                                       onClick={() => {
