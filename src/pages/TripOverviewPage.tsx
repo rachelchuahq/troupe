@@ -743,15 +743,7 @@ export const TripOverviewPage: React.FC = () => {
               </span>
             </Link>
 
-            {isAdmin ? (
-              <button
-                type="button"
-                onClick={() => setIsEditingTrip((v) => !v)}
-                className="inline-flex items-center justify-center min-h-[36px] px-md py-xs rounded-full bg-surface-container-low border border-outline-variant text-primary font-label hover:bg-surface-container transition-colors duration-state-change ease-state-change"
-              >
-                <span className="text-label-md">Edit trip</span>
-              </button>
-            ) : (
+            {!isAdmin && (
               <span className="font-body text-body-sm text-on-surface-variant">
                 Host: {activeTrip.hostName.split(' ')[0]}
               </span>
