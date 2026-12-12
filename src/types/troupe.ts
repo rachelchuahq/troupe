@@ -96,10 +96,17 @@ export interface ItineraryStop {
   checkoutChecklist?: string[];
 }
 
+export interface PollOption {
+  id: string;
+  label: string;
+  votes: string[]; // member IDs who voted for this option
+}
+
 export interface Poll {
   id: string;
   question: string;
   description?: string;
+  options?: PollOption[];
   createdById: string;
   createdByName: string;
   createdByAvatar?: string;

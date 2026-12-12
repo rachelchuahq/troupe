@@ -114,8 +114,9 @@ interface TroupeContextValue {
     dayLabel: string;
     category: Suggestion['category'];
   }) => void;
-  addPoll: (input: { question: string; description?: string }) => void;
+  addPoll: (input: { question: string; description?: string; options?: string[] }) => void;
   togglePollVote: (pollId: string) => void;
+  votePollOption: (pollId: string, optionId: string) => void;
   togglePollDownvote: (pollId: string) => void;
   togglePollStatus: (pollId: string) => void;
   deletePoll: (pollId: string) => void;
@@ -895,7 +896,20 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   };
 
-  const addPoll: TroupeContextValue['addPoll'] = ({ question, description }) => {
+  const addPoll: TroupeContextValue['addPoll'] = ({ question, description, options }) => {
+    const cleanOptions = (options ?? [])
+      .map((opt) => opt.trim())
+      .filter(Boolean)
+      .slice(0, 5);
+    const pollOptions =
+      cleanOptions.length > 0
+        ? cleanOptions.map((label, idx) => ({
+            id: `opt-${Date.now()}-${idx}`,
+            label,
+            votes: [],
+          }))
+        : undefined;
+
     mutateActiveTrip((t) => ({
       ...t,
       polls: [
@@ -903,18 +917,46 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           id: `poll-${Date.now()}`,
           question: question.trim(),
           description: description?.trim() || undefined,
+          options: pollOptions,
           createdById: currentMember.id,
           createdByName: currentMember.name.split(' ')[0],
           createdByAvatar: currentMember.avatarUrl,
           createdAt: 'Just now',
           status: 'open',
-          votes: [currentMember.id],
+          votes: pollOptions ? [] : [currentMember.id],
           downvotes: [],
         },
         ...(t.polls ?? []),
       ],
     }));
     showToast('Poll created');
+  };
+
+  const votePollOption = (pollId: string, optionId: string) => {
+    mutateActiveTrip((t) => ({
+      ...t,
+      polls: (t.polls ?? []).map((p) => {
+        if (p.id !== pollId || !p.options) return p;
+        const alreadyPicked = p.options
+          .find((o) => o.id === optionId)
+          ?.votes.includes(currentMember.id);
+        const nextOptions = p.options.map((o) => {
+          const withoutMe = o.votes.filter((id) => id !== currentMember.id);
+          if (o.id === optionId && !alreadyPicked) {
+            return { ...o, votes: [...withoutMe, currentMember.id] };
+          }
+          return { ...o, votes: withoutMe };
+        });
+        const uniqueVoters = Array.from(
+          new Set(nextOptions.flatMap((o) => o.votes))
+        );
+        return {
+          ...p,
+          options: nextOptions,
+          votes: uniqueVoters,
+        };
+      }),
+    }));
   };
 
   const togglePollVote = (pollId: string) => {
@@ -1897,6 +1939,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     addSuggestion,
     addPoll,
     togglePollVote,
+    votePollOption,
     togglePollDownvote,
     togglePollStatus,
     deletePoll,

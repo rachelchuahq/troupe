@@ -13,6 +13,7 @@ export const SuggestionsPage: React.FC = () => {
     currentMember,
     addPoll,
     togglePollVote,
+    votePollOption,
     togglePollDownvote,
     togglePollStatus,
     deletePoll,
@@ -30,6 +31,7 @@ export const SuggestionsPage: React.FC = () => {
   const [commentText, setCommentText] = useState('');
   const [pollQuestion, setPollQuestion] = useState('');
   const [pollDescription, setPollDescription] = useState('');
+  const [pollOptions, setPollOptions] = useState<string[]>(['', '']);
   const [searchParams, setSearchParams] = useSearchParams();
   const [showPollForm, setShowPollForm] = useState(
     () => searchParams.get('compose') === '1'
@@ -45,9 +47,14 @@ export const SuggestionsPage: React.FC = () => {
   const handlePollSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!pollQuestion.trim()) return;
-    addPoll({ question: pollQuestion, description: pollDescription });
+    addPoll({
+      question: pollQuestion,
+      description: pollDescription,
+      options: pollOptions,
+    });
     setPollQuestion('');
     setPollDescription('');
+    setPollOptions(['', '']);
     setShowPollForm(false);
   };
 
@@ -99,6 +106,50 @@ export const SuggestionsPage: React.FC = () => {
               placeholder="Details or context for voters"
               className="w-full min-h-[44px] px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
             />
+            <div className="flex flex-col gap-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-label text-label-md text-on-surface">
+                  Options (up to 5)
+                </span>
+                {pollOptions.length < 5 && (
+                  <button
+                    type="button"
+                    onClick={() => setPollOptions((prev) => [...prev, ''])}
+                    className="inline-flex items-center gap-[2px] font-label text-label-sm text-primary hover:underline"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">add</span>
+                    <span>Add option</span>
+                  </button>
+                )}
+              </div>
+              {pollOptions.map((opt, idx) => (
+                <div key={idx} className="flex items-center gap-xs">
+                  <input
+                    type="text"
+                    value={opt}
+                    onChange={(e) =>
+                      setPollOptions((prev) =>
+                        prev.map((val, i) => (i === idx ? e.target.value : val))
+                      )
+                    }
+                    placeholder={`Option ${idx + 1}`}
+                    className="flex-1 min-h-[40px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                  {pollOptions.length > 2 && (
+                    <button
+                      type="button"
+                      aria-label={`Remove option ${idx + 1}`}
+                      onClick={() =>
+                        setPollOptions((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container/50"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
             <div className="flex items-center gap-sm pt-xs">
               <button
                 type="submit"
@@ -174,7 +225,56 @@ export const SuggestionsPage: React.FC = () => {
                     />
                   </header>
 
-                  {(() => {
+                  {poll.options && poll.options.length > 0 ? (
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex flex-col gap-xs"
+                    >
+                      {poll.options.map((opt) => {
+                        const totalVotes = Math.max(
+                          1,
+                          poll.options!.reduce((sum, o) => sum + o.votes.length, 0)
+                        );
+                        const pct =
+                          poll.options!.reduce((sum, o) => sum + o.votes.length, 0) > 0
+                            ? Math.round((opt.votes.length / totalVotes) * 100)
+                            : 0;
+                        const isPicked = opt.votes.includes(currentMember.id);
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={poll.status === 'closed'}
+                            onClick={() => votePollOption(poll.id, opt.id)}
+                            className={`relative w-full text-left rounded-md border px-md py-sm overflow-hidden transition-colors ${
+                              isPicked
+                                ? 'border-primary bg-primary-95/55'
+                                : 'border-outline-variant bg-surface-container-low hover:border-primary/40'
+                            }`}
+                          >
+                            <div
+                              className="absolute inset-y-0 left-0 bg-primary/15 transition-all duration-surface-enter"
+                              style={{ width: `${pct}%` }}
+                              aria-hidden="true"
+                            />
+                            <div className="relative flex items-center justify-between gap-sm">
+                              <span className="font-body text-body-sm font-medium text-on-surface flex items-center gap-xs">
+                                {isPicked && (
+                                  <span className="material-symbols-outlined text-[15px] text-primary icon-filled">
+                                    check_circle
+                                  </span>
+                                )}
+                                {opt.label}
+                              </span>
+                              <span className="font-mono text-[11px] text-on-surface-variant tabular-nums shrink-0">
+                                {opt.votes.length} · {pct}%
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (() => {
                     const totalMembers = Math.max(1, activeTrip.members.length);
                     const yesPct = Math.min(
                       100,
