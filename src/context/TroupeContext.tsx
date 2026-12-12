@@ -638,9 +638,17 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const dateRange = formatDateRange(startDate, endDate);
     const daysLeft = Math.max(0, computeDaysLeft(startDate));
     const codePrefix = title.replace(/[^A-Za-z]/g, '').slice(0, 6).toUpperCase() || 'TROUPE';
-    const hostEmail = (currentUserEmail ?? '').trim().toLowerCase();
+    let fallbackEmail: string | null = null;
+    let fallbackName: string | null = null;
+    try {
+      fallbackEmail = localStorage.getItem(AUTH_EMAIL_KEY);
+      fallbackName = localStorage.getItem(AUTH_NAME_KEY);
+    } catch {
+      // ignore
+    }
+    const hostEmail = (currentUserEmail || fallbackEmail || '').trim().toLowerCase();
     const hostDisplayName =
-      currentUserName?.trim() ||
+      (currentUserName || fallbackName)?.trim() ||
       (hostEmail.includes('@') ? hostEmail.split('@')[0] : hostEmail) ||
       'Trip Host';
     const hostInitials = hostDisplayName

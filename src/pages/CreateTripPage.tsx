@@ -6,7 +6,7 @@ import { COUNTRIES } from '../data/countries';
 import { addDays, formatCountdownLabel, openDatePicker, toIsoDateString } from '../lib/dateUtils';
 
 export const CreateTripPage: React.FC = () => {
-  const { trips, createTrip } = useTroupe();
+  const { trips, isAuthenticated, createTrip } = useTroupe();
   const navigate = useNavigate();
 
   const [title, setTitle] = useState('');
@@ -17,18 +17,24 @@ export const CreateTripPage: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    createTrip({
+    const payload = {
       title,
       destination,
       startDate,
       endDate,
       totalExpected: 0,
-    });
+    };
+    if (!isAuthenticated) {
+      sessionStorage.setItem('troupe_pending_trip', JSON.stringify(payload));
+      navigate('/auth?next=/invite');
+      return;
+    }
+    createTrip(payload);
     navigate('/invite');
   };
 
   return (
-    <AppShell backTo="/trips" pageTitle="Create trip" hideBottomNav>
+    <AppShell backTo={isAuthenticated ? '/trips' : '/welcome'} pageTitle="Create trip" hideBottomNav>
       <section className="flex flex-col gap-xs">
         <h1 className="font-headline text-headline-lg text-on-surface">
           Start a new trip
@@ -141,10 +147,10 @@ export const CreateTripPage: React.FC = () => {
             <span />
           )}
           <Link
-            to="/trips"
+            to={isAuthenticated ? '/trips' : '/auth'}
             className="font-label text-label-md text-primary hover:underline"
           >
-            Have an invite code? Join a trip →
+            {isAuthenticated ? 'Have an invite code? Join a trip →' : 'Have an invite code? Sign up to join →'}
           </Link>
         </div>
       </form>

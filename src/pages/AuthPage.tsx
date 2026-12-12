@@ -9,7 +9,7 @@ import { useTroupe } from '../context/TroupeContext';
 export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { signInDemo, joinTripByCode, showToast } = useTroupe();
+  const { signInDemo, joinTripByCode, createTrip, showToast } = useTroupe();
   const [step, setStep] = useState<1 | 2>(1);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -33,6 +33,26 @@ export const AuthPage: React.FC = () => {
 
   const finishAuthSuccess = async (verifiedEmail: string, fullName?: string) => {
     signInDemo(verifiedEmail, fullName || undefined);
+    const pendingTripRaw = sessionStorage.getItem('troupe_pending_trip');
+    if (pendingTripRaw) {
+      sessionStorage.removeItem('troupe_pending_trip');
+      try {
+        const pendingTrip = JSON.parse(pendingTripRaw) as {
+          title: string;
+          destination: string;
+          startDate: string;
+          endDate: string;
+          totalExpected: number;
+        };
+        if (pendingTrip.title) {
+          createTrip(pendingTrip);
+          navigate('/invite');
+          return;
+        }
+      } catch {
+        // ignore invalid draft
+      }
+    }
     const inviteFromQuery = searchParams.get('invite');
     const pendingInvite = inviteFromQuery || sessionStorage.getItem('troupe_pending_invite');
     if (pendingInvite) {

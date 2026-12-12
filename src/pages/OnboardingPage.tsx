@@ -416,7 +416,7 @@ export const OnboardingPage: React.FC = () => {
             <div className="w-full flex flex-col items-center gap-3">
               <button
                 type="button"
-                onClick={() => navigate(isAuthenticated ? '/trips/new' : '/auth?next=/trips/new')}
+                onClick={() => navigate('/trips/new')}
                 className="w-full min-h-[54px] rounded-2xl bg-[#1B4332] text-[#FAF6EE] font-label text-[16px] font-semibold hover:bg-[#2D6A4F] active:scale-[0.98] transition-all"
               >
                 Create a trip

@@ -49,7 +49,7 @@ export const App: React.FC = () => {
           <Route path="/welcome" element={<OnboardingPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/trips" element={<RequireAuth><MyTripsPage /></RequireAuth>} />
-          <Route path="/trips/new" element={<RequireAuth><CreateTripPage /></RequireAuth>} />
+          <Route path="/trips/new" element={<CreateTripPage />} />
           <Route path="/trip" element={<RequireTrip><TripOverviewPage /></RequireTrip>} />
           <Route path="/itinerary" element={<RequireTrip><ItineraryPage /></RequireTrip>} />
           <Route path="/itinerary/flight/:stopId" element={<RequireTrip><FlightDetailsPage /></RequireTrip>} />
