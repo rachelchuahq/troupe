@@ -425,8 +425,15 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const applyRemoteTrips = (remoteTrips: Trip[] | null) => {
       if (cancelled || !remoteTrips) return;
       if (remoteTrips.length > 0) {
+        const reconciledRemote = remoteTrips.map((t) => ({
+          ...t,
+          settlements: reconcileSettlementsWithExpenses(
+            Array.isArray(t.settlements) ? t.settlements : [],
+            Array.isArray(t.expenses) ? t.expenses : []
+          ),
+        }));
         skipRemoteSyncRef.current = true;
-        setTrips(remoteTrips);
+        setTrips(reconciledRemote);
       } else if (isFirstLoad) {
         trips.forEach((t) => {
           void upsertTripToSupabase(t);
@@ -744,7 +751,8 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         ? prev.map((t) => (t.id === updatedTrip.id ? updatedTrip : t))
         : [updatedTrip, ...prev];
     });
-    void upsertTripToSupabase(updatedTrip);
+    await upsertTripToSupabase(updatedTrip);
+    void syncTripToFirestore(updatedTrip);
     setActiveTripId(updatedTrip.id);
     return updatedTrip;
   };
@@ -827,6 +835,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
     setTrips((prev) => [newTrip, ...prev]);
     setActiveTripId(newTrip.id);
+    void upsertTripToSupabase(newTrip);
     void syncTripToFirestore(newTrip);
     showToast(`Created "${newTrip.title}"`);
     return newTrip;

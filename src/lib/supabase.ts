@@ -37,7 +37,7 @@ export async function fetchTripByInviteCodeFromSupabase(inviteCode: string): Pro
 
 export async function upsertTripToSupabase(trip: Trip): Promise<void> {
   if (!supabase) return;
-  await supabase.from('troupe_trips').upsert(
+  const { error } = await supabase.from('troupe_trips').upsert(
     {
       id: trip.id,
       invite_code: trip.inviteCode,
@@ -47,6 +47,9 @@ export async function upsertTripToSupabase(trip: Trip): Promise<void> {
     },
     { onConflict: 'id' }
   );
+  if (error) {
+    console.warn('Supabase upsertTrip error:', error.message);
+  }
 }
 
 export async function deleteTripFromSupabase(tripId: string): Promise<void> {
