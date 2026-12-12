@@ -64,7 +64,7 @@ export const App: React.FC = () => {
         <Routes>
           <Route path="/" element={<HomeRedirect />} />
           <Route path="/welcome" element={<RedirectIfAuthed><OnboardingPage /></RedirectIfAuthed>} />
-          <Route path="/auth" element={<RedirectIfAuthed><AuthPage /></RedirectIfAuthed>} />
+          <Route path="/auth" element={<AuthPage />} />
           <Route path="/trips" element={<RequireAuth><MyTripsPage /></RequireAuth>} />
           <Route path="/trips/new" element={<CreateTripPage />} />
           <Route path="/trip" element={<RequireTrip><TripOverviewPage /></RequireTrip>} />

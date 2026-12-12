@@ -476,35 +476,41 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [trips]);
 
   const tripWriteQueueRef = React.useRef<Record<string, Promise<void>>>({});
+  const activeWriteCountRef = React.useRef(0);
 
   const enqueueTripSync = (
     tripId: string,
     updater: (trip: Trip) => Trip,
     fallbackTrip: Trip
   ) => {
+    activeWriteCountRef.current += 1;
     const prevQueue = tripWriteQueueRef.current[tripId] ?? Promise.resolve();
     const nextQueue = prevQueue
       .catch(() => {})
       .then(async () => {
-        if (supabase) {
-          const remote = await fetchTripByIdFromSupabase(tripId);
-          const base = remote ? reconcileTripMembers(remote) : fallbackTrip;
-          const mergedRaw = remote ? updater(base) : fallbackTrip;
-          const baseReconciled = reconcileTripMembers({
-            ...mergedRaw,
-            settlements: reconcileSettlementsWithExpenses(
-              Array.isArray(mergedRaw.settlements) ? mergedRaw.settlements : [],
-              Array.isArray(mergedRaw.expenses) ? mergedRaw.expenses : []
-            ),
-          });
-          const merged: Trip = baseReconciled;
-          await upsertTripToSupabase(merged);
-          setTrips((prev) =>
-            prev.map((t) => (t.id === tripId ? merged : t))
-          );
-          void syncTripToFirestore(merged);
-        } else {
-          void syncTripToFirestore(fallbackTrip);
+        try {
+          if (supabase) {
+            const remote = await fetchTripByIdFromSupabase(tripId);
+            const base = remote ? reconcileTripMembers(remote) : fallbackTrip;
+            const mergedRaw = remote ? updater(base) : fallbackTrip;
+            const baseReconciled = reconcileTripMembers({
+              ...mergedRaw,
+              settlements: reconcileSettlementsWithExpenses(
+                Array.isArray(mergedRaw.settlements) ? mergedRaw.settlements : [],
+                Array.isArray(mergedRaw.expenses) ? mergedRaw.expenses : []
+              ),
+            });
+            const merged: Trip = baseReconciled;
+            await upsertTripToSupabase(merged);
+            setTrips((prev) =>
+              prev.map((t) => (t.id === tripId ? merged : t))
+            );
+            void syncTripToFirestore(merged);
+          } else {
+            void syncTripToFirestore(fallbackTrip);
+          }
+        } finally {
+          activeWriteCountRef.current = Math.max(0, activeWriteCountRef.current - 1);
         }
       });
     tripWriteQueueRef.current[tripId] = nextQueue;
@@ -518,7 +524,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     let isFirstLoad = true;
 
     const applyRemoteTrips = (remoteTrips: Trip[] | null) => {
-      if (cancelled || !remoteTrips) return;
+      if (cancelled || !remoteTrips || activeWriteCountRef.current > 0) return;
       if (remoteTrips.length > 0) {
         const reconciledRemote = remoteTrips.map((t) =>
           reconcileTripMembers({
@@ -842,10 +848,43 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         ? prev.map((t) => (t.id === updatedTrip.id ? updatedTrip : t))
         : [updatedTrip, ...prev];
     });
-    await upsertTripToSupabase(updatedTrip);
-    void syncTripToFirestore(updatedTrip);
-    setActiveTripId(updatedTrip.id);
-    return updatedTrip;
+    activeWriteCountRef.current += 1;
+    try {
+      if (supabase) {
+        const latestRemote = await fetchTripByIdFromSupabase(target.id);
+        const base = latestRemote ? reconcileTripMembers(latestRemote) : target;
+        const alreadyInBase = base.members.some(
+          (m) => m.email?.toLowerCase() === normalizedEmail
+        );
+        const finalTrip: Trip = {
+          ...base,
+          memberEmails: Array.from(
+            new Set([...(base.memberEmails ?? []), normalizedEmail])
+          ),
+          members: alreadyInBase
+            ? base.members
+            : [
+                ...base.members,
+                updatedMembers[updatedMembers.length - 1],
+              ],
+        };
+        await upsertTripToSupabase(finalTrip);
+        setTrips((prev) => {
+          const exists = prev.some((t) => t.id === finalTrip.id);
+          return exists
+            ? prev.map((t) => (t.id === finalTrip.id ? finalTrip : t))
+            : [finalTrip, ...prev];
+        });
+        void syncTripToFirestore(finalTrip);
+        setActiveTripId(finalTrip.id);
+        return finalTrip;
+      }
+      void syncTripToFirestore(updatedTrip);
+      setActiveTripId(updatedTrip.id);
+      return updatedTrip;
+    } finally {
+      activeWriteCountRef.current = Math.max(0, activeWriteCountRef.current - 1);
+    }
   };
 
   const createTrip: TroupeContextValue['createTrip'] = ({
