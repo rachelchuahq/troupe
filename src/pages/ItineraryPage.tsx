@@ -1055,10 +1055,7 @@ export const ItineraryPage: React.FC = () => {
                   {STOP_CATEGORIES.filter((c) =>
                     c.key === 'flight' ||
                     c.key === 'stay' ||
-                    c.key === 'transit' ||
-                    c.key === 'train' ||
-                    c.key === 'bus' ||
-                    c.key === 'ferry'
+                    c.key === 'transit'
                   ).map((cat) => {
                     const selected = category === cat.key;
                     return (
