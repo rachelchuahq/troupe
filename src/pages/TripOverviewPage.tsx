@@ -968,9 +968,7 @@ export const TripOverviewPage: React.FC = () => {
           (() => {
             const daysUntilStart = computeDaysLeft(activeTrip.startDate);
             const isHappeningNow = Boolean(activeStop);
-            const isCountdownFar =
-              !isHappeningNow &&
-              (daysUntilStart > 1 || (nextStopCountdown?.days ?? 0) > 1);
+            const isCountdownFar = !isHappeningNow && daysUntilStart > 1;
             const stopAccent =
               STOP_ACCENT_MAP[nextStop.category ?? 'activity'] ?? STOP_ACCENT_MAP.activity;
             const stopHref =
