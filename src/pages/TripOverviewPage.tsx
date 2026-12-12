@@ -9,6 +9,8 @@ import {
   computeDaysLeft,
   formatCountdownLabel,
   getLiveCountdown,
+  getStopEndMinutes,
+  getStopStartMinutes,
   getStopTargetDate,
   openDatePicker,
 } from '../lib/dateUtils';
@@ -264,13 +266,35 @@ export const TripOverviewPage: React.FC = () => {
   const reviewPayments = activeTrip.payments.filter((p) => p.status === 'review');
   const overduePayments = activeTrip.payments.filter((p) => p.status === 'overdue');
 
-  const nextStop = useMemo(() => {
-    if (activeTrip.itinerary.length === 0) return undefined;
-    const upcoming = activeTrip.itinerary.find((stop) => {
-      const target = getStopTargetDate(activeTrip.startDate, stop.dayKey, stop.timeLabel);
-      return target ? target.getTime() > nowMs : false;
+  const { activeStop, nextStop } = useMemo(() => {
+    if (activeTrip.itinerary.length === 0) {
+      return { activeStop: undefined, nextStop: undefined };
+    }
+    const getStopWindow = (stop: (typeof activeTrip.itinerary)[number]) => {
+      const start = getStopTargetDate(activeTrip.startDate, stop.dayKey, stop.timeLabel);
+      if (!start) return null;
+      const startMs = start.getTime();
+      const startMins = getStopStartMinutes(stop.timeLabel);
+      const endMins = getStopEndMinutes(stop.timeLabel);
+      const durationMins =
+        endMins > startMins && endMins < 24 * 60 ? endMins - startMins : 60;
+      return { startMs, endMs: startMs + durationMins * 60_000 };
+    };
+
+    const current = activeTrip.itinerary.find((stop) => {
+      const win = getStopWindow(stop);
+      return win ? nowMs >= win.startMs && nowMs < win.endMs : false;
     });
-    return upcoming ?? activeTrip.itinerary[0];
+
+    const upcoming = activeTrip.itinerary.find((stop) => {
+      const win = getStopWindow(stop);
+      return win ? win.startMs > nowMs : false;
+    });
+
+    return {
+      activeStop: current,
+      nextStop: current ?? upcoming ?? activeTrip.itinerary[0],
+    };
   }, [activeTrip.itinerary, activeTrip.startDate, nowMs]);
 
   const nextStopTarget = nextStop
@@ -943,8 +967,7 @@ export const TripOverviewPage: React.FC = () => {
         {nextStop ? (
           (() => {
             const daysUntilStart = computeDaysLeft(activeTrip.startDate);
-            const isHappeningNow =
-              daysUntilStart <= 0 && Boolean(nextStopCountdown?.isPast);
+            const isHappeningNow = Boolean(activeStop);
             const isCountdownFar =
               !isHappeningNow &&
               (daysUntilStart > 1 || (nextStopCountdown?.days ?? 0) > 1);
@@ -963,11 +986,15 @@ export const TripOverviewPage: React.FC = () => {
 
             // STATE 3: Happening Now
             if (isHappeningNow) {
-              const elapsedMinutes = Math.max(
-                0,
-                Math.floor((nowMs - (nextStopTarget?.getTime() ?? nowMs)) / 60_000)
+              const startMs = nextStopTarget?.getTime() ?? nowMs;
+              const startMins = getStopStartMinutes(nextStop.timeLabel);
+              const endMins = getStopEndMinutes(nextStop.timeLabel);
+              const totalDurationMs =
+                (endMins > startMins && endMins < 24 * 60 ? endMins - startMins : 60) * 60_000;
+              const progressPct = Math.min(
+                100,
+                Math.max(4, Math.round(((nowMs - startMs) / totalDurationMs) * 100))
               );
-              const progressPct = Math.min(100, Math.max(12, Math.round((elapsedMinutes / 90) * 100)));
               const upNextStop = followingStop ?? nextStop;
               return (
                 <Link
