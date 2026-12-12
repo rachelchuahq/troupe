@@ -140,7 +140,9 @@ export const HotelDetailsPage: React.FC = () => {
       <section className="rounded-xl bg-[#FDFBF5] border border-[#142D22]/15 p-lg flex flex-col gap-md text-[#142D22]">
         <div className="flex items-center justify-between gap-sm">
           <h2 className="font-headline text-title-md text-[#142D22]">
-            Rooms ({stay.roomAssignments.length > 0 ? stay.roomAssignments.length : stay.roomList.length})
+            {currentRole === 'admin'
+              ? `Rooms (${stay.roomAssignments.length > 0 ? stay.roomAssignments.length : stay.roomList.length})`
+              : 'Your room assignment:'}
           </h2>
           {currentRole === 'admin' && !isEditingRooms && (
             <button
@@ -303,8 +305,21 @@ export const HotelDetailsPage: React.FC = () => {
             </div>
           </form>
         ) : stay.roomAssignments.length > 0 ? (
-          <div className="flex flex-col gap-sm">
-            {stay.roomAssignments.map((room) => {
+          (() => {
+            const visibleRooms =
+              currentRole === 'admin'
+                ? stay.roomAssignments
+                : stay.roomAssignments.filter((r) => r.memberIds.includes(currentMember.id));
+            if (visibleRooms.length === 0) {
+              return (
+                <p className="font-body text-body-sm text-[#142D22]/70">
+                  No room assigned to you yet.
+                </p>
+              );
+            }
+            return (
+              <div className="flex flex-col gap-sm">
+                {visibleRooms.map((room) => {
               const roomMembers = activeTrip.members.filter((m) =>
                 room.memberIds.includes(m.id)
               );
@@ -348,7 +363,9 @@ export const HotelDetailsPage: React.FC = () => {
                 </div>
               );
             })}
-          </div>
+              </div>
+            );
+          })()
         ) : (
           <ul className="flex flex-col gap-xs">
             {stay.roomList.map((room, idx) => (
