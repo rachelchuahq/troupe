@@ -573,14 +573,14 @@ export const ItineraryPage: React.FC = () => {
     const dayObj = dayTabs.find((d) => d.key === selectedDay) ?? dayTabs[0];
 
     let computedTitle = title.trim();
-    let computedLocation = description.trim() || activeTrip.destination;
+    let computedLocation = description.trim();
     let computedTime = timeLabel.trim() || 'TBD';
     let computedNotes = notes.trim() || undefined;
     let computedMeta: string | undefined;
 
     if (isSimpleTimeBlock) {
       computedTitle = title.trim() || getStopTheme(category).label;
-      computedLocation = description.trim() || activeTrip.destination;
+      computedLocation = description.trim();
       computedNotes = undefined;
       computedTime = eta.trim() ? `${etd.trim()} – ${eta.trim()}` : etd.trim();
     } else if (category === 'flight') {
@@ -2152,14 +2152,19 @@ export const ItineraryPage: React.FC = () => {
                   nowMs <= endTarget.getTime()
               );
 
-              // One-line subtitle (show cost once only)
+              // One-line subtitle (show cost once only, omit country destination fallback)
               const subtitleText = (() => {
-                const loc = stop.location?.trim() ?? '';
+                const rawLoc = stop.location?.trim() ?? '';
+                const tripCountry = activeTrip.destination.trim().toLowerCase();
+                const loc =
+                  rawLoc && tripCountry && rawLoc.toLowerCase() === tripCountry
+                    ? ''
+                    : rawLoc;
                 const meta = stop.metaTag?.trim() ?? '';
                 if (loc && meta && !loc.toLowerCase().includes(meta.toLowerCase())) {
                   return `${loc} · ${meta}`;
                 }
-                return loc || meta || theme.label;
+                return loc || meta || '';
               })();
 
               const handleDropOnStop = (targetStopId: string) => {
@@ -3282,9 +3287,11 @@ export const ItineraryPage: React.FC = () => {
                             <h3 className="font-body text-title-md font-semibold text-[#142D22] leading-snug">
                               {stop.title}
                             </h3>
-                            <p className="font-body text-body-sm text-[#142D22]/75 truncate">
-                              {subtitleText}
-                            </p>
+                            {subtitleText && (
+                              <p className="font-body text-body-sm text-[#142D22]/75 truncate">
+                                {subtitleText}
+                              </p>
+                            )}
                           </div>
 
                           {/* Footer: Added by [name] with avatar (members only) */}
