@@ -8,6 +8,7 @@ import { COUNTRIES } from '../data/countries';
 import {
   computeDaysLeft,
   formatCountdownLabel,
+  generateTripDays,
   getLiveCountdown,
   getStopEndMinutes,
   getStopStartMinutes,
@@ -219,6 +220,7 @@ export const TripOverviewPage: React.FC = () => {
   const [noteMessage, setNoteMessage] = useState('');
   const [showAnnComments, setShowAnnComments] = useState(false);
   const [annCommentDraft, setAnnCommentDraft] = useState('');
+  const [tripCompleteExpanded, setTripCompleteExpanded] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -266,9 +268,9 @@ export const TripOverviewPage: React.FC = () => {
   const reviewPayments = activeTrip.payments.filter((p) => p.status === 'review');
   const overduePayments = activeTrip.payments.filter((p) => p.status === 'overdue');
 
-  const { activeStop, nextStop } = useMemo(() => {
+  const { activeStop, nextStop, allStopsEnded } = useMemo(() => {
     if (activeTrip.itinerary.length === 0) {
-      return { activeStop: undefined, nextStop: undefined };
+      return { activeStop: undefined, nextStop: undefined, allStopsEnded: false };
     }
     const getStopWindow = (stop: (typeof activeTrip.itinerary)[number]) => {
       const start = getStopTargetDate(activeTrip.startDate, stop.dayKey, stop.timeLabel);
@@ -291,9 +293,15 @@ export const TripOverviewPage: React.FC = () => {
       return win ? win.startMs > nowMs : false;
     });
 
+    const endedAll = !current && !upcoming && activeTrip.itinerary.every((stop) => {
+      const win = getStopWindow(stop);
+      return win ? win.endMs <= nowMs : false;
+    });
+
     return {
       activeStop: current,
       nextStop: current ?? upcoming ?? activeTrip.itinerary[0],
+      allStopsEnded: endedAll,
     };
   }, [activeTrip.itinerary, activeTrip.startDate, nowMs]);
 
@@ -964,7 +972,108 @@ export const TripOverviewPage: React.FC = () => {
           </Link>
         </div>
 
-        {nextStop ? (
+        {allStopsEnded || (activeTrip.itinerary.length === 0 && computeDaysLeft(activeTrip.endDate) < 0) ? (
+          (() => {
+            const tripDaysCount = Math.max(
+              1,
+              generateTripDays(activeTrip.startDate, activeTrip.endDate).length
+            );
+            const totalStopsCount = activeTrip.itinerary.length;
+            const visitedStopsCount = activeTrip.itinerary.filter(
+              (s) => s.status === 'confirmed'
+            ).length;
+            const openPaymentsCount =
+              activeTrip.payments.filter((p) => p.status !== 'paid').length +
+              activeTrip.settlements.filter((s) => s.status !== 'paid').length;
+            const isAllSettled = openPaymentsCount === 0;
+
+            if (isAllSettled && !tripCompleteExpanded) {
+              return (
+                <button
+                  type="button"
+                  onClick={() => setTripCompleteExpanded(true)}
+                  className="w-full rounded-2xl bg-gradient-to-r from-[#FAF6EE] to-[#E3F1E1] border border-[#1B4332]/20 px-4 py-3 flex items-center justify-between gap-md text-left hover:border-[#1B4332]/35 transition-colors"
+                >
+                  <span className="inline-flex items-center gap-2 font-label text-[13px] font-semibold text-[#1B4332]">
+                    <span className="material-symbols-outlined text-[18px] text-[#2D6A4F] icon-filled" aria-hidden="true">
+                      check_circle
+                    </span>
+                    Trip complete · All settled ✓
+                  </span>
+                  <span className="material-symbols-outlined text-[18px] text-[#1B4332]/60" aria-hidden="true">
+                    expand_more
+                  </span>
+                </button>
+              );
+            }
+
+            return (
+              <article className="rounded-2xl bg-gradient-to-br from-[#FAF6EE] via-[#E3F1E1]/65 to-[#E3F1E1] border border-[#1B4332]/20 p-5 shadow-xs flex flex-col gap-4">
+                <div className="flex items-start justify-between gap-sm">
+                  <div className="flex flex-col gap-1.5">
+                    <span className="inline-flex items-center gap-1.5 w-fit px-3 py-1 rounded-full bg-white/85 border border-[#1B4332]/15 text-[#1B4332] font-label text-[11px] font-semibold">
+                      <span className="material-symbols-outlined text-[14px] text-[#2D6A4F] icon-filled" aria-hidden="true">
+                        check_circle
+                      </span>
+                      Trip complete
+                    </span>
+                    <h3 className="font-headline text-[20px] leading-[26px] font-bold text-[#1B4332]">
+                      {activeTrip.title}
+                    </h3>
+                  </div>
+                  {isAllSettled && (
+                    <button
+                      type="button"
+                      onClick={() => setTripCompleteExpanded(false)}
+                      aria-label="Collapse trip complete summary"
+                      className="w-8 h-8 rounded-full hover:bg-[#1B4332]/10 flex items-center justify-center text-[#1B4332]/70"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">expand_less</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="rounded-xl bg-white/85 border border-[#1B4332]/10 p-2.5 text-center flex flex-col items-center justify-center">
+                    <span className="font-headline text-[16px] font-bold text-[#1B4332] tabular-nums">
+                      {tripDaysCount} {tripDaysCount === 1 ? 'day' : 'days'}
+                    </span>
+                  </div>
+                  <div className="rounded-xl bg-white/85 border border-[#1B4332]/10 p-2.5 text-center flex flex-col items-center justify-center">
+                    <span className="font-body text-[12px] font-semibold text-[#1B4332] tabular-nums">
+                      {visitedStopsCount} of {totalStopsCount} stops visited
+                    </span>
+                  </div>
+                  <div className="rounded-xl bg-white/85 border border-[#1B4332]/10 p-2.5 text-center flex flex-col items-center justify-center">
+                    <span className="font-headline text-[15px] font-bold text-[#1B4332] tabular-nums">
+                      ₱{totalExpenses.toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+
+                {openPaymentsCount > 0 ? (
+                  <div className="flex items-center justify-between gap-md pt-1">
+                    <span className="font-body text-[13px] font-medium text-[#455A4F]">
+                      {openPaymentsCount} {openPaymentsCount === 1 ? 'payment' : 'payments'} waiting
+                    </span>
+                    <Link
+                      to="/expenses"
+                      className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-xl bg-[#1B4332] text-[#FAF6EE] font-label text-[13px] font-semibold hover:bg-[#2D6A4F] transition-colors shrink-0"
+                    >
+                      Go to Expenses
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-start pt-1">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-[#1B4332]/15 text-[#1B4332] font-label text-[12px] font-semibold">
+                      All settled ✓
+                    </span>
+                  </div>
+                )}
+              </article>
+            );
+          })()
+        ) : nextStop ? (
           (() => {
             const daysUntilStart = computeDaysLeft(activeTrip.startDate);
             const isHappeningNow = Boolean(activeStop);
