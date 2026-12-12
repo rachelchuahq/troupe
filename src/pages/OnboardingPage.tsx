@@ -423,18 +423,21 @@ export const OnboardingPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setShowJoinModal(true)}
-                className="w-full min-h-[52px] rounded-2xl bg-transparent border-2 border-[#1B4332] text-[#1B4332] font-label text-[16px] font-semibold hover:bg-[#1B4332]/5 active:scale-[0.98] transition-all"
-              >
-                Join with link
-              </button>
-              <button
-                type="button"
                 onClick={() => navigate('/auth')}
-                className="min-h-[40px] px-4 font-label text-[14px] font-semibold text-[#1B4332]/80 hover:text-[#1B4332] underline underline-offset-4"
+                className="w-full min-h-[52px] rounded-2xl bg-transparent border-2 border-[#1B4332] text-[#1B4332] font-label text-[16px] font-semibold hover:bg-[#1B4332]/5 active:scale-[0.98] transition-all"
               >
                 Sign Up
               </button>
+              <p className="min-h-[40px] flex items-center justify-center font-body text-[14px] text-[#455A4F]">
+                Have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => navigate('/auth?mode=login')}
+                  className="ml-1 font-label font-semibold text-[#1B4332] underline underline-offset-4 hover:opacity-80"
+                >
+                  Login
+                </button>
+              </p>
             </div>
           )}
         </footer>
