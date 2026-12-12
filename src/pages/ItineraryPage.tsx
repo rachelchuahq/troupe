@@ -2505,12 +2505,14 @@ export const ItineraryPage: React.FC = () => {
                           stop.transitTo?.trim() ||
                           stop.title.split('→')[1]?.trim() ||
                           'Destination';
-                        const durationText = stop.transitDuration?.trim() || '30 min';
+                        const rawDuration = stop.transitDuration?.trim() || '30 mins';
+                        const normalizedDuration = rawDuration.replace(/\bmin$/i, (m, _offset, str) =>
+                          /^\s*1\s+min$/i.test(str) ? m : 'mins'
+                        );
+                        const durationText = /^est\./i.test(normalizedDuration)
+                          ? normalizedDuration
+                          : `Est. ${normalizedDuration}`;
                         const costText = stop.transitCost?.trim() || stop.metaTag?.trim() || '';
-                        const pickupTimeText =
-                          stop.transitPickupTime?.trim() || displayStartTime || '9:30 AM';
-                        const pickupPointText =
-                          stop.transitPickupPoint?.trim() || stop.location?.trim() || '';
                         const driverName = stop.transitDriverName?.trim() || '';
                         const driverPhone = stop.transitDriverPhone?.trim() || '';
                         const alertText = stop.transitAlertText?.trim() || 'Leave in 15 min';
@@ -2844,18 +2846,6 @@ export const ItineraryPage: React.FC = () => {
                                         <span>{costText}</span>
                                       </span>
                                     )}
-                                    <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/80 border border-[#6FA3CC]/45 font-label text-[10px] font-medium text-[#142D22] tabular-nums">
-                                      <span
-                                        className="material-symbols-outlined text-[12px] text-[#3E76A3]"
-                                        aria-hidden="true"
-                                      >
-                                        departure_board
-                                      </span>
-                                      <span>
-                                        Pickup {pickupTimeText}
-                                        {pickupPointText ? ` · ${pickupPointText}` : ''}
-                                      </span>
-                                    </span>
                                   </div>
 
                                   {/* Bottom: Riding Avatars + Call Button */}
