@@ -2536,11 +2536,6 @@ export const ItineraryPage: React.FC = () => {
                             />
                             <article
                               draggable={isDraggable}
-                              onClick={() => {
-                                if (!isDeletingStop) {
-                                  window.open(mapsDirUrl, '_blank', 'noopener,noreferrer');
-                                }
-                              }}
                               onDragStart={(e) => {
                                 if (!isDraggable) return;
                                 e.dataTransfer.effectAllowed = 'move';
@@ -2565,7 +2560,7 @@ export const ItineraryPage: React.FC = () => {
                                 setDraggedStopId(null);
                                 setDragOverStopId(null);
                               }}
-                              className={`relative z-10 mx-xs rounded-xl bg-[#DCEAF5] border border-[#6FA3CC]/55 shadow-xs transition-all cursor-pointer hover:shadow-sm overflow-visible ${
+                              className={`relative z-10 mx-xs rounded-xl bg-[#DCEAF5] border border-[#6FA3CC]/55 shadow-xs transition-all overflow-visible ${
                                 isInTransit || highlightedStopId === stop.id
                                   ? 'ring-2 ring-[#6FA3CC] shadow-sm'
                                   : ''
@@ -2679,26 +2674,25 @@ export const ItineraryPage: React.FC = () => {
                                         + Add as expense
                                       </button>
 
-                                      {/* Round Validated Stamp */}
-                                      <span
-                                        title={isDone ? 'Journey completed' : 'Validated ticket'}
-                                        className={`inline-flex items-center justify-center w-[22px] h-[22px] rounded-full border border-dashed text-[10px] font-bold shrink-0 ${
+                                      {/* Google Maps Route Button (replaces OK stamp) */}
+                                      <a
+                                        href={mapsDirUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title="Open route in Google Maps"
+                                        aria-label={`Open ${fromPlace} to ${toPlace} route in Google Maps`}
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onClick={(e) => e.stopPropagation()}
+                                        className={`inline-flex items-center justify-center w-[24px] h-[24px] rounded-full border transition-colors shrink-0 ${
                                           isDone
-                                            ? 'border-[#1B4332] bg-[#1B4332]/15 text-[#1B4332]'
-                                            : 'border-[#6FA3CC] bg-white/50 text-[#3E76A3]'
+                                            ? 'border-[#1B4332] bg-[#1B4332]/15 text-[#1B4332] hover:bg-[#1B4332]/25'
+                                            : 'border-[#6FA3CC] bg-white/85 hover:bg-white'
                                         }`}
                                       >
-                                        {isDone ? (
-                                          <span
-                                            className="material-symbols-outlined text-[14px]"
-                                            aria-hidden="true"
-                                          >
-                                            check
-                                          </span>
-                                        ) : (
-                                          <span className="text-[8px] tracking-tighter">OK</span>
-                                        )}
-                                      </span>
+                                        <span className="text-[12px] leading-none" aria-hidden="true">
+                                          📍
+                                        </span>
+                                      </a>
 
                                       {isAdmin && (
                                         <div className="relative shrink-0">
