@@ -2569,6 +2569,9 @@ export const ItineraryPage: React.FC = () => {
                         const driverPhone = stop.transitDriverPhone?.trim() || '';
                         const alertText = stop.transitAlertText?.trim() || 'Leave in 15 min';
                         const isInTransit = Boolean(stop.transitInProgress) || isHappeningNow;
+                        const isDone =
+                          !isInTransit &&
+                          Boolean(endTarget && nowMs > endTarget.getTime());
                         const riderIds =
                           stop.transitRiderIds && stop.transitRiderIds.length > 0
                             ? stop.transitRiderIds
@@ -2616,260 +2619,354 @@ export const ItineraryPage: React.FC = () => {
                                 setDraggedStopId(null);
                                 setDragOverStopId(null);
                               }}
-                              className={`relative z-10 mx-xs rounded-xl bg-[#DCEAF5] border border-[#6FA3CC]/55 border-l-4 border-l-[#6FA3CC] px-md py-sm shadow-xs transition-all cursor-pointer hover:shadow-sm ${
+                              className={`relative z-10 mx-xs rounded-xl bg-[#DCEAF5] border border-[#6FA3CC]/55 shadow-xs transition-all cursor-pointer hover:shadow-sm overflow-visible ${
                                 isInTransit || highlightedStopId === stop.id
-                                  ? 'ring-2 ring-[#6FA3CC]/80 shadow-sm'
+                                  ? 'ring-2 ring-[#6FA3CC] shadow-sm'
                                   : ''
-                              } ${isDragging ? 'opacity-50 scale-[0.98]' : ''} ${
-                                isDropTarget ? 'ring-2 ring-primary' : ''
-                              }`}
+                              } ${isDone ? 'opacity-75' : ''} ${
+                                isDragging ? 'opacity-50 scale-[0.98]' : ''
+                              } ${isDropTarget ? 'ring-2 ring-primary' : ''}`}
                             >
+                              {/* Subtle perforated top & bottom transfer-ticket edges */}
                               <div
-                                className={`flex flex-col gap-[6px] transition-all duration-surface-enter ${
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -top-[3px] left-[10px] right-[10px] h-[5px] opacity-90"
+                                style={{
+                                  backgroundImage:
+                                    'radial-gradient(circle, #FDFBF5 2px, transparent 2.5px)',
+                                  backgroundSize: '10px 5px',
+                                  backgroundRepeat: 'repeat-x',
+                                }}
+                              />
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -bottom-[3px] left-[10px] right-[10px] h-[5px] opacity-90"
+                                style={{
+                                  backgroundImage:
+                                    'radial-gradient(circle, #FDFBF5 2px, transparent 2.5px)',
+                                  backgroundSize: '10px 5px',
+                                  backgroundRepeat: 'repeat-x',
+                                }}
+                              />
+
+                              <div
+                                className={`flex items-stretch rounded-xl overflow-hidden transition-all duration-surface-enter ${
                                   isDeletingStop
                                     ? 'blur-[4px] opacity-55 pointer-events-none select-none'
                                     : ''
                                 }`}
                               >
-                                {/* Top Status / Alert + Add as expense + Admin ⋯ menu */}
-                                <div className="flex items-center justify-between gap-xs">
-                                  <div className="flex items-center gap-[6px] min-w-0">
-                                    {isAdmin && (
-                                      <span
-                                        title={stop.locked ? 'Locked stop' : 'Drag to reorder'}
-                                        aria-hidden="true"
-                                        className={`material-symbols-outlined text-[15px] shrink-0 -ml-xs ${
-                                          stop.locked ? 'text-[#142D22]/25' : 'text-[#142D22]/50'
-                                        }`}
-                                      >
-                                        drag_indicator
-                                      </span>
-                                    )}
-                                    {isInTransit ? (
-                                      <span className="inline-flex items-center gap-[5px] px-sm py-[2px] rounded-full bg-[#1B4332] text-[#FDFBF5] font-label text-[11px] font-medium">
-                                        <span className="relative flex h-[7px] w-[7px]">
-                                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#9FE3B6] opacity-80" />
-                                          <span className="relative inline-flex rounded-full h-[7px] w-[7px] bg-[#9FE3B6]" />
-                                        </span>
-                                        <span>In transit</span>
-                                      </span>
-                                    ) : (
-                                      <span className="inline-flex items-center gap-[4px] text-[#142D22]/85 font-label text-[11px] truncate">
-                                        <span
-                                          className="material-symbols-outlined text-[14px] text-[#3E76A3] shrink-0"
-                                          aria-hidden="true"
-                                        >
-                                          notifications_active
-                                        </span>
-                                        <span className="truncate">{alertText}</span>
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  <div className="flex items-center gap-[4px] shrink-0">
-                                    <button
-                                      type="button"
-                                      onMouseDown={(e) => e.stopPropagation()}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        navigate('/expenses/new', {
-                                          state: {
-                                            title: `${fromPlace} → ${toPlace} (${modeMeta.label})`,
-                                            amount: parsedCostAmount || '',
-                                            category: 'transport',
-                                            splitMemberIds: riderIds,
-                                            itineraryStopId: stop.id,
-                                            itineraryStopTitle: `${fromPlace} → ${toPlace}`,
-                                          },
-                                        });
-                                      }}
-                                      className="px-xs py-[2px] rounded-md font-label text-[11px] font-semibold text-[#1B4332] hover:bg-white/70 transition-colors"
-                                    >
-                                      + Add as expense
-                                    </button>
-
-                                    {isAdmin && (
-                                      <div className="relative shrink-0">
-                                        <button
-                                          type="button"
-                                          aria-label={`Actions for ${stop.title}`}
-                                          onMouseDown={(e) => e.stopPropagation()}
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            setOpenMenuStopId(isMenuOpen ? null : stop.id);
-                                          }}
-                                          className="inline-flex items-center justify-center w-[26px] h-[26px] rounded-full text-[#142D22]/70 hover:text-[#142D22] hover:bg-white/60 transition-colors"
-                                        >
-                                          <span className="material-symbols-outlined text-[17px]">
-                                            more_horiz
-                                          </span>
-                                        </button>
-                                        {isMenuOpen && (
-                                          <div
-                                            onMouseDown={(e) => e.stopPropagation()}
-                                            onClick={(e) => e.stopPropagation()}
-                                            className="absolute right-0 top-[30px] z-50 min-w-[132px] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-xs flex flex-col"
-                                          >
-                                            <button
-                                              type="button"
-                                              onClick={() => {
-                                                setOpenMenuStopId(null);
-                                                openEditStopModal(stop);
-                                              }}
-                                              className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
-                                            >
-                                              <span className="material-symbols-outlined text-[16px]">
-                                                edit
-                                              </span>
-                                              <span>Edit</span>
-                                            </button>
-                                            <button
-                                              type="button"
-                                              onClick={() => {
-                                                setOpenMenuStopId(null);
-                                                updateItineraryStop(stop.id, { locked: !stop.locked });
-                                              }}
-                                              className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
-                                            >
-                                              <span className="material-symbols-outlined text-[16px]">
-                                                {stop.locked ? 'lock_open' : 'lock'}
-                                              </span>
-                                              <span>{stop.locked ? 'Unlock' : 'Lock'}</span>
-                                            </button>
-                                            <button
-                                              type="button"
-                                              onClick={() => {
-                                                setOpenMenuStopId(null);
-                                                setConfirmDeleteKey(`stop-${stop.id}`);
-                                              }}
-                                              className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-error hover:bg-error-container/40"
-                                            >
-                                              <span className="material-symbols-outlined text-[16px]">
-                                                delete
-                                              </span>
-                                              <span>Delete</span>
-                                            </button>
-                                          </div>
-                                        )}
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-
-                                {/* Thin progress line when In transit */}
-                                {isInTransit && (
-                                  <div className="w-full h-[3px] rounded-full bg-[#6FA3CC]/30 overflow-hidden">
-                                    <div className="h-full w-3/5 rounded-full bg-[#1B4332] animate-pulse" />
-                                  </div>
-                                )}
-
-                                {/* Route Row: Origin --- [mode badge] --- • --- Destination */}
-                                <div className="flex items-center gap-sm min-w-0">
-                                  <span className="font-title text-[14px] font-bold text-[#142D22] truncate max-w-[36%]">
-                                    {fromPlace}
+                                {/* Left Vertical Accent Tab */}
+                                <div className="w-[74px] shrink-0 bg-[#6FA3CC] text-[#FDFBF5] px-xs py-sm flex flex-col items-center justify-between gap-[4px] border-r-2 border-dashed border-[#FDFBF5]/60">
+                                  <span className="font-label text-[9px] font-bold tracking-[0.2em] uppercase text-[#FDFBF5]/95">
+                                    TRANSIT
                                   </span>
-                                  <div className="flex-1 relative flex items-center justify-center min-w-[68px]">
-                                    <div className="w-full border-t-2 border-dashed border-[#6FA3CC]" />
+                                  <div className="w-[36px] h-[36px] rounded-full bg-[#FDFBF5] text-[#142D22] flex items-center justify-center shadow-xs">
                                     <span
-                                      title={modeMeta.label}
-                                      className="absolute left-1/2 -translate-x-1/2 inline-flex items-center justify-center w-[24px] h-[24px] rounded-full bg-[#FDFBF5] border border-[#6FA3CC] text-[#142D22] shadow-xs"
-                                    >
-                                      <span
-                                        className="material-symbols-outlined text-[14px]"
-                                        aria-hidden="true"
-                                      >
-                                        {modeMeta.icon}
-                                      </span>
-                                    </span>
-                                    {/* Tiny moving dot on the dashed line */}
-                                    <span
+                                      className="material-symbols-outlined text-[20px]"
                                       aria-hidden="true"
-                                      className="absolute right-[18%] w-[6px] h-[6px] rounded-full bg-[#1B4332] ring-2 ring-[#DCEAF5] animate-pulse"
-                                    />
-                                  </div>
-                                  <span className="font-title text-[14px] font-bold text-[#142D22] truncate max-w-[36%] text-right">
-                                    {toPlace}
-                                  </span>
-                                </div>
-
-                                {/* Quick Facts Chips: Duration, Est. Cost, Mode */}
-                                <div className="flex flex-wrap items-center gap-[5px]">
-                                  <span className="inline-flex items-center px-sm py-[2px] rounded-full bg-white/80 border border-[#6FA3CC]/40 font-label text-[11px] font-medium text-[#142D22]">
-                                    {durationText}
-                                  </span>
-                                  {costText && (
-                                    <span className="inline-flex items-center px-sm py-[2px] rounded-full bg-white/80 border border-[#6FA3CC]/40 font-label text-[11px] font-medium text-[#142D22] tabular-nums">
-                                      {costText}
+                                    >
+                                      {modeMeta.icon}
                                     </span>
-                                  )}
-                                  <span className="inline-flex items-center px-sm py-[2px] rounded-full bg-[#6FA3CC]/20 border border-[#6FA3CC]/45 font-label text-[11px] font-semibold text-[#142D22]">
+                                  </div>
+                                  <span className="font-label text-[11px] font-semibold text-[#FDFBF5] leading-none text-center">
                                     {modeMeta.label}
                                   </span>
                                 </div>
 
-                                {/* Pickup Line + Driver + Call button */}
-                                <div className="flex items-center justify-between gap-xs flex-wrap text-[12px] text-[#142D22]/85">
-                                  <span className="truncate">
-                                    Pickup {pickupTimeText}
-                                    {pickupPointText ? ` · ${pickupPointText}` : ''}
-                                    {driverName ? ` · ${driverName}` : ''}
-                                  </span>
-                                  {driverPhone && (
-                                    <a
-                                      href={`tel:${driverPhone}`}
-                                      onMouseDown={(e) => e.stopPropagation()}
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-[#FDFBF5] border border-[#6FA3CC]/60 font-label text-[11px] font-semibold text-[#1B4332] hover:bg-white transition-colors shrink-0"
-                                    >
-                                      <span
-                                        className="material-symbols-outlined text-[12px]"
-                                        aria-hidden="true"
-                                      >
-                                        call
-                                      </span>
-                                      <span>Call</span>
-                                    </a>
-                                  )}
-                                </div>
-
-                                {/* Bottom Row: Riding Avatars + Map hint */}
-                                <div className="flex items-center justify-between gap-xs pt-[2px]">
-                                  <div className="flex items-center gap-[6px]">
-                                    <span className="font-label text-[11px] text-[#142D22]/70">
-                                      Riding
-                                    </span>
-                                    <div className="flex -space-x-[5px]">
-                                      {riders.slice(0, 5).map((m) => (
+                                {/* Right Main Ticket Area */}
+                                <div className="flex-1 min-w-0 px-md py-sm flex flex-col gap-[7px] relative">
+                                  {/* Top Utility Row: Alert / In transit + Add as expense + Validated Stamp + Admin ⋯ */}
+                                  <div className="flex items-center justify-between gap-xs">
+                                    <div className="flex items-center gap-[5px] min-w-0">
+                                      {isAdmin && (
                                         <span
-                                          key={`transit-rider-${stop.id}-${m.id}`}
-                                          className="inline-flex rounded-full ring-2 ring-[#DCEAF5]"
+                                          title={stop.locked ? 'Locked stop' : 'Drag to reorder'}
+                                          aria-hidden="true"
+                                          className={`material-symbols-outlined text-[15px] shrink-0 -ml-xs ${
+                                            stop.locked ? 'text-[#142D22]/25' : 'text-[#142D22]/50'
+                                          }`}
                                         >
-                                          <Avatar
-                                            name={m.name}
-                                            role={m.role}
-                                            avatarUrl={m.avatarUrl}
-                                            emoji={m.emoji}
-                                            size="xs"
-                                            showRoleBadge={false}
-                                          />
+                                          drag_indicator
                                         </span>
-                                      ))}
-                                      {riders.length > 5 && (
-                                        <span className="inline-flex items-center justify-center w-[22px] h-[22px] rounded-full bg-white/85 border border-[#6FA3CC]/50 font-label text-[10px] text-[#142D22] ring-2 ring-[#DCEAF5]">
-                                          +{riders.length - 5}
+                                      )}
+                                      {isInTransit ? (
+                                        <span className="inline-flex items-center gap-[5px] px-sm py-[2px] rounded-full bg-[#1B4332] text-[#FDFBF5] font-label text-[10px] font-semibold">
+                                          <span className="relative flex h-[6px] w-[6px]">
+                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#9FE3B6] opacity-85" />
+                                            <span className="relative inline-flex rounded-full h-[6px] w-[6px] bg-[#9FE3B6]" />
+                                          </span>
+                                          <span>In transit</span>
+                                        </span>
+                                      ) : (
+                                        <span className="inline-flex items-center gap-[3px] text-[#142D22]/80 font-label text-[11px] truncate">
+                                          <span
+                                            className="material-symbols-outlined text-[13px] text-[#3E76A3] shrink-0"
+                                            aria-hidden="true"
+                                          >
+                                            notifications_active
+                                          </span>
+                                          <span className="truncate">{alertText}</span>
                                         </span>
                                       )}
                                     </div>
+
+                                    <div className="flex items-center gap-[4px] shrink-0">
+                                      <button
+                                        type="button"
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          navigate('/expenses/new', {
+                                            state: {
+                                              title: `${fromPlace} → ${toPlace} (${modeMeta.label})`,
+                                              amount: parsedCostAmount || '',
+                                              category: 'transport',
+                                              splitMemberIds: riderIds,
+                                              itineraryStopId: stop.id,
+                                              itineraryStopTitle: `${fromPlace} → ${toPlace}`,
+                                            },
+                                          });
+                                        }}
+                                        className="px-xs py-[2px] rounded-md font-label text-[10px] font-semibold text-[#1B4332] hover:bg-white/75 transition-colors"
+                                      >
+                                        + Add as expense
+                                      </button>
+
+                                      {/* Round Validated Stamp */}
+                                      <span
+                                        title={isDone ? 'Journey completed' : 'Validated ticket'}
+                                        className={`inline-flex items-center justify-center w-[22px] h-[22px] rounded-full border border-dashed text-[10px] font-bold shrink-0 ${
+                                          isDone
+                                            ? 'border-[#1B4332] bg-[#1B4332]/15 text-[#1B4332]'
+                                            : 'border-[#6FA3CC] bg-white/50 text-[#3E76A3]'
+                                        }`}
+                                      >
+                                        {isDone ? (
+                                          <span
+                                            className="material-symbols-outlined text-[14px]"
+                                            aria-hidden="true"
+                                          >
+                                            check
+                                          </span>
+                                        ) : (
+                                          <span className="text-[8px] tracking-tighter">OK</span>
+                                        )}
+                                      </span>
+
+                                      {isAdmin && (
+                                        <div className="relative shrink-0">
+                                          <button
+                                            type="button"
+                                            aria-label={`Actions for ${stop.title}`}
+                                            onMouseDown={(e) => e.stopPropagation()}
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              setOpenMenuStopId(isMenuOpen ? null : stop.id);
+                                            }}
+                                            className="inline-flex items-center justify-center w-[24px] h-[24px] rounded-full text-[#142D22]/70 hover:text-[#142D22] hover:bg-white/60 transition-colors"
+                                          >
+                                            <span className="material-symbols-outlined text-[16px]">
+                                              more_horiz
+                                            </span>
+                                          </button>
+                                          {isMenuOpen && (
+                                            <div
+                                              onMouseDown={(e) => e.stopPropagation()}
+                                              onClick={(e) => e.stopPropagation()}
+                                              className="absolute right-0 top-[28px] z-50 min-w-[132px] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-xs flex flex-col"
+                                            >
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  setOpenMenuStopId(null);
+                                                  openEditStopModal(stop);
+                                                }}
+                                                className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                              >
+                                                <span className="material-symbols-outlined text-[16px]">
+                                                  edit
+                                                </span>
+                                                <span>Edit</span>
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  setOpenMenuStopId(null);
+                                                  updateItineraryStop(stop.id, {
+                                                    locked: !stop.locked,
+                                                  });
+                                                }}
+                                                className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                              >
+                                                <span className="material-symbols-outlined text-[16px]">
+                                                  {stop.locked ? 'lock_open' : 'lock'}
+                                                </span>
+                                                <span>{stop.locked ? 'Unlock' : 'Lock'}</span>
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  setOpenMenuStopId(null);
+                                                  setConfirmDeleteKey(`stop-${stop.id}`);
+                                                }}
+                                                className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-error hover:bg-error-container/40"
+                                              >
+                                                <span className="material-symbols-outlined text-[16px]">
+                                                  delete
+                                                </span>
+                                                <span>Delete</span>
+                                              </button>
+                                            </div>
+                                          )}
+                                        </div>
+                                      )}
+                                    </div>
                                   </div>
-                                  <span className="inline-flex items-center gap-[2px] font-label text-[10px] text-[#3E76A3]">
-                                    <span
-                                      className="material-symbols-outlined text-[13px]"
-                                      aria-hidden="true"
-                                    >
-                                      map
+
+                                  {/* Top: Metro-Style Route Line */}
+                                  <div className="flex flex-col gap-[3px]">
+                                    <div className="relative flex items-center px-[4px] h-[20px]">
+                                      {/* Left Station Dot (hollow circle) */}
+                                      <span className="relative z-10 w-[10px] h-[10px] rounded-full bg-[#FDFBF5] border-[2.5px] border-[#142D22] shrink-0" />
+                                      {/* Thick Rounded Line + Progress Fill + Dotted Trail + Vehicle */}
+                                      <div className="relative flex-1 h-[4px] mx-[2px] rounded-full bg-[#6FA3CC]/35">
+                                        {/* Progress fill when In transit or Done */}
+                                        {(isInTransit || isDone) && (
+                                          <div
+                                            className={`h-full rounded-full bg-[#1B4332] transition-all ${
+                                              isDone ? 'w-full' : 'w-1/2'
+                                            }`}
+                                          />
+                                        )}
+                                        {/* Soft dotted trail behind the vehicle */}
+                                        <div
+                                          aria-hidden="true"
+                                          className={`absolute top-1/2 -translate-y-1/2 left-0 border-t-2 border-dotted border-[#FDFBF5]/90 ${
+                                            isDone
+                                              ? 'w-[82%]'
+                                              : isInTransit
+                                                ? 'w-[50%]'
+                                                : 'w-[24%]'
+                                          }`}
+                                        />
+                                        {/* Small Vehicle Icon on the Line */}
+                                        <span
+                                          aria-hidden="true"
+                                          className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 inline-flex items-center justify-center w-[20px] h-[20px] rounded-full bg-[#FDFBF5] border border-[#6FA3CC] text-[#142D22] shadow-xs transition-all ${
+                                            isDone
+                                              ? 'left-[82%]'
+                                              : isInTransit
+                                                ? 'left-[50%] ring-2 ring-[#1B4332]/25'
+                                                : 'left-[26%]'
+                                          }`}
+                                        >
+                                          <span className="material-symbols-outlined text-[12px]">
+                                            {modeMeta.icon}
+                                          </span>
+                                          {isInTransit && (
+                                            <span className="absolute -top-[2px] -right-[2px] w-[6px] h-[6px] rounded-full bg-[#1B4332] animate-ping" />
+                                          )}
+                                        </span>
+                                      </div>
+                                      {/* Right Station Dot (hollow circle) */}
+                                      <span className="relative z-10 w-[10px] h-[10px] rounded-full bg-[#FDFBF5] border-[2.5px] border-[#142D22] shrink-0" />
+                                    </div>
+                                    <div className="flex items-baseline justify-between gap-sm">
+                                      <span className="font-title text-[13px] font-bold text-[#142D22] truncate max-w-[48%]">
+                                        {fromPlace}
+                                      </span>
+                                      <span className="font-title text-[13px] font-bold text-[#142D22] truncate max-w-[48%] text-right">
+                                        {toPlace}
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  {/* Middle: Three Small Chips with Icons */}
+                                  <div className="flex flex-wrap items-center gap-[5px]">
+                                    <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/80 border border-[#6FA3CC]/45 font-label text-[10px] font-medium text-[#142D22]">
+                                      <span
+                                        className="material-symbols-outlined text-[12px] text-[#3E76A3]"
+                                        aria-hidden="true"
+                                      >
+                                        schedule
+                                      </span>
+                                      <span>{durationText}</span>
                                     </span>
-                                    <span>Route</span>
-                                  </span>
+                                    {costText && (
+                                      <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/80 border border-[#6FA3CC]/45 font-label text-[10px] font-medium text-[#142D22] tabular-nums">
+                                        <span
+                                          className="material-symbols-outlined text-[12px] text-[#3E76A3]"
+                                          aria-hidden="true"
+                                        >
+                                          payments
+                                        </span>
+                                        <span>{costText}</span>
+                                      </span>
+                                    )}
+                                    <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/80 border border-[#6FA3CC]/45 font-label text-[10px] font-medium text-[#142D22] tabular-nums">
+                                      <span
+                                        className="material-symbols-outlined text-[12px] text-[#3E76A3]"
+                                        aria-hidden="true"
+                                      >
+                                        departure_board
+                                      </span>
+                                      <span>
+                                        Pickup {pickupTimeText}
+                                        {pickupPointText ? ` · ${pickupPointText}` : ''}
+                                      </span>
+                                    </span>
+                                  </div>
+
+                                  {/* Bottom: Riding Avatars + Call Button */}
+                                  <div className="flex items-center justify-between gap-xs flex-wrap pt-[1px]">
+                                    <div className="flex items-center gap-[6px]">
+                                      <span className="font-label text-[11px] font-medium text-[#142D22]/75">
+                                        Riding
+                                      </span>
+                                      <div className="flex -space-x-[5px]">
+                                        {riders.slice(0, 6).map((m) => (
+                                          <span
+                                            key={`transit-rider-${stop.id}-${m.id}`}
+                                            className="inline-flex rounded-full ring-2 ring-[#DCEAF5]"
+                                          >
+                                            <Avatar
+                                              name={m.name}
+                                              role={m.role}
+                                              avatarUrl={m.avatarUrl}
+                                              emoji={m.emoji}
+                                              size="xs"
+                                              showRoleBadge={false}
+                                            />
+                                          </span>
+                                        ))}
+                                        {riders.length > 6 && (
+                                          <span className="inline-flex items-center justify-center w-[22px] h-[22px] rounded-full bg-white/85 border border-[#6FA3CC]/50 font-label text-[10px] text-[#142D22] ring-2 ring-[#DCEAF5]">
+                                            +{riders.length - 6}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+
+                                    {driverPhone && (
+                                      <a
+                                        href={`tel:${driverPhone}`}
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-[#FDFBF5] border border-[#6FA3CC]/60 font-label text-[10px] font-semibold text-[#1B4332] hover:bg-white transition-colors shrink-0"
+                                      >
+                                        <span
+                                          className="material-symbols-outlined text-[12px]"
+                                          aria-hidden="true"
+                                        >
+                                          call
+                                        </span>
+                                        <span>
+                                          {driverName ? `Call ${driverName}` : 'Call'}
+                                        </span>
+                                      </a>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
 
