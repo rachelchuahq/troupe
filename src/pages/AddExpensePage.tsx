@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { Avatar } from '../components/Avatar';
 import { useTroupe } from '../context/TroupeContext';
@@ -39,8 +39,19 @@ function buildEqualMap(total: number, ids: string[]): Record<string, string> {
   return map;
 }
 
+interface AddExpensePrefillState {
+  title?: string;
+  amount?: number | string;
+  category?: ExpenseItem['category'];
+  splitMemberIds?: string[];
+  itineraryStopId?: string;
+  itineraryStopTitle?: string;
+}
+
 export const AddExpensePage: React.FC = () => {
   const { expenseId } = useParams<{ expenseId?: string }>();
+  const location = useLocation();
+  const prefill = (location.state as AddExpensePrefillState | null) ?? null;
   const { activeTrip, currentMember, addExpense, updateExpense } = useTroupe();
   const navigate = useNavigate();
 
@@ -49,15 +60,24 @@ export const AddExpensePage: React.FC = () => {
     : undefined;
   const isEditing = Boolean(existingExpense);
 
-  const [title, setTitle] = useState(existingExpense?.title ?? '');
+  const [title, setTitle] = useState(
+    existingExpense?.title ?? prefill?.title ?? ''
+  );
   const [amount, setAmount] = useState(
-    existingExpense ? String(existingExpense.amount) : ''
+    existingExpense
+      ? String(existingExpense.amount)
+      : prefill?.amount !== undefined && prefill?.amount !== ''
+        ? String(prefill.amount)
+        : ''
   );
   const [paidById, setPaidById] = useState(
     existingExpense?.paidById ?? currentMember.id
   );
   const [splitIds, setSplitIds] = useState<string[]>(
-    existingExpense?.splitMemberIds ?? activeTrip.members.map((m) => m.id)
+    existingExpense?.splitMemberIds ??
+      (prefill?.splitMemberIds && prefill.splitMemberIds.length > 0
+        ? prefill.splitMemberIds
+        : activeTrip.members.map((m) => m.id))
   );
   const [memberAmounts, setMemberAmounts] = useState<Record<string, string>>(() => {
     if (existingExpense?.splitAmounts) {
@@ -76,7 +96,7 @@ export const AddExpensePage: React.FC = () => {
     Boolean(existingExpense?.splitAmounts)
   );
   const [category, setCategory] = useState<ExpenseItem['category']>(
-    existingExpense?.category ?? 'dining'
+    existingExpense?.category ?? prefill?.category ?? 'dining'
   );
   const tripStartYear = Number(activeTrip.startDate?.split('-')[0]) || new Date().getFullYear();
   const [logIsoDate, setLogIsoDate] = useState(() =>
@@ -91,7 +111,7 @@ export const AddExpensePage: React.FC = () => {
   const parsedAmount = parseFloat(amount) || 0;
 
   useEffect(() => {
-    if (!existingExpense) {
+    if (!existingExpense && !(prefill?.splitMemberIds && prefill.splitMemberIds.length > 0)) {
       const allIds = activeTrip.members.map((m) => m.id);
       setSplitIds(allIds);
       if (!isCustomSplit) {
@@ -177,6 +197,8 @@ export const AddExpensePage: React.FC = () => {
         splitAmounts: numericSplits,
         category,
         dateLabel: formattedDateLabel,
+        itineraryStopId: prefill?.itineraryStopId,
+        itineraryStopTitle: prefill?.itineraryStopTitle,
       });
     }
     navigate('/expenses');

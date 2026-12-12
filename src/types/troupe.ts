@@ -29,11 +29,21 @@ export type StopCategory =
   | 'train'
   | 'bus'
   | 'ferry'
+  | 'transit'
   | 'must_see'
   | 'activity'
   | 'free_time'
   | 'stay'
   | 'important';
+
+export type TransitMode =
+  | 'ferry'
+  | 'van'
+  | 'taxi'
+  | 'bus'
+  | 'train'
+  | 'tuk_tuk'
+  | 'walking';
 
 export interface FlightBookingGroup {
   bookingRef: string;
@@ -94,6 +104,18 @@ export interface ItineraryStop {
   hotelAmenities?: string[];
   roomAssignments?: { roomName: string; memberIds: string[] }[];
   checkoutChecklist?: string[];
+  transitMode?: TransitMode;
+  transitFrom?: string;
+  transitTo?: string;
+  transitDuration?: string;
+  transitCost?: string;
+  transitPickupTime?: string;
+  transitPickupPoint?: string;
+  transitDriverName?: string;
+  transitDriverPhone?: string;
+  transitRiderIds?: string[];
+  transitAlertText?: string;
+  transitInProgress?: boolean;
 }
 
 export interface PollOption {

@@ -137,7 +137,13 @@ const TimeWithAmPmField: React.FC<TimeWithAmPmFieldProps> = ({
     </div>
   );
 };
-import type { FlightBookingGroup, ItineraryStop, StopCategory, Suggestion } from '../types/troupe';
+import type {
+  FlightBookingGroup,
+  ItineraryStop,
+  StopCategory,
+  Suggestion,
+  TransitMode,
+} from '../types/troupe';
 
 function getSuggestionDayKey(dayLabel: string): string {
   const m = dayLabel.match(/DAY\s*(\d+)/i);
@@ -167,6 +173,25 @@ function getSuggestionCategoryMeta(category: Suggestion['category']) {
   }
 }
 
+const TRANSIT_MODES: {
+  key: TransitMode;
+  label: string;
+  icon: string;
+  mapsMode: 'transit' | 'driving' | 'walking';
+}[] = [
+  { key: 'van', label: 'Van', icon: 'airport_shuttle', mapsMode: 'driving' },
+  { key: 'ferry', label: 'Ferry', icon: 'directions_boat', mapsMode: 'transit' },
+  { key: 'taxi', label: 'Taxi', icon: 'local_taxi', mapsMode: 'driving' },
+  { key: 'bus', label: 'Bus', icon: 'directions_bus', mapsMode: 'transit' },
+  { key: 'train', label: 'Train', icon: 'train', mapsMode: 'transit' },
+  { key: 'tuk_tuk', label: 'Tuk-tuk', icon: 'electric_rickshaw', mapsMode: 'driving' },
+  { key: 'walking', label: 'Walking', icon: 'directions_walk', mapsMode: 'walking' },
+];
+
+function getTransitModeMeta(mode?: TransitMode) {
+  return TRANSIT_MODES.find((m) => m.key === mode) ?? TRANSIT_MODES[0];
+}
+
 const STOP_CATEGORIES: { key: StopCategory; label: string; icon: string }[] = [
   { key: 'wake', label: 'Wake time', icon: 'wb_sunny' },
   { key: 'food', label: 'Meal', icon: 'restaurant' },
@@ -174,6 +199,7 @@ const STOP_CATEGORIES: { key: StopCategory; label: string; icon: string }[] = [
   { key: 'train', label: 'Train', icon: 'train' },
   { key: 'bus', label: 'Bus', icon: 'directions_bus' },
   { key: 'ferry', label: 'Ferry', icon: 'directions_boat' },
+  { key: 'transit', label: 'Transit', icon: 'commute' },
   { key: 'activity', label: 'Activity', icon: 'photo_camera' },
   { key: 'must_see', label: 'Sightseeing', icon: 'photo_camera' },
   { key: 'stay', label: 'Hotel Accomodation', icon: 'key' },
@@ -202,6 +228,8 @@ function getStopTheme(category?: StopCategory): StopTheme {
       return { label: 'Bus', icon: 'directions_bus', cardBg: '#DCEAF5', accent: '#6FA3CC' };
     case 'ferry':
       return { label: 'Ferry', icon: 'directions_boat', cardBg: '#DCEAF5', accent: '#6FA3CC' };
+    case 'transit':
+      return { label: 'Transit', icon: 'commute', cardBg: '#DCEAF5', accent: '#6FA3CC' };
     case 'free_time':
       return { label: 'Free time', icon: 'auto_awesome', cardBg: '#ECE6F5', accent: '#A793CC' };
     case 'stay':
@@ -367,6 +395,14 @@ export const ItineraryPage: React.FC = () => {
   const [referenceId, setReferenceId] = useState('');
   const [leadGuest, setLeadGuest] = useState('');
   const [isLocked, setIsLocked] = useState(false);
+  const [transitMode, setTransitMode] = useState<TransitMode>('van');
+  const [transitDuration, setTransitDuration] = useState('');
+  const [transitPickupPoint, setTransitPickupPoint] = useState('');
+  const [transitDriverName, setTransitDriverName] = useState('');
+  const [transitDriverPhone, setTransitDriverPhone] = useState('');
+  const [transitAlertText, setTransitAlertText] = useState('');
+  const [transitRiderIds, setTransitRiderIds] = useState<string[]>([]);
+  const [transitInProgress, setTransitInProgress] = useState(false);
 
   const openCreateModal = (presetTime = '4:00 PM') => {
     setEditingStopId(null);
@@ -407,6 +443,14 @@ export const ItineraryPage: React.FC = () => {
     setReferenceId('');
     setLeadGuest('');
     setIsLocked(false);
+    setTransitMode('van');
+    setTransitDuration('30 min');
+    setTransitPickupPoint('');
+    setTransitDriverName('');
+    setTransitDriverPhone('');
+    setTransitAlertText('Leave in 15 min');
+    setTransitRiderIds(activeTrip.members.map((m) => m.id));
+    setTransitInProgress(false);
     setShowSuggestForm(true);
   };
 
@@ -480,6 +524,18 @@ export const ItineraryPage: React.FC = () => {
     setReferenceId(stop.confirmationNumber ?? '');
     setLeadGuest(stop.leadGuest ?? '');
     setIsLocked(Boolean(stop.locked));
+    setTransitMode(stop.transitMode ?? 'van');
+    setTransitDuration(stop.transitDuration ?? '30 min');
+    setTransitPickupPoint(stop.transitPickupPoint ?? stop.location ?? '');
+    setTransitDriverName(stop.transitDriverName ?? '');
+    setTransitDriverPhone(stop.transitDriverPhone ?? '');
+    setTransitAlertText(stop.transitAlertText ?? 'Leave in 15 min');
+    setTransitRiderIds(
+      stop.transitRiderIds && stop.transitRiderIds.length > 0
+        ? stop.transitRiderIds
+        : activeTrip.members.map((m) => m.id)
+    );
+    setTransitInProgress(Boolean(stop.transitInProgress));
     setShowSuggestForm(true);
   };
 
@@ -528,7 +584,11 @@ export const ItineraryPage: React.FC = () => {
   const dayPendingCount = dayTimelineItems.filter((item) => item.kind === 'suggestion').length;
 
   const isTransport =
-    category === 'flight' || category === 'train' || category === 'bus' || category === 'ferry';
+    category === 'flight' ||
+    category === 'train' ||
+    category === 'bus' ||
+    category === 'ferry' ||
+    category === 'transit';
   const isSimpleTimeBlock =
     category === 'wake' || category === 'break' || category === 'free_time';
 
@@ -550,6 +610,9 @@ export const ItineraryPage: React.FC = () => {
       );
     }
     if (category === 'train' || category === 'bus' || category === 'ferry') {
+      return Boolean(fromDest.trim() && toDest.trim() && etd.trim());
+    }
+    if (category === 'transit') {
       return Boolean(fromDest.trim() && toDest.trim() && etd.trim());
     }
     if (category === 'stay') {
@@ -603,6 +666,15 @@ export const ItineraryPage: React.FC = () => {
       computedTime = eta.trim() ? `${etd.trim()} – ${eta.trim()}` : etd.trim();
       if (estimatedFare.trim()) {
         computedMeta = `Est. ₱${estimatedFare.trim()}`;
+      }
+    } else if (category === 'transit') {
+      computedTitle = `${fromDest.trim()} → ${toDest.trim()}`;
+      computedLocation = transitPickupPoint.trim() || 'Pickup point';
+      computedTime = eta.trim() ? `${etd.trim()} – ${eta.trim()}` : etd.trim();
+      if (estimatedFare.trim()) {
+        computedMeta = /^est\./i.test(estimatedFare.trim())
+          ? estimatedFare.trim()
+          : `Est. ₱${estimatedFare.trim()}`;
       }
     } else if (category === 'stay') {
       const cleanHotelName =
@@ -831,6 +903,41 @@ export const ItineraryPage: React.FC = () => {
             addedByAvatar: currentMember.avatarUrl,
           });
         }
+      } else if (category === 'transit') {
+        const transitPayload = {
+          dayKey: dayObj.key,
+          dayLabel: dayObj.upperLabel,
+          timeLabel: computedTime,
+          title: computedTitle,
+          location: computedLocation,
+          notes: computedNotes,
+          metaTag: computedMeta,
+          category: 'transit' as const,
+          locked: isLocked,
+          transitMode,
+          transitFrom: fromDest.trim(),
+          transitTo: toDest.trim(),
+          transitDuration: transitDuration.trim() || '30 min',
+          transitCost: computedMeta,
+          transitPickupTime: etd.trim() || '9:30 AM',
+          transitPickupPoint: transitPickupPoint.trim() || undefined,
+          transitDriverName: transitDriverName.trim() || undefined,
+          transitDriverPhone: transitDriverPhone.trim() || undefined,
+          transitRiderIds: transitRiderIds.length > 0 ? transitRiderIds : activeTrip.members.map((m) => m.id),
+          transitAlertText: transitAlertText.trim() || 'Leave in 15 min',
+          transitInProgress,
+        };
+        if (editingStopId) {
+          updateItineraryStop(editingStopId, transitPayload);
+        } else {
+          addItineraryStop({
+            ...transitPayload,
+            status: 'confirmed',
+            addedByName: currentMember.name.split(' ')[0],
+            addedByRole: 'admin',
+            addedByAvatar: currentMember.avatarUrl,
+          });
+        }
       } else if (editingStopId) {
         updateItineraryStop(editingStopId, {
           dayKey: dayObj.key,
@@ -948,6 +1055,7 @@ export const ItineraryPage: React.FC = () => {
                   {STOP_CATEGORIES.filter((c) =>
                     c.key === 'flight' ||
                     c.key === 'stay' ||
+                    c.key === 'transit' ||
                     c.key === 'train' ||
                     c.key === 'bus' ||
                     c.key === 'ferry'
@@ -994,6 +1102,7 @@ export const ItineraryPage: React.FC = () => {
                       (c) =>
                         c.key !== 'flight' &&
                         c.key !== 'stay' &&
+                        c.key !== 'transit' &&
                         c.key !== 'train' &&
                         c.key !== 'bus' &&
                         c.key !== 'ferry'
@@ -1305,6 +1414,213 @@ export const ItineraryPage: React.FC = () => {
               </div>
               );
             })()}
+
+            {category === 'transit' && (
+              <div className="flex flex-col gap-sm">
+                <div className="flex flex-col gap-xs">
+                  <span className="font-label text-label-sm text-on-surface-variant">
+                    Transit Mode
+                  </span>
+                  <div className="flex flex-wrap gap-[6px]">
+                    {TRANSIT_MODES.map((m) => {
+                      const active = transitMode === m.key;
+                      return (
+                        <button
+                          key={m.key}
+                          type="button"
+                          onClick={() => setTransitMode(m.key)}
+                          className={`inline-flex items-center gap-[5px] px-sm py-[5px] rounded-full border font-label text-[12px] transition-colors ${
+                            active
+                              ? 'bg-[#1B4332] text-[#FDFBF5] border-[#1B4332]'
+                              : 'bg-[#DCEAF5]/60 text-[#142D22] border-[#6FA3CC]/50 hover:bg-[#DCEAF5]'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                            {m.icon}
+                          </span>
+                          <span>{m.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-sm">
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      From
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      autoFocus
+                      value={fromDest}
+                      onChange={(e) => setFromDest(e.target.value)}
+                      placeholder="e.g. Krabi Town"
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      To
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={toDest}
+                      onChange={(e) => setToDest(e.target.value)}
+                      placeholder="e.g. Ao Nang"
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-sm">
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Pickup Time
+                    </label>
+                    <TimeWithAmPmField
+                      value={etd}
+                      onChange={setEtd}
+                      placeholder="9:30 AM"
+                      required
+                    />
+                  </div>
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Pickup Point
+                    </label>
+                    <input
+                      type="text"
+                      value={transitPickupPoint}
+                      onChange={(e) => setTransitPickupPoint(e.target.value)}
+                      placeholder="e.g. Hotel lobby"
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-sm">
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Duration
+                    </label>
+                    <input
+                      type="text"
+                      value={transitDuration}
+                      onChange={(e) => setTransitDuration(e.target.value)}
+                      placeholder="e.g. 30 min"
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Estimated Fare (₱)
+                    </label>
+                    <input
+                      type="text"
+                      value={estimatedFare}
+                      onChange={(e) => setEstimatedFare(e.target.value)}
+                      placeholder="e.g. 200"
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant font-mono text-mono-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-sm">
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Driver Name (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={transitDriverName}
+                      onChange={(e) => setTransitDriverName(e.target.value)}
+                      placeholder="e.g. Somchai"
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Driver Phone (optional)
+                    </label>
+                    <input
+                      type="tel"
+                      value={transitDriverPhone}
+                      onChange={(e) => setTransitDriverPhone(e.target.value)}
+                      placeholder="e.g. +66 81 234 5678"
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-sm items-end">
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-sm text-on-surface-variant">
+                      Next Alert
+                    </label>
+                    <input
+                      type="text"
+                      value={transitAlertText}
+                      onChange={(e) => setTransitAlertText(e.target.value)}
+                      placeholder="Leave in 15 min"
+                      className="w-full min-h-[42px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    />
+                  </div>
+                  <label className="inline-flex items-center gap-xs min-h-[42px] px-md rounded-md bg-[#DCEAF5]/60 border border-[#6FA3CC]/50 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={transitInProgress}
+                      onChange={(e) => setTransitInProgress(e.target.checked)}
+                      className="accent-[#1B4332]"
+                    />
+                    <span className="font-label text-[12px] text-[#142D22]">
+                      In transit now
+                    </span>
+                  </label>
+                </div>
+
+                <div className="flex flex-col gap-[4px]">
+                  <span className="font-label text-[11px] text-on-surface-variant">
+                    Riding
+                  </span>
+                  <div className="flex flex-wrap gap-[6px]">
+                    {activeTrip.members.map((m) => {
+                      const selected = transitRiderIds.includes(m.id);
+                      return (
+                        <button
+                          key={`rider-${m.id}`}
+                          type="button"
+                          onClick={() =>
+                            setTransitRiderIds((prev) =>
+                              selected
+                                ? prev.filter((id) => id !== m.id)
+                                : [...prev, m.id]
+                            )
+                          }
+                          className={`inline-flex items-center gap-[5px] px-sm py-[3px] rounded-full border font-label text-[11px] transition-colors ${
+                            selected
+                              ? 'bg-primary text-on-primary border-primary'
+                              : 'bg-surface-container-low text-on-surface border-outline-variant hover:bg-surface-container'
+                          }`}
+                        >
+                          <Avatar
+                            name={m.name}
+                            role={m.role}
+                            avatarUrl={m.avatarUrl}
+                            emoji={m.emoji}
+                            size="xs"
+                            showRoleBadge={false}
+                          />
+                          <span>{m.name.split(' ')[0]}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {(category === 'train' || category === 'bus' || category === 'ferry') && (
               <div className="flex flex-col gap-sm">
@@ -2208,32 +2524,372 @@ export const ItineraryPage: React.FC = () => {
                     zIndex: isMenuOpen ? 50 : overlapsPrev ? 10 + idx : undefined,
                   }}
                 >
-                  {/* Centered Time Indicator & Connector */}
-                  <div className="relative py-[6px] flex items-center justify-center">
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
-                    />
-                    <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-surface-container-lowest border border-outline-variant/80 shadow-xs select-none">
+                  {/* Centered Time Indicator & Connector (skipped for slim Transit journey strip) */}
+                  {stop.category !== 'transit' && (
+                    <div className="relative py-[6px] flex items-center justify-center">
                       <span
                         aria-hidden="true"
-                        className="w-[9px] h-[9px] rounded-full shrink-0"
-                        style={{ backgroundColor: theme.accent }}
+                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
                       />
-                      <span className="font-body text-[13px] font-bold text-on-surface tabular-nums">
-                        {displayStartTime}
-                      </span>
-                      {displayEndTime && (
-                        <span className="font-body text-[11px] text-on-surface-variant tabular-nums">
-                          – {displayEndTime}
+                      <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-surface-container-lowest border border-outline-variant/80 shadow-xs select-none">
+                        <span
+                          aria-hidden="true"
+                          className="w-[9px] h-[9px] rounded-full shrink-0"
+                          style={{ backgroundColor: theme.accent }}
+                        />
+                        <span className="font-body text-[13px] font-bold text-on-surface tabular-nums">
+                          {displayStartTime}
                         </span>
-                      )}
+                        {displayEndTime && (
+                          <span className="font-body text-[11px] text-on-surface-variant tabular-nums">
+                            – {displayEndTime}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   {/* Stop Card */}
                   <div className="w-full min-w-0">
-                    {stop.category === 'flight' ? (
+                    {stop.category === 'transit' ? (
+                      (() => {
+                        const modeMeta = getTransitModeMeta(stop.transitMode);
+                        const fromPlace =
+                          stop.transitFrom?.trim() ||
+                          stop.title.split('→')[0]?.trim() ||
+                          'Origin';
+                        const toPlace =
+                          stop.transitTo?.trim() ||
+                          stop.title.split('→')[1]?.trim() ||
+                          'Destination';
+                        const durationText = stop.transitDuration?.trim() || '30 min';
+                        const costText = stop.transitCost?.trim() || stop.metaTag?.trim() || '';
+                        const pickupTimeText =
+                          stop.transitPickupTime?.trim() || displayStartTime || '9:30 AM';
+                        const pickupPointText =
+                          stop.transitPickupPoint?.trim() || stop.location?.trim() || '';
+                        const driverName = stop.transitDriverName?.trim() || '';
+                        const driverPhone = stop.transitDriverPhone?.trim() || '';
+                        const alertText = stop.transitAlertText?.trim() || 'Leave in 15 min';
+                        const isInTransit = Boolean(stop.transitInProgress) || isHappeningNow;
+                        const riderIds =
+                          stop.transitRiderIds && stop.transitRiderIds.length > 0
+                            ? stop.transitRiderIds
+                            : activeTrip.members.map((m) => m.id);
+                        const riders = activeTrip.members.filter((m) => riderIds.includes(m.id));
+                        const parsedCostAmount = costText.replace(/[^\d.]/g, '');
+                        const mapsDirUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
+                          fromPlace
+                        )}&destination=${encodeURIComponent(toPlace)}&travelmode=${modeMeta.mapsMode}`;
+
+                        return (
+                          <div className="relative py-xs">
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                            />
+                            <article
+                              draggable={isDraggable}
+                              onClick={() => {
+                                if (!isDeletingStop) {
+                                  window.open(mapsDirUrl, '_blank', 'noopener,noreferrer');
+                                }
+                              }}
+                              onDragStart={(e) => {
+                                if (!isDraggable) return;
+                                e.dataTransfer.effectAllowed = 'move';
+                                e.dataTransfer.setData('text/plain', stop.id);
+                                setDraggedStopId(stop.id);
+                              }}
+                              onDragOver={(e) => {
+                                if (!isDraggable || !draggedStopId || draggedStopId === stop.id) return;
+                                e.preventDefault();
+                                e.dataTransfer.dropEffect = 'move';
+                                if (dragOverStopId !== stop.id) setDragOverStopId(stop.id);
+                              }}
+                              onDragLeave={() => {
+                                if (dragOverStopId === stop.id) setDragOverStopId(null);
+                              }}
+                              onDrop={(e) => {
+                                if (!isDraggable) return;
+                                e.preventDefault();
+                                handleDropOnStop(stop.id);
+                              }}
+                              onDragEnd={() => {
+                                setDraggedStopId(null);
+                                setDragOverStopId(null);
+                              }}
+                              className={`relative z-10 mx-xs rounded-xl bg-[#DCEAF5] border border-[#6FA3CC]/55 border-l-4 border-l-[#6FA3CC] px-md py-sm shadow-xs transition-all cursor-pointer hover:shadow-sm ${
+                                isInTransit || highlightedStopId === stop.id
+                                  ? 'ring-2 ring-[#6FA3CC]/80 shadow-sm'
+                                  : ''
+                              } ${isDragging ? 'opacity-50 scale-[0.98]' : ''} ${
+                                isDropTarget ? 'ring-2 ring-primary' : ''
+                              }`}
+                            >
+                              <div
+                                className={`flex flex-col gap-[6px] transition-all duration-surface-enter ${
+                                  isDeletingStop
+                                    ? 'blur-[4px] opacity-55 pointer-events-none select-none'
+                                    : ''
+                                }`}
+                              >
+                                {/* Top Status / Alert + Add as expense + Admin ⋯ menu */}
+                                <div className="flex items-center justify-between gap-xs">
+                                  <div className="flex items-center gap-[6px] min-w-0">
+                                    {isAdmin && (
+                                      <span
+                                        title={stop.locked ? 'Locked stop' : 'Drag to reorder'}
+                                        aria-hidden="true"
+                                        className={`material-symbols-outlined text-[15px] shrink-0 -ml-xs ${
+                                          stop.locked ? 'text-[#142D22]/25' : 'text-[#142D22]/50'
+                                        }`}
+                                      >
+                                        drag_indicator
+                                      </span>
+                                    )}
+                                    {isInTransit ? (
+                                      <span className="inline-flex items-center gap-[5px] px-sm py-[2px] rounded-full bg-[#1B4332] text-[#FDFBF5] font-label text-[11px] font-medium">
+                                        <span className="relative flex h-[7px] w-[7px]">
+                                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#9FE3B6] opacity-80" />
+                                          <span className="relative inline-flex rounded-full h-[7px] w-[7px] bg-[#9FE3B6]" />
+                                        </span>
+                                        <span>In transit</span>
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-[4px] text-[#142D22]/85 font-label text-[11px] truncate">
+                                        <span
+                                          className="material-symbols-outlined text-[14px] text-[#3E76A3] shrink-0"
+                                          aria-hidden="true"
+                                        >
+                                          notifications_active
+                                        </span>
+                                        <span className="truncate">{alertText}</span>
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <div className="flex items-center gap-[4px] shrink-0">
+                                    <button
+                                      type="button"
+                                      onMouseDown={(e) => e.stopPropagation()}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        navigate('/expenses/new', {
+                                          state: {
+                                            title: `${fromPlace} → ${toPlace} (${modeMeta.label})`,
+                                            amount: parsedCostAmount || '',
+                                            category: 'transport',
+                                            splitMemberIds: riderIds,
+                                            itineraryStopId: stop.id,
+                                            itineraryStopTitle: `${fromPlace} → ${toPlace}`,
+                                          },
+                                        });
+                                      }}
+                                      className="px-xs py-[2px] rounded-md font-label text-[11px] font-semibold text-[#1B4332] hover:bg-white/70 transition-colors"
+                                    >
+                                      + Add as expense
+                                    </button>
+
+                                    {isAdmin && (
+                                      <div className="relative shrink-0">
+                                        <button
+                                          type="button"
+                                          aria-label={`Actions for ${stop.title}`}
+                                          onMouseDown={(e) => e.stopPropagation()}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setOpenMenuStopId(isMenuOpen ? null : stop.id);
+                                          }}
+                                          className="inline-flex items-center justify-center w-[26px] h-[26px] rounded-full text-[#142D22]/70 hover:text-[#142D22] hover:bg-white/60 transition-colors"
+                                        >
+                                          <span className="material-symbols-outlined text-[17px]">
+                                            more_horiz
+                                          </span>
+                                        </button>
+                                        {isMenuOpen && (
+                                          <div
+                                            onMouseDown={(e) => e.stopPropagation()}
+                                            onClick={(e) => e.stopPropagation()}
+                                            className="absolute right-0 top-[30px] z-50 min-w-[132px] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-xs flex flex-col"
+                                          >
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setOpenMenuStopId(null);
+                                                openEditStopModal(stop);
+                                              }}
+                                              className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                            >
+                                              <span className="material-symbols-outlined text-[16px]">
+                                                edit
+                                              </span>
+                                              <span>Edit</span>
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setOpenMenuStopId(null);
+                                                updateItineraryStop(stop.id, { locked: !stop.locked });
+                                              }}
+                                              className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                            >
+                                              <span className="material-symbols-outlined text-[16px]">
+                                                {stop.locked ? 'lock_open' : 'lock'}
+                                              </span>
+                                              <span>{stop.locked ? 'Unlock' : 'Lock'}</span>
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setOpenMenuStopId(null);
+                                                setConfirmDeleteKey(`stop-${stop.id}`);
+                                              }}
+                                              className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-error hover:bg-error-container/40"
+                                            >
+                                              <span className="material-symbols-outlined text-[16px]">
+                                                delete
+                                              </span>
+                                              <span>Delete</span>
+                                            </button>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Thin progress line when In transit */}
+                                {isInTransit && (
+                                  <div className="w-full h-[3px] rounded-full bg-[#6FA3CC]/30 overflow-hidden">
+                                    <div className="h-full w-3/5 rounded-full bg-[#1B4332] animate-pulse" />
+                                  </div>
+                                )}
+
+                                {/* Route Row: Origin --- [mode badge] --- • --- Destination */}
+                                <div className="flex items-center gap-sm min-w-0">
+                                  <span className="font-title text-[14px] font-bold text-[#142D22] truncate max-w-[36%]">
+                                    {fromPlace}
+                                  </span>
+                                  <div className="flex-1 relative flex items-center justify-center min-w-[68px]">
+                                    <div className="w-full border-t-2 border-dashed border-[#6FA3CC]" />
+                                    <span
+                                      title={modeMeta.label}
+                                      className="absolute left-1/2 -translate-x-1/2 inline-flex items-center justify-center w-[24px] h-[24px] rounded-full bg-[#FDFBF5] border border-[#6FA3CC] text-[#142D22] shadow-xs"
+                                    >
+                                      <span
+                                        className="material-symbols-outlined text-[14px]"
+                                        aria-hidden="true"
+                                      >
+                                        {modeMeta.icon}
+                                      </span>
+                                    </span>
+                                    {/* Tiny moving dot on the dashed line */}
+                                    <span
+                                      aria-hidden="true"
+                                      className="absolute right-[18%] w-[6px] h-[6px] rounded-full bg-[#1B4332] ring-2 ring-[#DCEAF5] animate-pulse"
+                                    />
+                                  </div>
+                                  <span className="font-title text-[14px] font-bold text-[#142D22] truncate max-w-[36%] text-right">
+                                    {toPlace}
+                                  </span>
+                                </div>
+
+                                {/* Quick Facts Chips: Duration, Est. Cost, Mode */}
+                                <div className="flex flex-wrap items-center gap-[5px]">
+                                  <span className="inline-flex items-center px-sm py-[2px] rounded-full bg-white/80 border border-[#6FA3CC]/40 font-label text-[11px] font-medium text-[#142D22]">
+                                    {durationText}
+                                  </span>
+                                  {costText && (
+                                    <span className="inline-flex items-center px-sm py-[2px] rounded-full bg-white/80 border border-[#6FA3CC]/40 font-label text-[11px] font-medium text-[#142D22] tabular-nums">
+                                      {costText}
+                                    </span>
+                                  )}
+                                  <span className="inline-flex items-center px-sm py-[2px] rounded-full bg-[#6FA3CC]/20 border border-[#6FA3CC]/45 font-label text-[11px] font-semibold text-[#142D22]">
+                                    {modeMeta.label}
+                                  </span>
+                                </div>
+
+                                {/* Pickup Line + Driver + Call button */}
+                                <div className="flex items-center justify-between gap-xs flex-wrap text-[12px] text-[#142D22]/85">
+                                  <span className="truncate">
+                                    Pickup {pickupTimeText}
+                                    {pickupPointText ? ` · ${pickupPointText}` : ''}
+                                    {driverName ? ` · ${driverName}` : ''}
+                                  </span>
+                                  {driverPhone && (
+                                    <a
+                                      href={`tel:${driverPhone}`}
+                                      onMouseDown={(e) => e.stopPropagation()}
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-[#FDFBF5] border border-[#6FA3CC]/60 font-label text-[11px] font-semibold text-[#1B4332] hover:bg-white transition-colors shrink-0"
+                                    >
+                                      <span
+                                        className="material-symbols-outlined text-[12px]"
+                                        aria-hidden="true"
+                                      >
+                                        call
+                                      </span>
+                                      <span>Call</span>
+                                    </a>
+                                  )}
+                                </div>
+
+                                {/* Bottom Row: Riding Avatars + Map hint */}
+                                <div className="flex items-center justify-between gap-xs pt-[2px]">
+                                  <div className="flex items-center gap-[6px]">
+                                    <span className="font-label text-[11px] text-[#142D22]/70">
+                                      Riding
+                                    </span>
+                                    <div className="flex -space-x-[5px]">
+                                      {riders.slice(0, 5).map((m) => (
+                                        <span
+                                          key={`transit-rider-${stop.id}-${m.id}`}
+                                          className="inline-flex rounded-full ring-2 ring-[#DCEAF5]"
+                                        >
+                                          <Avatar
+                                            name={m.name}
+                                            role={m.role}
+                                            avatarUrl={m.avatarUrl}
+                                            emoji={m.emoji}
+                                            size="xs"
+                                            showRoleBadge={false}
+                                          />
+                                        </span>
+                                      ))}
+                                      {riders.length > 5 && (
+                                        <span className="inline-flex items-center justify-center w-[22px] h-[22px] rounded-full bg-white/85 border border-[#6FA3CC]/50 font-label text-[10px] text-[#142D22] ring-2 ring-[#DCEAF5]">
+                                          +{riders.length - 5}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <span className="inline-flex items-center gap-[2px] font-label text-[10px] text-[#3E76A3]">
+                                    <span
+                                      className="material-symbols-outlined text-[13px]"
+                                      aria-hidden="true"
+                                    >
+                                      map
+                                    </span>
+                                    <span>Route</span>
+                                  </span>
+                                </div>
+                              </div>
+
+                              <ConfirmDeleteOverlay
+                                open={isDeletingStop}
+                                subtitle={`${fromPlace} → ${toPlace}`}
+                                onConfirm={() => {
+                                  deleteItineraryStop(stop.id);
+                                  setConfirmDeleteKey(null);
+                                }}
+                                onCancel={() => setConfirmDeleteKey(null)}
+                              />
+                            </article>
+                          </div>
+                        );
+                      })()
+                    ) : stop.category === 'flight' ? (
                       (() => {
                         const meta = flightMetaForStop ?? getFlightParsedMeta(stop, currentMember.id);
                         const {
@@ -3328,8 +3984,11 @@ export const ItineraryPage: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Centered Time Gap Between Stops */}
-                  {nextItem && !overlapsNext && (
+                  {/* Centered Time Gap Between Stops (replaced by Transit Card when adjacent) */}
+                  {nextItem &&
+                    !overlapsNext &&
+                    stop.category !== 'transit' &&
+                    !(nextItem.kind === 'stop' && nextItem.stop.category === 'transit') && (
                     <div
                       onDragOver={(e) => {
                         if (!draggedStopId) return;

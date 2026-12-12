@@ -25,6 +25,7 @@ const STOP_ACCENT_MAP: Record<StopCategory, { icon: string; dot: string }> = {
   train: { icon: 'train', dot: '#6FA3CC' },
   bus: { icon: 'directions_bus', dot: '#6FA3CC' },
   ferry: { icon: 'directions_boat', dot: '#6FA3CC' },
+  transit: { icon: 'commute', dot: '#6FA3CC' },
   must_see: { icon: 'photo_camera', dot: '#5FAFA0' },
   activity: { icon: 'photo_camera', dot: '#5FAFA0' },
   free_time: { icon: 'auto_awesome', dot: '#A793CC' },
