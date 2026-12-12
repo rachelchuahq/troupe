@@ -1,7 +1,9 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import {
+  browserLocalPersistence,
   getAuth,
   connectAuthEmulator,
+  setPersistence,
   type Auth,
 } from 'firebase/auth';
 import {
@@ -32,6 +34,7 @@ let db: Firestore | null = null;
 if (isFirebaseConfigured) {
   app = initializeApp(firebaseConfig);
   auth = getAuth(app);
+  void setPersistence(auth, browserLocalPersistence);
   db = getFirestore(app);
 
   if (import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true') {

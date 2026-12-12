@@ -28,6 +28,7 @@ import type {
 
 const STORAGE_KEY = 'troupe_state_v1';
 const AUTH_EMAIL_KEY = 'troupe_user_email';
+const ACTIVE_TRIP_KEY = 'troupe_active_trip_id';
 
 export function reconcileSettlementsWithExpenses(
   settlements: SettlementItem[],
@@ -380,7 +381,21 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return INITIAL_TRIPS;
   });
 
-  const [activeTripId, setActiveTripId] = useState<string>(trips[0]?.id ?? 'amalfi-2026');
+  const [activeTripId, setActiveTripIdState] = useState<string>(() => {
+    try {
+      return localStorage.getItem(ACTIVE_TRIP_KEY) || trips[0]?.id || 'amalfi-2026';
+    } catch {
+      return trips[0]?.id ?? 'amalfi-2026';
+    }
+  });
+  const setActiveTripId = (id: string) => {
+    setActiveTripIdState(id);
+    try {
+      localStorage.setItem(ACTIVE_TRIP_KEY, id);
+    } catch {
+      // ignore
+    }
+  };
   const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(() => {
     try {
       return localStorage.getItem(AUTH_EMAIL_KEY);
@@ -673,6 +688,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       localStorage.removeItem(AUTH_EMAIL_KEY);
       localStorage.removeItem(AUTH_NAME_KEY);
+      localStorage.removeItem(ACTIVE_TRIP_KEY);
     } catch {
       // ignore
     }

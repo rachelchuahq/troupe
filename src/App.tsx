@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { TroupeProvider, useTroupe } from './context/TroupeContext';
 import { AuthPage } from './pages/AuthPage';
 import { OnboardingPage } from './pages/OnboardingPage';
@@ -40,14 +40,31 @@ const RequireTrip: React.FC<{ children: React.ReactElement }> = ({ children }) =
   return children;
 };
 
+const HomeRedirect: React.FC = () => {
+  const { isAuthenticated, trips } = useTroupe();
+  if (!isAuthenticated) {
+    return <Navigate to="/welcome" replace />;
+  }
+  return <Navigate to={trips.length > 0 ? '/trip' : '/trips'} replace />;
+};
+
+const RedirectIfAuthed: React.FC<{ children: React.ReactElement }> = ({ children }) => {
+  const { isAuthenticated, trips } = useTroupe();
+  const [searchParams] = useSearchParams();
+  if (isAuthenticated && !searchParams.get('invite')) {
+    return <Navigate to={trips.length > 0 ? '/trip' : '/trips'} replace />;
+  }
+  return children;
+};
+
 export const App: React.FC = () => {
   return (
     <TroupeProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Navigate to="/welcome" replace />} />
-          <Route path="/welcome" element={<OnboardingPage />} />
-          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/" element={<HomeRedirect />} />
+          <Route path="/welcome" element={<RedirectIfAuthed><OnboardingPage /></RedirectIfAuthed>} />
+          <Route path="/auth" element={<RedirectIfAuthed><AuthPage /></RedirectIfAuthed>} />
           <Route path="/trips" element={<RequireAuth><MyTripsPage /></RequireAuth>} />
           <Route path="/trips/new" element={<CreateTripPage />} />
           <Route path="/trip" element={<RequireTrip><TripOverviewPage /></RequireTrip>} />
