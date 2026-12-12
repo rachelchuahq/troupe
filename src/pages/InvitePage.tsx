@@ -9,13 +9,6 @@ export const InvitePage: React.FC = () => {
   const isAdmin = currentRole === 'admin' || currentMember.role === 'admin';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [lastInvite, setLastInvite] = useState<{
-    name: string;
-    email: string;
-    mailtoUrl: string;
-    gmailUrl: string;
-    message: string;
-  } | null>(null);
 
   const shareLink = `${window.location.origin}/auth?invite=${activeTrip.inviteCode}`;
 
@@ -28,45 +21,28 @@ export const InvitePage: React.FC = () => {
     }
   };
 
+  const trimmedName = name.trim();
+  const trimmedEmail = email.trim();
+  const canSendEmail = Boolean(trimmedName && trimmedEmail && email.includes('@'));
+
+  const mailtoSubject = `Join my trip "${activeTrip.title}" on Troupe`;
+  const mailtoBody = [
+    `Hi ${trimmedName},`,
+    '',
+    `Join my trip "${activeTrip.title}" (${activeTrip.dateRange}) by signing up to Troupe!`,
+    '',
+    `Trip invite code: ${activeTrip.inviteCode}`,
+    `Sign up & join here: ${shareLink}`,
+  ].join('\n');
+
+  const mailtoUrl = `mailto:${encodeURIComponent(trimmedEmail)}?subject=${encodeURIComponent(
+    mailtoSubject
+  )}&body=${encodeURIComponent(mailtoBody)}`;
+
   const handleInvite = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedName = name.trim();
-    const trimmedEmail = email.trim();
-    if (!trimmedName || !trimmedEmail) return;
-
-    const subject = `Join my trip "${activeTrip.title}" on Troupe`;
-    const body = [
-      `Hi ${trimmedName},`,
-      '',
-      `Join my trip "${activeTrip.title}" (${activeTrip.dateRange}) by signing up to Troupe!`,
-      '',
-      `Trip invite code: ${activeTrip.inviteCode}`,
-      `Sign up & join here: ${shareLink}`,
-    ].join('\n');
-
-    const mailtoUrl = `mailto:${encodeURIComponent(trimmedEmail)}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(body)}`;
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
-      trimmedEmail
-    )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-    setLastInvite({
-      name: trimmedName,
-      email: trimmedEmail,
-      mailtoUrl,
-      gmailUrl,
-      message: `${subject}\n\n${body}`,
-    });
-
-    const link = document.createElement('a');
-    link.href = mailtoUrl;
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    showToast(`Invite ready for ${trimmedEmail}`);
+    if (!canSendEmail) return;
+    window.location.assign(mailtoUrl);
     setName('');
     setEmail('');
   };
@@ -147,45 +123,26 @@ export const InvitePage: React.FC = () => {
               className="w-full min-h-[44px] px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-body-md focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
             />
           </div>
-          <button
-            type="submit"
-            className="w-full inline-flex items-center justify-center min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors"
-          >
-            Send invite
-          </button>
-
-          {lastInvite && (
-            <div className="rounded-md bg-surface-container-low border border-outline-variant p-md flex flex-col gap-sm">
-              <span className="font-label text-label-sm text-on-surface-variant">
-                Invite ready for <strong>{lastInvite.name}</strong> ({lastInvite.email})
-              </span>
-              <div className="flex flex-wrap gap-xs">
-                <a
-                  href={lastInvite.mailtoUrl}
-                  className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-primary hover:bg-surface-container"
-                >
-                  <span className="material-symbols-outlined text-[15px]">mail</span>
-                  <span>Open Mail app</span>
-                </a>
-                <a
-                  href={lastInvite.gmailUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-primary hover:bg-surface-container"
-                >
-                  <span className="material-symbols-outlined text-[15px]">open_in_new</span>
-                  <span>Open in Gmail</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(lastInvite.message, 'invite message')}
-                  className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-primary hover:bg-surface-container"
-                >
-                  <span className="material-symbols-outlined text-[15px]">content_copy</span>
-                  <span>Copy message</span>
-                </button>
-              </div>
-            </div>
+          {canSendEmail ? (
+            <a
+              href={mailtoUrl}
+              onClick={() => {
+                setTimeout(() => {
+                  setName('');
+                  setEmail('');
+                }, 150);
+              }}
+              className="w-full inline-flex items-center justify-center min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors"
+            >
+              Send invite
+            </a>
+          ) : (
+            <button
+              type="submit"
+              className="w-full inline-flex items-center justify-center min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors"
+            >
+              Send invite
+            </button>
           )}
         </form>
       </section>
