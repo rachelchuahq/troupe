@@ -775,104 +775,60 @@ export const ItineraryPage: React.FC = () => {
           .filter((b) => b.flightNumber || b.bookingRef || b.memberIds.length > 0);
 
         const main = normalizedBookings[0];
-        const hydrateBooking = (b: (typeof normalizedBookings)[number]) => {
-          const bFrom = b.fromDest || main?.fromDest || fromDest.trim() || 'DEP';
-          const bTo = b.toDest || main?.toDest || toDest.trim() || 'ARR';
-          const bNum = b.flightNumber || main?.flightNumber || flightNumber.trim() || 'FL 101';
-          const bEtd = b.etd || main?.etd || etd.trim() || '9:00 AM';
-          const bEta = b.eta || main?.eta || eta.trim();
-          const bAirline = b.airline || main?.airline || airline.trim() || undefined;
-          const bTerminal = b.terminal || main?.terminal || undefined;
-          const bGate = b.gate || main?.gate || undefined;
-          const bSeat = b.seat || main?.seat || undefined;
-          const bBaggage = b.baggage || main?.baggage || undefined;
-          return {
-            ...b,
-            airline: bAirline,
-            flightNumber: bNum,
-            fromDest: bFrom,
-            toDest: bTo,
-            etd: bEtd,
-            eta: bEta || undefined,
-            terminal: bTerminal,
-            gate: bGate,
-            seat: bSeat,
-            baggage: bBaggage,
-          };
+        const bFrom = main?.fromDest || fromDest.trim() || 'DEP';
+        const bTo = main?.toDest || toDest.trim() || 'ARR';
+        const bNum = main?.flightNumber || flightNumber.trim() || 'FL 101';
+        const bEtd = main?.etd || etd.trim() || '9:00 AM';
+        const bEta = main?.eta || eta.trim() || '';
+        const bAirline = main?.airline || airline.trim() || undefined;
+        const bTerminal = main?.terminal || undefined;
+        const bGate = main?.gate || undefined;
+        const bSeat = main?.seat || undefined;
+        const bBaggage = main?.baggage || undefined;
+
+        const hydratedBookings = normalizedBookings.map((b) => ({
+          ...b,
+          airline: bAirline,
+          flightNumber: bNum,
+          fromDest: bFrom,
+          toDest: bTo,
+          etd: bEtd,
+          eta: bEta || undefined,
+          terminal: bTerminal,
+          gate: bGate,
+          seat: bSeat,
+          baggage: bBaggage,
+        }));
+
+        const payload = {
+          dayKey: dayObj.key,
+          dayLabel: dayObj.upperLabel,
+          timeLabel: bEta ? `${bEtd} – ${bEta}` : bEtd,
+          title: `${bFrom} → ${bTo}`,
+          location: `Flight ${bNum}`,
+          notes: computedNotes,
+          metaTag: computedMeta,
+          category: 'flight' as const,
+          locked: isLocked,
+          airline: bAirline,
+          flightNumber: bNum,
+          bookingRef: hydratedBookings.find((b) => b.bookingRef)?.bookingRef || undefined,
+          terminal: bTerminal,
+          gate: bGate,
+          seat: bSeat,
+          baggage: bBaggage,
+          flightBookings: hydratedBookings,
         };
-
-        // Group bookings that share the exact same flight details into a single flight card
-        const flightGroupsMap = new Map<string, ReturnType<typeof hydrateBooking>[]>();
-        normalizedBookings.forEach((b) => {
-          const hb = hydrateBooking(b);
-          const groupKey = [
-            hb.airline ?? '',
-            hb.flightNumber ?? '',
-            hb.fromDest ?? '',
-            hb.toDest ?? '',
-            hb.etd ?? '',
-            hb.eta ?? '',
-          ]
-            .map((v) => v.trim().toLowerCase())
-            .join('|');
-          const list = flightGroupsMap.get(groupKey) ?? [];
-          list.push(hb);
-          flightGroupsMap.set(groupKey, list);
-        });
-
-        const buildGroupPayload = (groupBookings: ReturnType<typeof hydrateBooking>[]) => {
-          const primary = groupBookings[0];
-          const bFrom = primary.fromDest || 'DEP';
-          const bTo = primary.toDest || 'ARR';
-          const bNum = primary.flightNumber || 'FL 101';
-          const bEtd = primary.etd || '9:00 AM';
-          const bEta = primary.eta || '';
-          return {
-            dayKey: dayObj.key,
-            dayLabel: dayObj.upperLabel,
-            timeLabel: bEta ? `${bEtd} – ${bEta}` : bEtd,
-            title: `${bFrom} → ${bTo}`,
-            location: `Flight ${bNum}`,
-            notes: computedNotes,
-            metaTag: computedMeta,
-            category: 'flight' as const,
-            locked: isLocked,
-            airline: primary.airline,
-            flightNumber: bNum,
-            bookingRef: primary.bookingRef || undefined,
-            terminal: primary.terminal,
-            gate: primary.gate,
-            seat: primary.seat,
-            baggage: primary.baggage,
-            flightBookings: groupBookings,
-          };
-        };
-
-        const groupedPayloads = Array.from(flightGroupsMap.values()).map(buildGroupPayload);
 
         if (editingStopId) {
-          const primaryPayload = groupedPayloads[0];
-          if (primaryPayload) {
-            updateItineraryStop(editingStopId, primaryPayload);
-          }
-          groupedPayloads.slice(1).forEach((extraPayload) => {
-            addItineraryStop({
-              ...extraPayload,
-              status: 'confirmed',
-              addedByName: currentMember.name.split(' ')[0],
-              addedByRole: 'admin',
-              addedByAvatar: currentMember.avatarUrl,
-            });
-          });
+          updateItineraryStop(editingStopId, payload);
         } else {
-          groupedPayloads.forEach((payload) => {
-            addItineraryStop({
-              ...payload,
-              status: 'confirmed',
-              addedByName: currentMember.name.split(' ')[0],
-              addedByRole: 'admin',
-              addedByAvatar: currentMember.avatarUrl,
-            });
+          addItineraryStop({
+            ...payload,
+            status: 'confirmed',
+            addedByName: currentMember.name.split(' ')[0],
+            addedByRole: 'admin',
+            addedByAvatar: currentMember.avatarUrl,
           });
         }
       } else if (editingStopId) {
