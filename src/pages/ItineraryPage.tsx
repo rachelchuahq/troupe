@@ -2004,6 +2004,18 @@ export const ItineraryPage: React.FC = () => {
                                 </span>
                                 <StatusChip status="pending" />
                               </div>
+                              {(isAdmin || sug.suggestedById === currentMember.id) && (
+                                <button
+                                  type="button"
+                                  aria-label={`Delete suggestion ${sug.title}`}
+                                  onClick={() => setConfirmDeleteKey(`sug-${sug.id}`)}
+                                  className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/60 transition-colors shrink-0"
+                                >
+                                  <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
+                                    delete
+                                  </span>
+                                </button>
+                              )}
                             </header>
 
                             <h3 className="font-body text-title-md font-semibold text-on-surface leading-snug">
