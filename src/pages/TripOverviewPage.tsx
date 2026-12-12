@@ -1147,8 +1147,8 @@ export const TripOverviewPage: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Smaller countdown row */}
-                {nextStopCountdown && !nextStopCountdown.isPast && (
+                {/* Smaller countdown row (only before trip starts) */}
+                {daysUntilStart > 0 && nextStopCountdown && !nextStopCountdown.isPast && (
                   <div className="flex items-center gap-1.5 font-mono text-[12px] text-[#1B4332] tabular-nums">
                     {nextStopCountdown.days > 0 && (
                       <span className="px-2 py-1 rounded-md bg-white/85 border border-[#1B4332]/12 font-semibold">
