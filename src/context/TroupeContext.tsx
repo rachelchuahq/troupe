@@ -31,6 +31,52 @@ const STORAGE_KEY = 'troupe_state_v1';
 const AUTH_EMAIL_KEY = 'troupe_user_email';
 const ACTIVE_TRIP_KEY = 'troupe_active_trip_id';
 
+export function reconcileTripMembers(trip: Trip): Trip {
+  const existingEmails = new Set(
+    trip.members.map((m) => m.email?.trim().toLowerCase()).filter(Boolean)
+  );
+  const missingEmails = (trip.memberEmails ?? [])
+    .map((e) => e.trim().toLowerCase())
+    .filter((e) => e && !existingEmails.has(e));
+
+  if (missingEmails.length === 0) return trip;
+
+  const extraMembers: Member[] = missingEmails.map((email) => {
+    const localPart = email.split('@')[0] || email;
+    const displayName =
+      localPart.charAt(0).toUpperCase() + localPart.slice(1).replace(/[._-]+/g, ' ');
+    const initials =
+      displayName
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0]?.toUpperCase() ?? '')
+        .join('') || 'TR';
+    const isOwner = trip.ownerEmail?.trim().toLowerCase() === email;
+    return {
+      id: `member-${email}`,
+      userId: email,
+      name: displayName,
+      email,
+      role: isOwner ? 'admin' : 'member',
+      emoji: isOwner ? '🦊' : '🧳',
+      initials,
+      joinedAt: 'Joined',
+      paymentStatus: isOwner ? 'paid' : 'pending',
+      paymentNote: isOwner ? 'Trip host' : 'Joined via invite code',
+      amountPaid: 0,
+      amountDue: 0,
+      totalShare: 0,
+      expenseBalance: 0,
+    };
+  });
+
+  return {
+    ...trip,
+    members: [...trip.members, ...extraMembers],
+  };
+}
+
 export function reconcileSettlementsWithExpenses(
   settlements: SettlementItem[],
   expenses: ExpenseItem[]
@@ -444,13 +490,14 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           const remote = await fetchTripByIdFromSupabase(tripId);
           const base = remote ?? fallbackTrip;
           const mergedRaw = remote ? updater(base) : fallbackTrip;
-          const merged: Trip = {
+          const baseReconciled = reconcileTripMembers({
             ...mergedRaw,
             settlements: reconcileSettlementsWithExpenses(
               Array.isArray(mergedRaw.settlements) ? mergedRaw.settlements : [],
               Array.isArray(mergedRaw.expenses) ? mergedRaw.expenses : []
             ),
-          };
+          });
+          const merged: Trip = baseReconciled;
           await upsertTripToSupabase(merged);
           setTrips((prev) =>
             prev.map((t) => (t.id === tripId ? merged : t))
@@ -473,13 +520,15 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const applyRemoteTrips = (remoteTrips: Trip[] | null) => {
       if (cancelled || !remoteTrips) return;
       if (remoteTrips.length > 0) {
-        const reconciledRemote = remoteTrips.map((t) => ({
-          ...t,
-          settlements: reconcileSettlementsWithExpenses(
-            Array.isArray(t.settlements) ? t.settlements : [],
-            Array.isArray(t.expenses) ? t.expenses : []
-          ),
-        }));
+        const reconciledRemote = remoteTrips.map((t) =>
+          reconcileTripMembers({
+            ...t,
+            settlements: reconcileSettlementsWithExpenses(
+              Array.isArray(t.settlements) ? t.settlements : [],
+              Array.isArray(t.expenses) ? t.expenses : []
+            ),
+          })
+        );
         setTrips(reconciledRemote);
       } else if (isFirstLoad) {
         trips.forEach((t) => {
@@ -1879,10 +1928,17 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const removeMember = (memberId: string) => {
-    mutateActiveTrip((t) => ({
-      ...t,
-      members: t.members.filter((m) => m.id !== memberId),
-    }));
+    mutateActiveTrip((t) => {
+      const removed = t.members.find((m) => m.id === memberId);
+      const removedEmail = removed?.email?.trim().toLowerCase();
+      return {
+        ...t,
+        members: t.members.filter((m) => m.id !== memberId),
+        memberEmails: removedEmail
+          ? (t.memberEmails ?? []).filter((e) => e.trim().toLowerCase() !== removedEmail)
+          : t.memberEmails,
+      };
+    });
     showToast('Traveler removed from trip');
   };
 
