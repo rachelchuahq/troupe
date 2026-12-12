@@ -1051,7 +1051,7 @@ export const TripOverviewPage: React.FC = () => {
                   </div>
                 </div>
 
-                {openPaymentsCount > 0 ? (
+                {openPaymentsCount > 0 && (
                   <div className="rounded-xl bg-[#FBF1CF]/85 border border-[#E3B93C]/50 px-3.5 py-2.5 flex items-center justify-between gap-md">
                     <span className="font-body text-[13px] font-semibold text-[#1B4332]">
                       {openPaymentsCount} {openPaymentsCount === 1 ? 'payment' : 'payments'} waiting
@@ -1062,12 +1062,6 @@ export const TripOverviewPage: React.FC = () => {
                     >
                       Settle now
                     </Link>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-start pt-1">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-[#1B4332]/15 text-[#1B4332] font-label text-[12px] font-semibold">
-                      All settled ✓
-                    </span>
                   </div>
                 )}
               </article>
