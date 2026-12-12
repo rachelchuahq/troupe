@@ -728,19 +728,12 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const mutateActiveTrip = (updater: (trip: Trip) => Trip) => {
-    const targetId = activeTrip.id;
-    let optimisticNext: Trip | null = null;
+    const targetTrip = trips.find((t) => t.id === activeTrip.id) ?? activeTrip;
+    const optimisticNext = updater(targetTrip);
     setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id !== targetId) return t;
-        const next = updater(t);
-        optimisticNext = next;
-        return next;
-      })
+      prev.map((t) => (t.id === targetTrip.id ? updater(t) : t))
     );
-    if (optimisticNext) {
-      enqueueTripSync(targetId, updater, optimisticNext);
-    }
+    enqueueTripSync(targetTrip.id, updater, optimisticNext);
   };
 
   const toggleRole = () => {
@@ -1055,17 +1048,12 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       };
     };
 
-    let optimisticUpdated: Trip | null = null;
+    const targetTrip = trips.find((t) => t.id === tripId);
     setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id !== tripId) return t;
-        const next = applyTripUpdates(t);
-        optimisticUpdated = next;
-        return next;
-      })
+      prev.map((t) => (t.id === tripId ? applyTripUpdates(t) : t))
     );
-    if (optimisticUpdated) {
-      enqueueTripSync(tripId, applyTripUpdates, optimisticUpdated);
+    if (targetTrip) {
+      enqueueTripSync(tripId, applyTripUpdates, applyTripUpdates(targetTrip));
     }
     showToast('Trip details updated');
   };
@@ -2110,10 +2098,11 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
     }
 
+    const isMatchingMember = (m: Member) =>
+      m.id === targetId ||
+      Boolean(targetEmail && m.email?.trim().toLowerCase() === targetEmail);
+
     const applyProfileToTrip = (t: Trip): Trip => {
-      const isMatchingMember = (m: Member) =>
-        m.id === targetId ||
-        Boolean(targetEmail && m.email?.trim().toLowerCase() === targetEmail);
       if (!t.members.some(isMatchingMember)) return t;
 
       return {
@@ -2143,18 +2132,10 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       };
     };
 
-    const updatedTripsToSync: Trip[] = [];
-    setTrips((prev) =>
-      prev.map((t) => {
-        const next = applyProfileToTrip(t);
-        if (next !== t) {
-          updatedTripsToSync.push(next);
-        }
-        return next;
-      })
-    );
-    updatedTripsToSync.forEach((updated) => {
-      enqueueTripSync(updated.id, applyProfileToTrip, updated);
+    const matchingTrips = trips.filter((t) => t.members.some(isMatchingMember));
+    setTrips((prev) => prev.map(applyProfileToTrip));
+    matchingTrips.forEach((t) => {
+      enqueueTripSync(t.id, applyProfileToTrip, applyProfileToTrip(t));
     });
     showToast('Profile updated');
   };
