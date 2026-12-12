@@ -2191,13 +2191,13 @@ export const ItineraryPage: React.FC = () => {
                     setDragOverStopId(null);
                     setDragOverSlotKey(null);
                   }}
-                  className={`relative py-sm flex items-center justify-center rounded-lg transition-colors ${
+                  className={`relative py-md flex items-center justify-center rounded-lg transition-colors ${
                     isSlotActive ? 'bg-primary-95/70 ring-2 ring-primary' : ''
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute left-1/2 -translate-x-1/2 top-1/2 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
+                    className="absolute left-1/2 -translate-x-1/2 top-1/2 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
                   />
                   {draggedStopId ? (
                     <span className="relative z-10 inline-flex px-md py-[3px] rounded-full bg-primary-95 text-primary border border-primary/40 font-label text-[11px] tabular-nums">
@@ -2258,10 +2258,10 @@ export const ItineraryPage: React.FC = () => {
                     style={{ animationDelay: `${idx * 55}ms`, zIndex: overlapsPrev ? 10 + idx : undefined }}
                   >
                     {/* Centered Time Indicator & Connector */}
-                    <div className="relative py-[6px] flex items-center justify-center">
+                    <div className="relative py-sm flex items-center justify-center">
                       <span
                         aria-hidden="true"
-                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
+                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
                       />
                       <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-surface-container-lowest border border-outline-variant/80 shadow-xs select-none">
                         <span
@@ -2399,7 +2399,7 @@ export const ItineraryPage: React.FC = () => {
                       <div className="relative py-sm flex items-center justify-center">
                         <span
                           aria-hidden="true"
-                          className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
+                          className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
                         />
                         <div className="relative z-10 inline-flex flex-col items-center gap-[4px]">
                           <button
@@ -2523,10 +2523,10 @@ export const ItineraryPage: React.FC = () => {
                 >
                   {/* Centered Time Indicator & Connector (skipped for slim Transit journey strip) */}
                   {stop.category !== 'transit' && (
-                    <div className="relative py-[6px] flex items-center justify-center">
+                    <div className="relative py-sm flex items-center justify-center">
                       <span
                         aria-hidden="true"
-                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
+                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
                       />
                       <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-surface-container-lowest border border-outline-variant/80 shadow-xs select-none">
                         <span
@@ -2583,10 +2583,10 @@ export const ItineraryPage: React.FC = () => {
                         )}&destination=${encodeURIComponent(toPlace)}&travelmode=${modeMeta.mapsMode}`;
 
                         return (
-                          <div className="relative py-sm">
+                          <div className="relative py-md">
                             <span
                               aria-hidden="true"
-                              className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
+                              className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
                             />
                             <article
                               draggable={isDraggable}
@@ -4113,13 +4113,13 @@ export const ItineraryPage: React.FC = () => {
                         setDragOverStopId(null);
                         setDragOverSlotKey(null);
                       }}
-                      className={`relative py-sm flex items-center justify-center rounded-lg transition-colors ${
+                      className={`relative py-md flex items-center justify-center rounded-lg transition-colors ${
                         isSlotActive ? 'bg-primary-95/70 ring-2 ring-primary' : ''
                       }`}
                     >
                       <span
                         aria-hidden="true"
-                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
+                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
                       />
                       <div className="relative z-10 inline-flex flex-col items-center gap-[4px]">
                         {draggedStopId ? (
@@ -4193,13 +4193,13 @@ export const ItineraryPage: React.FC = () => {
                     setDragOverStopId(null);
                     setDragOverSlotKey(null);
                   }}
-                  className={`relative py-sm flex items-center justify-center rounded-lg transition-colors ${
+                  className={`relative py-md flex items-center justify-center rounded-lg transition-colors ${
                     isSlotActive ? 'bg-primary-95/70 ring-2 ring-primary' : ''
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute left-1/2 -translate-x-1/2 top-0 bottom-1/2 w-0 border-l-[2.5px] border-dashed border-[#1B4332]/45"
+                    className="absolute left-1/2 -translate-x-1/2 top-0 bottom-1/2 w-0 border-l-2 border-dashed border-outline-variant/80"
                   />
                   {draggedStopId ? (
                     <span className="relative z-10 inline-flex px-md py-[3px] rounded-full bg-primary-95 text-primary border border-primary/40 font-label text-[11px] tabular-nums">
