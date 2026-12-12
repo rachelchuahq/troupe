@@ -241,113 +241,128 @@ export const AppShell: React.FC<AppShellProps> = ({
           </nav>
         )}
 
-        {/* Full-Screen Blurred Quick Add Menu */}
+        {/* Full-Screen Centered Quick Add Modal */}
         {showQuickAdd && (
           <div
             onClick={() => setShowQuickAdd(false)}
-            className="fixed inset-0 z-50 bg-surface/65 backdrop-blur-md flex items-end justify-center pb-[92px] px-page-margin animate-backdrop-fade"
+            className="fixed inset-0 z-50 bg-[#FAF6EE]/75 backdrop-blur-md flex items-center justify-center p-4 animate-backdrop-fade"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[398px] rounded-xl bg-surface-container-lowest border border-outline-variant p-lg shadow-xl flex flex-col gap-sm animate-quick-add-pop"
+              className="w-full max-w-[392px] rounded-[28px] bg-[#FDFBF7] border border-[#D6CCB8]/70 p-6 shadow-2xl flex flex-col gap-4 animate-quick-add-pop"
             >
-              <div className="flex items-center justify-between pb-xs border-b border-outline-variant">
-                <span className="font-headline text-title-md text-on-surface">
-                  Quick add
-                </span>
+              <div className="flex items-center justify-between gap-sm">
+                <div className="flex items-center gap-2">
+                  <h2 className="font-headline text-[21px] leading-[26px] font-bold text-[#1B4332]">
+                    What shall we add?
+                  </h2>
+                  <span
+                    className="material-symbols-outlined text-[19px] text-[#5FAFA0] -rotate-12"
+                    aria-hidden="true"
+                  >
+                    send
+                  </span>
+                </div>
                 <button
                   type="button"
                   aria-label="Close quick add menu"
                   onClick={() => setShowQuickAdd(false)}
-                  className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full text-on-surface-variant hover:bg-surface-container-low"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F4EFE4] text-[#1B4332] hover:bg-[#EDE6D8] active:scale-95 transition-all"
                 >
                   <span className="material-symbols-outlined text-[18px]">close</span>
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setShowQuickAdd(false);
-                  navigate('/expenses/new');
-                }}
-                className="w-full p-md rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 flex items-center gap-md text-left transition-colors"
-              >
-                <span className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-md bg-primary text-on-primary shrink-0">
-                  <span className="material-symbols-outlined text-[20px]">receipt_long</span>
-                </span>
-                <div className="flex flex-col">
-                  <span className="font-label text-label-lg text-on-surface">
-                    Add an Expense
-                  </span>
-                  <span className="font-body text-body-sm text-on-surface-variant">
-                    Split a bill or log a shared receipt
-                  </span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowQuickAdd(false);
-                  navigate('/reminders?compose=1');
-                }}
-                className="w-full p-md rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 flex items-center gap-md text-left transition-colors"
-              >
-                <span className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-md bg-secondary text-on-secondary shrink-0">
-                  <span className="material-symbols-outlined text-[20px]">campaign</span>
-                </span>
-                <div className="flex flex-col">
-                  <span className="font-label text-label-lg text-on-surface">
-                    Announcement
-                  </span>
-                  <span className="font-body text-body-sm text-on-surface-variant">
-                    Post a group note to Trip Summary
-                  </span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowQuickAdd(false);
-                  navigate('/itinerary?compose=1');
-                }}
-                className="w-full p-md rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 flex items-center gap-md text-left transition-colors"
-              >
-                <span className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-md bg-tertiary text-on-tertiary shrink-0">
-                  <span className="material-symbols-outlined text-[20px]">add_location_alt</span>
-                </span>
-                <div className="flex flex-col">
-                  <span className="font-label text-label-lg text-on-surface">
-                    Add Itinerary Suggestion
-                  </span>
-                  <span className="font-body text-body-sm text-on-surface-variant">
-                    Pitch a place or activity for the day timeline
-                  </span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowQuickAdd(false);
-                  navigate('/suggestions?compose=1');
-                }}
-                className="w-full p-md rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 flex items-center gap-md text-left transition-colors"
-              >
-                <span className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-md bg-warning text-on-warning shrink-0">
-                  <span className="material-symbols-outlined text-[20px]">how_to_vote</span>
-                </span>
-                <div className="flex flex-col">
-                  <span className="font-label text-label-lg text-on-surface">
-                    Add a Poll
-                  </span>
-                  <span className="font-body text-body-sm text-on-surface-variant">
-                    Create a poll for the group to vote on
-                  </span>
-                </div>
-              </button>
+              <div className="flex flex-col gap-3">
+                {[
+                  {
+                    to: '/expenses/new',
+                    title: 'Add an Expense',
+                    subtitle: 'Split a bill or log a shared receipt',
+                    icon: 'receipt_long',
+                    cardBg: '#E3F1E1',
+                    border: 'rgba(111, 175, 123, 0.45)',
+                    badgeBg: '#6FAF7B',
+                    tilt: '-rotate-6',
+                  },
+                  {
+                    to: '/reminders?compose=1',
+                    title: 'Announcement',
+                    subtitle: 'Post a group note to Trip Summary',
+                    icon: 'campaign',
+                    cardBg: '#FBF1CF',
+                    border: 'rgba(227, 185, 60, 0.45)',
+                    badgeBg: '#E3B93C',
+                    tilt: 'rotate-6',
+                  },
+                  {
+                    to: '/itinerary?compose=1',
+                    title: 'Add Itinerary Suggestion',
+                    subtitle: 'Pitch a place or activity for the day timeline',
+                    icon: 'add_location_alt',
+                    cardBg: '#D9EFEA',
+                    border: 'rgba(95, 175, 160, 0.45)',
+                    badgeBg: '#5FAFA0',
+                    tilt: '-rotate-6',
+                  },
+                  {
+                    to: '/suggestions?compose=1',
+                    title: 'Add a Poll',
+                    subtitle: 'Create a poll for the group to vote on',
+                    icon: 'how_to_vote',
+                    cardBg: '#ECE6F5',
+                    border: 'rgba(167, 147, 204, 0.45)',
+                    badgeBg: '#A793CC',
+                    tilt: 'rotate-6',
+                  },
+                ].map((opt, idx) => (
+                  <button
+                    key={opt.to}
+                    type="button"
+                    onClick={() => {
+                      setShowQuickAdd(false);
+                      navigate(opt.to);
+                    }}
+                    style={{
+                      backgroundColor: opt.cardBg,
+                      borderColor: opt.border,
+                      animationDelay: `${idx * 55}ms`,
+                    }}
+                    className="w-full min-h-[72px] px-4 py-3.5 rounded-2xl border flex items-center justify-between gap-3.5 text-left active:scale-[0.97] hover:brightness-[0.98] transition-all duration-150 animate-quick-add-pop"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <span
+                        style={{ backgroundColor: opt.badgeBg }}
+                        className={`relative inline-flex items-center justify-center w-11 h-11 rounded-2xl text-white shadow-xs shrink-0 ${opt.tilt}`}
+                      >
+                        <span className="material-symbols-outlined text-[21px]" aria-hidden="true">
+                          {opt.icon}
+                        </span>
+                        <span
+                          className="absolute -top-1 -right-1 text-[10px] leading-none text-white drop-shadow-xs"
+                          aria-hidden="true"
+                        >
+                          ✦
+                        </span>
+                      </span>
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <span className="font-headline text-[15px] font-bold text-[#1B4332]">
+                          {opt.title}
+                        </span>
+                        <span className="font-body text-[12px] leading-snug text-[#455A4F]">
+                          {opt.subtitle}
+                        </span>
+                      </div>
+                    </div>
+                    <span
+                      className="material-symbols-outlined text-[20px] text-[#1B4332]/55 shrink-0"
+                      aria-hidden="true"
+                    >
+                      chevron_right
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
