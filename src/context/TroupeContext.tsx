@@ -30,6 +30,8 @@ import type {
 const STORAGE_KEY = 'troupe_state_v1';
 const AUTH_EMAIL_KEY = 'troupe_user_email';
 const ACTIVE_TRIP_KEY = 'troupe_active_trip_id';
+const AUTH_EMOJI_KEY = 'troupe_user_emoji';
+const AUTH_AVATAR_KEY = 'troupe_user_avatar';
 
 export function reconcileTripMembers(trip: Trip): Trip {
   const existingEmails = new Set(
@@ -611,11 +613,15 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const first = typeof user.user_metadata?.first_name === 'string' ? user.user_metadata.first_name : '';
       const last = typeof user.user_metadata?.last_name === 'string' ? user.user_metadata.last_name : '';
       const fullName = `${first} ${last}`.trim();
+      const metaEmoji = typeof user.user_metadata?.emoji === 'string' ? user.user_metadata.emoji : '';
+      const metaAvatar = typeof user.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : '';
       setCurrentUserEmail(normalized);
       if (fullName) setCurrentUserName(fullName);
       try {
         localStorage.setItem(AUTH_EMAIL_KEY, normalized);
         if (fullName) localStorage.setItem(AUTH_NAME_KEY, fullName);
+        if (metaEmoji) localStorage.setItem(AUTH_EMOJI_KEY, metaEmoji);
+        if (metaAvatar) localStorage.setItem(AUTH_AVATAR_KEY, metaAvatar);
       } catch {
         // ignore
       }
@@ -770,6 +776,8 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       localStorage.removeItem(AUTH_EMAIL_KEY);
       localStorage.removeItem(AUTH_NAME_KEY);
       localStorage.removeItem(ACTIVE_TRIP_KEY);
+      localStorage.removeItem(AUTH_EMOJI_KEY);
+      localStorage.removeItem(AUTH_AVATAR_KEY);
     } catch {
       // ignore
     }
@@ -814,6 +822,14 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const updatedMemberEmails = Array.from(
       new Set([...(target.memberEmails ?? []), normalizedEmail])
     );
+    let savedEmoji = '🧳';
+    let savedAvatar: string | undefined;
+    try {
+      savedEmoji = localStorage.getItem(AUTH_EMOJI_KEY) || '🧳';
+      savedAvatar = localStorage.getItem(AUTH_AVATAR_KEY) || undefined;
+    } catch {
+      // ignore
+    }
     const updatedMembers: Member[] = alreadyMember
       ? target.members
       : [
@@ -824,7 +840,8 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             name: displayName,
             email: normalizedEmail,
             role: 'member',
-            emoji: '🧳',
+            emoji: savedEmoji,
+            avatarUrl: savedAvatar,
             initials,
             joinedAt: 'Just now',
             paymentStatus: 'pending',
@@ -942,7 +959,20 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           name: hostDisplayName,
           email: hostEmail,
           role: 'admin',
-          emoji: '🦊',
+          emoji: (() => {
+            try {
+              return localStorage.getItem(AUTH_EMOJI_KEY) || '🦊';
+            } catch {
+              return '🦊';
+            }
+          })(),
+          avatarUrl: (() => {
+            try {
+              return localStorage.getItem(AUTH_AVATAR_KEY) || undefined;
+            } catch {
+              return undefined;
+            }
+          })(),
           initials: hostInitials,
           joinedAt: 'Just now',
           paymentStatus: 'paid',
@@ -2050,12 +2080,47 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     avatarUrl,
   }) => {
     const targetId = currentMember.id;
-    setTrips((prev) =>
-      prev.map((t) => ({
+    const targetEmail = (currentUserEmail || currentMember.email || '').trim().toLowerCase();
+
+    try {
+      if (name !== undefined && name.trim()) {
+        localStorage.setItem(AUTH_NAME_KEY, name.trim());
+        setCurrentUserName(name.trim());
+      }
+      if (emoji !== undefined) {
+        if (emoji) localStorage.setItem(AUTH_EMOJI_KEY, emoji);
+        else localStorage.removeItem(AUTH_EMOJI_KEY);
+      }
+      if (avatarUrl === null) {
+        localStorage.removeItem(AUTH_AVATAR_KEY);
+      } else if (avatarUrl !== undefined) {
+        localStorage.setItem(AUTH_AVATAR_KEY, avatarUrl);
+      }
+    } catch {
+      // ignore
+    }
+
+    if (supabase) {
+      const metaPatch: Record<string, string | null> = {};
+      if (emoji !== undefined) metaPatch.emoji = emoji || null;
+      if (avatarUrl === null) metaPatch.avatar_url = null;
+      else if (avatarUrl !== undefined && avatarUrl.length < 4000) metaPatch.avatar_url = avatarUrl;
+      if (Object.keys(metaPatch).length > 0) {
+        void supabase.auth.updateUser({ data: metaPatch });
+      }
+    }
+
+    const applyProfileToTrip = (t: Trip): Trip => {
+      const isMatchingMember = (m: Member) =>
+        m.id === targetId ||
+        Boolean(targetEmail && m.email?.trim().toLowerCase() === targetEmail);
+      if (!t.members.some(isMatchingMember)) return t;
+
+      return {
         ...t,
-        hostName: t.hostId === targetId && name ? name : t.hostName,
+        hostName: t.hostId === targetId && name ? name.trim() : t.hostName,
         members: t.members.map((m) => {
-          if (m.id !== targetId) return m;
+          if (!isMatchingMember(m)) return m;
           const nextName = name !== undefined ? name.trim() || m.name : m.name;
           const parts = nextName.split(/\s+/);
           const initials = (
@@ -2075,8 +2140,22 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                   : m.avatarUrl,
           };
         }),
-      }))
+      };
+    };
+
+    const updatedTripsToSync: Trip[] = [];
+    setTrips((prev) =>
+      prev.map((t) => {
+        const next = applyProfileToTrip(t);
+        if (next !== t) {
+          updatedTripsToSync.push(next);
+        }
+        return next;
+      })
     );
+    updatedTripsToSync.forEach((updated) => {
+      enqueueTripSync(updated.id, applyProfileToTrip, updated);
+    });
     showToast('Profile updated');
   };
 
