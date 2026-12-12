@@ -20,6 +20,21 @@ export async function fetchTripsFromSupabase(): Promise<Trip[] | null> {
   return data.map((row) => row.data as Trip);
 }
 
+export async function fetchTripByIdFromSupabase(tripId: string): Promise<Trip | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('troupe_trips')
+    .select('data')
+    .eq('id', tripId)
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !data?.data) {
+    return null;
+  }
+  return data.data as Trip;
+}
+
 export async function fetchTripByInviteCodeFromSupabase(inviteCode: string): Promise<Trip | null> {
   if (!supabase) return null;
   const { data, error } = await supabase

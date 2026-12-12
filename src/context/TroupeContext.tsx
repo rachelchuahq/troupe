@@ -4,6 +4,7 @@ import { doc, setDoc } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured } from '../lib/firebase';
 import {
   deleteTripFromSupabase,
+  fetchTripByIdFromSupabase,
   fetchTripByInviteCodeFromSupabase,
   fetchTripsFromSupabase,
   supabase,
@@ -428,7 +429,39 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [trips]);
 
-  const skipRemoteSyncRef = React.useRef(false);
+  const tripWriteQueueRef = React.useRef<Record<string, Promise<void>>>({});
+
+  const enqueueTripSync = (
+    tripId: string,
+    updater: (trip: Trip) => Trip,
+    fallbackTrip: Trip
+  ) => {
+    const prevQueue = tripWriteQueueRef.current[tripId] ?? Promise.resolve();
+    const nextQueue = prevQueue
+      .catch(() => {})
+      .then(async () => {
+        if (supabase) {
+          const remote = await fetchTripByIdFromSupabase(tripId);
+          const base = remote ?? fallbackTrip;
+          const mergedRaw = remote ? updater(base) : fallbackTrip;
+          const merged: Trip = {
+            ...mergedRaw,
+            settlements: reconcileSettlementsWithExpenses(
+              Array.isArray(mergedRaw.settlements) ? mergedRaw.settlements : [],
+              Array.isArray(mergedRaw.expenses) ? mergedRaw.expenses : []
+            ),
+          };
+          await upsertTripToSupabase(merged);
+          setTrips((prev) =>
+            prev.map((t) => (t.id === tripId ? merged : t))
+          );
+          void syncTripToFirestore(merged);
+        } else {
+          void syncTripToFirestore(fallbackTrip);
+        }
+      });
+    tripWriteQueueRef.current[tripId] = nextQueue;
+  };
 
   // Initial load + live sync (Realtime, focus, and periodic poll) from Supabase
   useEffect(() => {
@@ -447,7 +480,6 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             Array.isArray(t.expenses) ? t.expenses : []
           ),
         }));
-        skipRemoteSyncRef.current = true;
         setTrips(reconciledRemote);
       } else if (isFirstLoad) {
         trips.forEach((t) => {
@@ -481,7 +513,11 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
     window.addEventListener('focus', handleVisibilityOrFocus);
     document.addEventListener('visibilitychange', handleVisibilityOrFocus);
-    const pollId = window.setInterval(syncNow, 12000);
+    const pollId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncNow();
+      }
+    }, 5000);
 
     return () => {
       cancelled = true;
@@ -491,21 +527,6 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       void client.removeChannel(channel);
     };
   }, []);
-
-  // Debounced sync of local trip changes to Supabase (skipping remote-applied updates)
-  useEffect(() => {
-    if (!supabase) return;
-    if (skipRemoteSyncRef.current) {
-      skipRemoteSyncRef.current = false;
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      trips.forEach((t) => {
-        void upsertTripToSupabase(t);
-      });
-    }, 450);
-    return () => window.clearTimeout(timer);
-  }, [trips]);
 
   useEffect(() => {
     if (!auth) return;
@@ -646,14 +667,19 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const mutateActiveTrip = (updater: (trip: Trip) => Trip) => {
+    const targetId = activeTrip.id;
+    let optimisticNext: Trip | null = null;
     setTrips((prev) =>
       prev.map((t) => {
-        if (t.id !== activeTrip.id) return t;
+        if (t.id !== targetId) return t;
         const next = updater(t);
-        void syncTripToFirestore(next);
+        optimisticNext = next;
         return next;
       })
     );
+    if (optimisticNext) {
+      enqueueTripSync(targetId, updater, optimisticNext);
+    }
   };
 
   const toggleRole = () => {
@@ -858,62 +884,71 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const updateTripDetails: TroupeContextValue['updateTripDetails'] = (tripId, updates) => {
+    const applyTripUpdates = (t: Trip): Trip => {
+      const datesChanged =
+        updates.startDate !== undefined || updates.endDate !== undefined;
+      const nextStart = updates.startDate ?? t.startDate;
+      const nextEnd = updates.endDate ?? t.endDate;
+      const recomputedRange = datesChanged
+        ? formatDateRange(nextStart, nextEnd)
+        : updates.dateRange ?? t.dateRange;
+      const recomputedDaysLeft =
+        updates.startDate !== undefined
+          ? Math.max(0, computeDaysLeft(nextStart))
+          : t.daysLeft;
+
+      let syncedItinerary = t.itinerary;
+      let syncedSuggestions = t.suggestions;
+
+      if (datesChanged) {
+        const newDays = generateTripDays(nextStart, nextEnd);
+        const dayByKey = new Map(newDays.map((d) => [d.key, d]));
+
+        syncedItinerary = t.itinerary.map((stop) => {
+          const matchedDay = dayByKey.get(stop.dayKey);
+          return matchedDay ? { ...stop, dayLabel: matchedDay.upperLabel } : stop;
+        });
+
+        syncedSuggestions = t.suggestions.map((sug) => {
+          const dayMatch = sug.dayLabel.match(/DAY\s*(\d+)/i);
+          if (!dayMatch) return sug;
+          const matchedDay = dayByKey.get(`day${dayMatch[1]}`);
+          if (!matchedDay) return sug;
+          const parts = sug.dayLabel.split('·').map((p) => p.trim());
+          const timePart = parts.length >= 3 ? parts[parts.length - 1] : '';
+          return {
+            ...sug,
+            dayLabel: timePart
+              ? `${matchedDay.upperLabel} · ${timePart}`
+              : matchedDay.upperLabel,
+          };
+        });
+      }
+
+      return {
+        ...t,
+        ...updates,
+        startDate: nextStart,
+        endDate: nextEnd,
+        dateRange: recomputedRange,
+        daysLeft: recomputedDaysLeft,
+        itinerary: syncedItinerary,
+        suggestions: syncedSuggestions,
+      };
+    };
+
+    let optimisticUpdated: Trip | null = null;
     setTrips((prev) =>
       prev.map((t) => {
         if (t.id !== tripId) return t;
-        const datesChanged =
-          updates.startDate !== undefined || updates.endDate !== undefined;
-        const nextStart = updates.startDate ?? t.startDate;
-        const nextEnd = updates.endDate ?? t.endDate;
-        const recomputedRange = datesChanged
-          ? formatDateRange(nextStart, nextEnd)
-          : updates.dateRange ?? t.dateRange;
-        const recomputedDaysLeft =
-          updates.startDate !== undefined
-            ? Math.max(0, computeDaysLeft(nextStart))
-            : t.daysLeft;
-
-        let syncedItinerary = t.itinerary;
-        let syncedSuggestions = t.suggestions;
-
-        if (datesChanged) {
-          const newDays = generateTripDays(nextStart, nextEnd);
-          const dayByKey = new Map(newDays.map((d) => [d.key, d]));
-
-          syncedItinerary = t.itinerary.map((stop) => {
-            const matchedDay = dayByKey.get(stop.dayKey);
-            return matchedDay ? { ...stop, dayLabel: matchedDay.upperLabel } : stop;
-          });
-
-          syncedSuggestions = t.suggestions.map((sug) => {
-            const dayMatch = sug.dayLabel.match(/DAY\s*(\d+)/i);
-            if (!dayMatch) return sug;
-            const matchedDay = dayByKey.get(`day${dayMatch[1]}`);
-            if (!matchedDay) return sug;
-            // Preserve any trailing time part (e.g. " · 1:30 PM")
-            const parts = sug.dayLabel.split('·').map((p) => p.trim());
-            const timePart = parts.length >= 3 ? parts[parts.length - 1] : '';
-            return {
-              ...sug,
-              dayLabel: timePart
-                ? `${matchedDay.upperLabel} · ${timePart}`
-                : matchedDay.upperLabel,
-            };
-          });
-        }
-
-        return {
-          ...t,
-          ...updates,
-          startDate: nextStart,
-          endDate: nextEnd,
-          dateRange: recomputedRange,
-          daysLeft: recomputedDaysLeft,
-          itinerary: syncedItinerary,
-          suggestions: syncedSuggestions,
-        };
+        const next = applyTripUpdates(t);
+        optimisticUpdated = next;
+        return next;
       })
     );
+    if (optimisticUpdated) {
+      enqueueTripSync(tripId, applyTripUpdates, optimisticUpdated);
+    }
     showToast('Trip details updated');
   };
 
@@ -1003,6 +1038,20 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     dayLabel,
     category,
   }) => {
+    const nowTime = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const firstName = currentMember.name.split(' ')[0];
+    const newReminder: ReminderItem = {
+      id: `rem-${Date.now()}-sug`,
+      title: 'New itinerary suggestion',
+      message: `${firstName} suggested "${title}" (${dayLabel}).`,
+      dateLabel: `Today · ${nowTime}`,
+      type: 'travel',
+      targetAudience: 'all',
+      isRead: false,
+    };
     mutateActiveTrip((t) => ({
       ...t,
       suggestions: [
@@ -1015,12 +1064,13 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           category,
           status: 'pending',
           suggestedById: currentMember.id,
-          suggestedByName: currentMember.name.split(' ')[0],
+          suggestedByName: firstName,
           suggestedByAvatar: currentMember.avatarUrl,
           votes: [currentMember.id],
         },
         ...t.suggestions,
       ],
+      reminders: [newReminder, ...(t.reminders ?? [])],
     }));
     showToast('Suggestion posted for group voting');
   };
@@ -1056,6 +1106,21 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           }))
         : undefined;
 
+    const nowTime = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const firstName = currentMember.name.split(' ')[0];
+    const pollReminder: ReminderItem = {
+      id: `rem-${Date.now()}-poll`,
+      title: 'New group poll',
+      message: `${firstName} created a poll: "${question.trim()}".`,
+      dateLabel: `Today · ${nowTime}`,
+      type: 'task',
+      targetAudience: 'all',
+      isRead: false,
+    };
+
     mutateActiveTrip((t) => ({
       ...t,
       polls: [
@@ -1065,7 +1130,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           description: description?.trim() || undefined,
           options: pollOptions,
           createdById: currentMember.id,
-          createdByName: currentMember.name.split(' ')[0],
+          createdByName: firstName,
           createdByAvatar: currentMember.avatarUrl,
           createdAt: 'Just now',
           status: 'open',
@@ -1074,6 +1139,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         },
         ...(t.polls ?? []),
       ],
+      reminders: [pollReminder, ...(t.reminders ?? [])],
     }));
     showToast('Poll created');
   };
@@ -1230,26 +1296,61 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const markPaymentSubmitted = (paymentId: string, receiptName?: string) => {
-    mutateActiveTrip((t) => ({
-      ...t,
-      payments: t.payments.map((p) =>
-        p.id === paymentId
-          ? {
-              ...p,
-              status: 'review',
-              receiptName: receiptName || p.receiptName || 'payment_receipt.jpg',
-              submittedAt: 'Uploaded just now',
-            }
-          : p
-      ),
-    }));
+    const nowTime = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    mutateActiveTrip((t) => {
+      const target = t.payments.find((p) => p.id === paymentId);
+      const proofFile = receiptName || target?.receiptName || 'payment_receipt.jpg';
+      const proofReminder: ReminderItem | null = target
+        ? {
+            id: `rem-${Date.now()}-proof`,
+            title: 'Payment proof submitted',
+            message: `${target.memberName.split(' ')[0]} uploaded proof (${proofFile}) for ${target.title}.`,
+            dateLabel: `Today · ${nowTime}`,
+            type: 'payment',
+            targetAudience: 'admins',
+            isRead: false,
+          }
+        : null;
+      return {
+        ...t,
+        payments: t.payments.map((p) =>
+          p.id === paymentId
+            ? {
+                ...p,
+                status: 'review',
+                receiptName: proofFile,
+                submittedAt: 'Uploaded just now',
+              }
+            : p
+        ),
+        reminders: proofReminder
+          ? [proofReminder, ...(t.reminders ?? [])]
+          : t.reminders,
+      };
+    });
     showToast('Marked as paid — sent to Admin for confirmation');
   };
 
   const confirmPayment = (paymentId: string) => {
+    const nowTime = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
     mutateActiveTrip((t) => {
       const target = t.payments.find((p) => p.id === paymentId);
       if (!target) return t;
+      const confirmReminder: ReminderItem = {
+        id: `rem-${Date.now()}-paid`,
+        title: 'Payment confirmed',
+        message: `${target.memberName.split(' ')[0]}'s payment for ${target.title} (₱${target.amount.toFixed(2)}) was confirmed.`,
+        dateLabel: `Today · ${nowTime}`,
+        type: 'payment',
+        targetAudience: 'all',
+        isRead: false,
+      };
       return {
         ...t,
         payments: t.payments.map((p) =>
@@ -1257,6 +1358,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             ? { ...p, status: 'paid', confirmedAt: 'Confirmed just now' }
             : p
         ),
+        reminders: [confirmReminder, ...(t.reminders ?? [])],
         members: t.members.map((m) => {
           if (m.id !== target.memberId) return m;
           const nextPaid = m.amountPaid + target.amount;
@@ -1275,14 +1377,35 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const rejectPayment = (paymentId: string) => {
-    mutateActiveTrip((t) => ({
-      ...t,
-      payments: t.payments.map((p) =>
-        p.id === paymentId
-          ? { ...p, status: 'pending', submittedAt: undefined }
-          : p
-      ),
-    }));
+    const nowTime = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    mutateActiveTrip((t) => {
+      const target = t.payments.find((p) => p.id === paymentId);
+      const rejectReminder: ReminderItem | null = target
+        ? {
+            id: `rem-${Date.now()}-rej`,
+            title: 'Payment proof rejected',
+            message: `${target.memberName.split(' ')[0]}'s proof for ${target.title} needs re-submission.`,
+            dateLabel: `Today · ${nowTime}`,
+            type: 'payment',
+            targetAudience: 'all',
+            isRead: false,
+          }
+        : null;
+      return {
+        ...t,
+        payments: t.payments.map((p) =>
+          p.id === paymentId
+            ? { ...p, status: 'pending', submittedAt: undefined }
+            : p
+        ),
+        reminders: rejectReminder
+          ? [rejectReminder, ...(t.reminders ?? [])]
+          : t.reminders,
+      };
+    });
     showToast('Payment proof rejected — member notified');
   };
 
