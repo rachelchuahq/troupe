@@ -12,7 +12,22 @@ import {
   getStopTargetDate,
   openDatePicker,
 } from '../lib/dateUtils';
-import type { Poll } from '../types/troupe';
+import type { Poll, StopCategory } from '../types/troupe';
+
+const STOP_ACCENT_MAP: Record<StopCategory, { icon: string; dot: string }> = {
+  wake: { icon: 'wb_sunny', dot: '#E3B93C' },
+  break: { icon: 'coffee', dot: '#6FAF7B' },
+  food: { icon: 'restaurant', dot: '#E39A5B' },
+  flight: { icon: 'flight', dot: '#6FA3CC' },
+  train: { icon: 'train', dot: '#6FA3CC' },
+  bus: { icon: 'directions_bus', dot: '#6FA3CC' },
+  ferry: { icon: 'directions_boat', dot: '#6FA3CC' },
+  must_see: { icon: 'photo_camera', dot: '#5FAFA0' },
+  activity: { icon: 'photo_camera', dot: '#5FAFA0' },
+  free_time: { icon: 'auto_awesome', dot: '#A793CC' },
+  stay: { icon: 'key', dot: '#C48BB5' },
+  important: { icon: 'flag', dot: '#D9776B' },
+};
 
 interface SwipePollCardProps {
   poll: Poll;
@@ -916,119 +931,246 @@ export const TripOverviewPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Live Updates: What's Happening Next */}
-      <section className="flex flex-col gap-md">
+      {/* Live Updates: 3-State Next Up Card */}
+      <section className="flex flex-col gap-sm">
         <div className="flex items-center justify-between gap-md">
-          {(() => {
-            const daysUntilStart = computeDaysLeft(activeTrip.startDate);
-            if (daysUntilStart > 0) {
-              return (
-                <h2 className="font-headline text-title-lg text-primary">
-                  In {daysUntilStart} {daysUntilStart === 1 ? 'day' : 'days'}
-                </h2>
-              );
-            }
-            return (
-              <div className="flex items-center gap-sm">
-                <span className="relative flex h-[10px] w-[10px]" aria-hidden="true">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
-                  <span className="relative inline-flex rounded-full h-[10px] w-[10px] bg-success" />
-                </span>
-                <h2 className="font-headline text-title-lg text-success">
-                  Happening Now
-                </h2>
-              </div>
-            );
-          })()}
+          <span className="font-headline text-title-md text-on-surface">Next up</span>
           <Link to="/itinerary" className="font-label text-label-lg text-primary">
             See itinerary
           </Link>
         </div>
 
-        <article className="rounded-xl bg-gradient-to-br from-primary-95/80 via-surface-container-lowest to-tertiary-container/45 border-2 border-primary/40 shadow-md p-lg flex flex-col gap-md">
-          {nextStop ? (
-            <>
-              <div className="flex items-start justify-between gap-md">
-                <div className="flex flex-col gap-xs min-w-0">
-                  {nextStopCountdown && !nextStopCountdown.isPast && (
-                    <span className="font-label text-label-md text-tertiary">
-                      {relativeNextLabel}
-                    </span>
-                  )}
-                  <h3 className="font-headline text-headline-md text-primary-20 text-balance">
-                    {nextStop.title}
-                  </h3>
-                  <p className="font-body text-body-sm text-on-surface-variant">
-                    {nextStop.location} · {nextStop.dayLabel} · {nextStop.timeLabel}
-                  </p>
-                </div>
-                <span
-                  aria-hidden="true"
-                  className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-full bg-primary text-on-primary shadow-sm shrink-0"
-                >
-                  <span className="material-symbols-outlined text-[20px] icon-filled">
-                    explore
-                  </span>
-                </span>
-              </div>
+        {nextStop ? (
+          (() => {
+            const daysUntilStart = computeDaysLeft(activeTrip.startDate);
+            const isHappeningNow =
+              daysUntilStart <= 0 && Boolean(nextStopCountdown?.isPast);
+            const isCountdownFar =
+              !isHappeningNow &&
+              (daysUntilStart > 1 || (nextStopCountdown?.days ?? 0) > 1);
+            const stopAccent =
+              STOP_ACCENT_MAP[nextStop.category ?? 'activity'] ?? STOP_ACCENT_MAP.activity;
+            const stopHref =
+              nextStop.category === 'flight'
+                ? `/itinerary/flight/${nextStop.id}`
+                : nextStop.category === 'stay' && nextStop.stayId
+                  ? `/itinerary/stay/${nextStop.stayId}`
+                  : '/itinerary';
+            const stopTitle =
+              nextStop.category === 'flight' && nextStop.fromCode && nextStop.toCode
+                ? `${nextStop.fromCity || nextStop.fromCode} → ${nextStop.toCity || nextStop.toCode}`
+                : nextStop.title;
 
-              {/* Live Countdown Strip */}
-              {nextStopCountdown && !nextStopCountdown.isPast && (
-                <div className="rounded-md bg-primary-95/60 border border-primary/20 px-md py-sm flex items-center justify-between gap-sm">
-                  <span className="inline-flex items-center gap-xs font-label text-label-sm text-primary-20">
+            // STATE 3: Happening Now
+            if (isHappeningNow) {
+              const elapsedMinutes = Math.max(
+                0,
+                Math.floor((nowMs - (nextStopTarget?.getTime() ?? nowMs)) / 60_000)
+              );
+              const progressPct = Math.min(100, Math.max(12, Math.round((elapsedMinutes / 90) * 100)));
+              const upNextStop = followingStop ?? nextStop;
+              return (
+                <Link
+                  to={stopHref}
+                  className="block rounded-2xl bg-[#1B4332] text-[#FAF6EE] p-5 shadow-lg flex flex-col gap-4 hover:opacity-[0.98] transition-opacity"
+                >
+                  <div className="flex items-center justify-between gap-md">
+                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF6EE]/15 text-[#E3F1E1] font-label text-[11px] font-bold tracking-wider uppercase">
+                      <span className="relative flex h-2 w-2" aria-hidden="true">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#95D5B2] opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#95D5B2]" />
+                      </span>
+                      HAPPENING NOW
+                    </span>
+                    <span className="material-symbols-outlined text-[20px] text-[#FAF6EE]/70" aria-hidden="true">
+                      chevron_right
+                    </span>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#FAF6EE]/15 text-[#FAF6EE] shrink-0">
+                      <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                        {stopAccent.icon}
+                      </span>
+                    </span>
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <h3 className="font-headline text-[22px] leading-[28px] font-bold text-[#FAF6EE] text-balance">
+                        {stopTitle}
+                      </h3>
+                      <p className="font-body text-[13px] text-[#FAF6EE]/80">
+                        {nextStop.timeLabel}
+                        {nextStop.location ? ` · ${nextStop.location}` : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Thin progress bar */}
+                  <div className="w-full h-1.5 rounded-full bg-[#FAF6EE]/20 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#95D5B2] transition-all duration-500"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+
+                  {followingStop && (
+                    <div className="rounded-xl bg-[#FAF6EE]/10 px-4 py-2.5 flex items-center justify-between gap-md">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-label text-[12px] font-semibold text-[#FAF6EE]/75 shrink-0">
+                          Up Next
+                        </span>
+                        <span className="font-body text-[13px] font-medium text-[#FAF6EE] truncate">
+                          {upNextStop.title}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[12px] text-[#E3F1E1] tabular-nums shrink-0">
+                        {upNextStop.timeLabel}
+                      </span>
+                    </div>
+                  )}
+                </Link>
+              );
+            }
+
+            // STATE 1: Countdown (> 1 day before trip)
+            if (isCountdownFar) {
+              const tiles = [
+                { value: String(nextStopCountdown?.days ?? Math.max(0, daysUntilStart)), label: 'days' },
+                { value: String(nextStopCountdown?.hours ?? 0).padStart(2, '0'), label: 'hours' },
+                { value: String(nextStopCountdown?.minutes ?? 0).padStart(2, '0'), label: 'minutes' },
+                { value: String(nextStopCountdown?.seconds ?? 0).padStart(2, '0'), label: 'seconds' },
+              ];
+              return (
+                <Link
+                  to={stopHref}
+                  className="block rounded-2xl bg-gradient-to-br from-[#E3F1E1]/85 via-[#FAF6EE] to-[#FBF1CF]/40 border border-[#1B4332]/20 p-5 shadow-xs flex flex-col gap-4 hover:border-[#1B4332]/40 transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-sm">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <span className="font-label text-[11px] font-semibold tracking-wider uppercase text-[#2D6A4F]">
+                        NEXT TRIP EVENT
+                      </span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="material-symbols-outlined text-[20px] text-[#1B4332] shrink-0"
+                          aria-hidden="true"
+                        >
+                          {stopAccent.icon}
+                        </span>
+                        <h3 className="font-headline text-[20px] leading-[26px] font-bold text-[#1B4332] truncate">
+                          {stopTitle}
+                        </h3>
+                      </div>
+                    </div>
                     <span
-                      className="material-symbols-outlined text-[16px] animate-soft-pulse"
+                      className="material-symbols-outlined text-[22px] text-[#1B4332]/60 shrink-0"
                       aria-hidden="true"
                     >
-                      timer
+                      chevron_right
                     </span>
-                    <span>Live countdown</span>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2">
+                    {tiles.map((tile) => (
+                      <div
+                        key={tile.label}
+                        className="rounded-xl bg-white/90 border border-[#1B4332]/12 py-2.5 px-1 text-center flex flex-col items-center gap-0.5"
+                      >
+                        <span className="font-headline text-[22px] leading-[26px] font-bold text-[#1B4332] tabular-nums">
+                          {tile.value}
+                        </span>
+                        <span className="font-label text-[11px] text-[#455A4F]">
+                          {tile.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </Link>
+              );
+            }
+
+            // STATE 2: Trip starting (day before or trip start with nothing active)
+            const upNextItem = followingStop ?? nextStop;
+            const upNextAccent =
+              STOP_ACCENT_MAP[upNextItem.category ?? 'activity'] ?? STOP_ACCENT_MAP.activity;
+            return (
+              <Link
+                to={stopHref}
+                className="block rounded-2xl bg-gradient-to-br from-[#E3F1E1]/85 via-[#FAF6EE] to-[#FBF1CF]/40 border border-[#1B4332]/20 p-5 shadow-xs flex flex-col gap-3.5 hover:border-[#1B4332]/40 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-sm">
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <span className="font-label text-[11px] font-semibold tracking-wider uppercase text-[#2D6A4F]">
+                      NEXT TRIP EVENT
+                    </span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="material-symbols-outlined text-[20px] text-[#1B4332] shrink-0"
+                        aria-hidden="true"
+                      >
+                        {stopAccent.icon}
+                      </span>
+                      <h3 className="font-headline text-[20px] leading-[26px] font-bold text-[#1B4332] truncate">
+                        {stopTitle}
+                      </h3>
+                    </div>
+                  </div>
+                  <span
+                    className="material-symbols-outlined text-[22px] text-[#1B4332]/60 shrink-0"
+                    aria-hidden="true"
+                  >
+                    chevron_right
                   </span>
-                  <div className="flex items-center gap-xs font-mono text-mono-sm text-primary tabular-nums">
+                </div>
+
+                {/* Smaller countdown row */}
+                {nextStopCountdown && !nextStopCountdown.isPast && (
+                  <div className="flex items-center gap-1.5 font-mono text-[12px] text-[#1B4332] tabular-nums">
                     {nextStopCountdown.days > 0 && (
-                      <span className="px-xs py-[2px] rounded bg-surface-container-lowest border border-outline-variant">
+                      <span className="px-2 py-1 rounded-md bg-white/85 border border-[#1B4332]/12 font-semibold">
                         {nextStopCountdown.days}d
                       </span>
                     )}
-                    <span className="px-xs py-[2px] rounded bg-surface-container-lowest border border-outline-variant">
+                    <span className="px-2 py-1 rounded-md bg-white/85 border border-[#1B4332]/12 font-semibold">
                       {String(nextStopCountdown.hours).padStart(2, '0')}h
                     </span>
-                    <span className="px-xs py-[2px] rounded bg-surface-container-lowest border border-outline-variant">
+                    <span className="px-2 py-1 rounded-md bg-white/85 border border-[#1B4332]/12 font-semibold">
                       {String(nextStopCountdown.minutes).padStart(2, '0')}m
                     </span>
-                    <span className="px-xs py-[2px] rounded bg-surface-container-lowest border border-outline-variant">
+                    <span className="px-2 py-1 rounded-md bg-white/85 border border-[#1B4332]/12 font-semibold">
                       {String(nextStopCountdown.seconds).padStart(2, '0')}s
                     </span>
                   </div>
-                </div>
-              )}
+                )}
 
-              {followingStop && (
-                <Link
-                  to="/itinerary"
-                  className="rounded-md bg-surface-container-low px-md py-sm flex items-center justify-between gap-md hover:bg-surface-container transition-colors"
-                >
-                  <div className="flex items-center gap-sm min-w-0">
-                    <span className="font-label text-label-sm text-on-surface-variant shrink-0">
-                      Up Next:
+                {/* Up Next row */}
+                <div className="rounded-xl bg-white/80 border border-[#1B4332]/10 px-3.5 py-2.5 flex items-center justify-between gap-md">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: upNextAccent.dot }}
+                      aria-hidden="true"
+                    />
+                    <span className="font-label text-[12px] font-semibold text-[#2D6A4F] shrink-0">
+                      Up Next
                     </span>
-                    <span className="font-body text-body-sm text-on-surface truncate">
-                      {followingStop.title}
+                    <span className="font-body text-[13px] font-medium text-[#1B4332] truncate">
+                      {upNextItem.title}
                     </span>
                   </div>
-                  <span className="font-mono text-mono-sm text-primary tabular-nums shrink-0">
-                    {followingStop.timeLabel}
+                  <span className="font-mono text-[12px] text-[#1B4332]/80 tabular-nums shrink-0">
+                    {upNextItem.timeLabel}
                   </span>
-                </Link>
-              )}
-            </>
-          ) : (
+                </div>
+              </Link>
+            );
+          })()
+        ) : (
+          <article className="rounded-2xl bg-gradient-to-br from-[#E3F1E1]/65 via-[#FAF6EE] to-[#FBF1CF]/30 border border-[#1B4332]/15 p-5">
             <p className="font-body text-body-md text-on-surface-variant">
               No confirmed stops yet. Add your first stop in Itinerary.
             </p>
-          )}
-
-        </article>
+          </article>
+        )}
       </section>
 
       {/* Polls Needing Your Vote (Swipe Deck) */}
