@@ -2,7 +2,13 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { onAuthStateChanged, signOut as firebaseSignOut, type User } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured } from '../lib/firebase';
-import { fetchTripByInviteCodeFromSupabase, fetchTripsFromSupabase, supabase, upsertTripToSupabase } from '../lib/supabase';
+import {
+  deleteTripFromSupabase,
+  fetchTripByInviteCodeFromSupabase,
+  fetchTripsFromSupabase,
+  supabase,
+  upsertTripToSupabase,
+} from '../lib/supabase';
 import { INITIAL_TRIPS } from '../data/seedData';
 import { computeDaysLeft, formatDateRange, generateTripDays } from '../lib/dateUtils';
 import type {
@@ -781,6 +787,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       return remaining;
     });
+    void deleteTripFromSupabase(tripId);
     showToast(target ? `Deleted "${target.title}"` : 'Trip deleted');
   };
 

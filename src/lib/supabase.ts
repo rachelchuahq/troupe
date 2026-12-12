@@ -48,3 +48,8 @@ export async function upsertTripToSupabase(trip: Trip): Promise<void> {
     { onConflict: 'id' }
   );
 }
+
+export async function deleteTripFromSupabase(tripId: string): Promise<void> {
+  if (!supabase) return;
+  await supabase.from('troupe_trips').delete().eq('id', tripId);
+}
