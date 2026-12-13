@@ -537,7 +537,10 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             ),
           })
         );
-        setTrips(reconciledRemote);
+        setTrips((prev) => {
+          const nextSerialized = JSON.stringify(reconciledRemote);
+          return JSON.stringify(prev) === nextSerialized ? prev : reconciledRemote;
+        });
       } else if (isFirstLoad) {
         trips.forEach((t) => {
           void upsertTripToSupabase(t);
@@ -574,7 +577,7 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (document.visibilityState === 'visible') {
         syncNow();
       }
-    }, 5000);
+    }, 15000);
 
     return () => {
       cancelled = true;

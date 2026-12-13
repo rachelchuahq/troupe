@@ -192,6 +192,70 @@ const SwipePollCard: React.FC<SwipePollCardProps> = ({
   );
 };
 
+const LiveCountdownDisplay: React.FC<{
+  targetDate: Date | null;
+  fallbackDays: number;
+  variant: 'tiles' | 'compact';
+}> = ({ targetDate, fallbackDays, variant }) => {
+  const [tickMs, setTickMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setTickMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const countdown = getLiveCountdown(targetDate, tickMs);
+
+  if (variant === 'compact') {
+    if (!countdown || countdown.isPast) return null;
+    return (
+      <div className="flex items-center gap-1.5 font-mono text-[12px] text-white tabular-nums">
+        {countdown.days > 0 && (
+          <span className="px-2.5 py-1 rounded-full bg-white/18 border border-white/25 font-semibold">
+            {countdown.days}d
+          </span>
+        )}
+        <span className="px-2.5 py-1 rounded-full bg-white/18 border border-white/25 font-semibold">
+          {String(countdown.hours).padStart(2, '0')}h
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-white/18 border border-white/25 font-semibold">
+          {String(countdown.minutes).padStart(2, '0')}m
+        </span>
+        <span className="px-2.5 py-1 rounded-full bg-white/18 border border-white/25 font-semibold">
+          {String(countdown.seconds).padStart(2, '0')}s
+        </span>
+      </div>
+    );
+  }
+
+  const tiles = [
+    { value: String(countdown?.days ?? Math.max(0, fallbackDays)), label: 'days' },
+    { value: String(countdown?.hours ?? 0).padStart(2, '0'), label: 'hours' },
+    { value: String(countdown?.minutes ?? 0).padStart(2, '0'), label: 'minutes' },
+    { value: String(countdown?.seconds ?? 0).padStart(2, '0'), label: 'seconds' },
+  ];
+
+  return (
+    <div className="grid grid-cols-4 gap-2">
+      {tiles.map((tile) => (
+        <div
+          key={tile.label}
+          className="rounded-[20px] bg-white/14 border border-white/25 py-2.5 px-1 text-center flex flex-col items-center gap-0.5"
+        >
+          <span className="font-headline text-[22px] leading-[26px] font-bold text-white tabular-nums">
+            {tile.value}
+          </span>
+          <span className="font-label text-[11px] text-white/75">
+            {tile.label}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 export const TripOverviewPage: React.FC = () => {
   const {
     trips,
@@ -227,22 +291,8 @@ export const TripOverviewPage: React.FC = () => {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setNowMs(Date.now());
-    }, 1000);
-    const handlePostNote = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!noteMessage.trim()) return;
-    addReminder({
-      title: `${currentMember.name.split(' ')[0]} says:`,
-      message: noteMessage.trim(),
-      dateLabel: 'Just now',
-      type: 'travel',
-      targetAudience: 'all',
-    });
-    setNoteMessage('');
-    setShowNoteModal(false);
-  };
-
-  return () => window.clearInterval(timer);
+    }, 30_000);
+    return () => window.clearInterval(timer);
   }, []);
 
   const isAdmin = currentRole === 'admin';
@@ -309,28 +359,12 @@ export const TripOverviewPage: React.FC = () => {
   const nextStopTarget = nextStop
     ? getStopTargetDate(activeTrip.startDate, nextStop.dayKey, nextStop.timeLabel)
     : null;
-  const nextStopCountdown = getLiveCountdown(nextStopTarget, nowMs);
 
   const followingStop = useMemo(() => {
     if (!nextStop || activeTrip.itinerary.length < 2) return undefined;
     const idx = activeTrip.itinerary.findIndex((s) => s.id === nextStop.id);
     return idx >= 0 ? activeTrip.itinerary[idx + 1] : undefined;
   }, [activeTrip.itinerary, nextStop]);
-
-  const relativeNextLabel = (() => {
-    if (!nextStopCountdown) return 'Up next:';
-    if (nextStopCountdown.isPast) return 'Happening now:';
-    if (nextStopCountdown.days > 0) {
-      return `In ${nextStopCountdown.days} ${nextStopCountdown.days === 1 ? 'day' : 'days'}:`;
-    }
-    if (nextStopCountdown.hours > 0) {
-      const hrPart = `${nextStopCountdown.hours} ${nextStopCountdown.hours === 1 ? 'hr' : 'hrs'}`;
-      const minPart = nextStopCountdown.minutes > 0 ? ` ${nextStopCountdown.minutes}m` : '';
-      return `In ${hrPart}${minPart}:`;
-    }
-    const mins = Math.max(1, nextStopCountdown.minutes);
-    return `In ${mins} ${mins === 1 ? 'min' : 'mins'}:`;
-  })();
 
   const myPendingPayment = activeTrip.payments.find(
     (p) => p.memberId === currentMember.id && (p.status === 'pending' || p.status === 'review')
@@ -1161,12 +1195,6 @@ export const TripOverviewPage: React.FC = () => {
 
             // STATE 1: Countdown (> 1 day before trip)
             if (isCountdownFar) {
-              const tiles = [
-                { value: String(nextStopCountdown?.days ?? Math.max(0, daysUntilStart)), label: 'days' },
-                { value: String(nextStopCountdown?.hours ?? 0).padStart(2, '0'), label: 'hours' },
-                { value: String(nextStopCountdown?.minutes ?? 0).padStart(2, '0'), label: 'minutes' },
-                { value: String(nextStopCountdown?.seconds ?? 0).padStart(2, '0'), label: 'seconds' },
-              ];
               return (
                 <Link
                   to={stopHref}
@@ -1197,21 +1225,11 @@ export const TripOverviewPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-2">
-                    {tiles.map((tile) => (
-                      <div
-                        key={tile.label}
-                        className="rounded-[20px] bg-white/14 border border-white/25 py-2.5 px-1 text-center flex flex-col items-center gap-0.5"
-                      >
-                        <span className="font-headline text-[22px] leading-[26px] font-bold text-white tabular-nums">
-                          {tile.value}
-                        </span>
-                        <span className="font-label text-[11px] text-white/75">
-                          {tile.label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                  <LiveCountdownDisplay
+                    targetDate={nextStopTarget}
+                    fallbackDays={daysUntilStart}
+                    variant="tiles"
+                  />
                 </Link>
               );
             }
@@ -1251,23 +1269,12 @@ export const TripOverviewPage: React.FC = () => {
                 </div>
 
                 {/* Smaller countdown row (only before trip starts) */}
-                {daysUntilStart > 0 && nextStopCountdown && !nextStopCountdown.isPast && (
-                  <div className="flex items-center gap-1.5 font-mono text-[12px] text-white tabular-nums">
-                    {nextStopCountdown.days > 0 && (
-                      <span className="px-2.5 py-1 rounded-full bg-white/18 border border-white/25 font-semibold">
-                        {nextStopCountdown.days}d
-                      </span>
-                    )}
-                    <span className="px-2.5 py-1 rounded-full bg-white/18 border border-white/25 font-semibold">
-                      {String(nextStopCountdown.hours).padStart(2, '0')}h
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full bg-white/18 border border-white/25 font-semibold">
-                      {String(nextStopCountdown.minutes).padStart(2, '0')}m
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full bg-white/18 border border-white/25 font-semibold">
-                      {String(nextStopCountdown.seconds).padStart(2, '0')}s
-                    </span>
-                  </div>
+                {daysUntilStart > 0 && (
+                  <LiveCountdownDisplay
+                    targetDate={nextStopTarget}
+                    fallbackDays={daysUntilStart}
+                    variant="compact"
+                  />
                 )}
 
                 {/* Up Next row */}

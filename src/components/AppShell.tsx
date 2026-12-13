@@ -48,17 +48,9 @@ export const AppShell: React.FC<AppShellProps> = ({
       }`}
     >
       <div
-        style={
-          isGlass
-            ? {
-                backgroundImage:
-                  'radial-gradient(ellipse 95% 42% at 68% 6%, rgba(232,179,154,0.62), transparent 68%), linear-gradient(180deg, #6F89A6 0%, #A9B8CC 36%, #4A627B 72%, #2F4358 100%)',
-              }
-            : undefined
-        }
         className={`w-full max-w-[430px] min-h-screen flex flex-col relative ${
           isGlass
-            ? 'text-white'
+            ? 'troupe-glass-bg text-white'
             : 'bg-surface text-on-surface shadow-sm border-x border-outline-variant/40'
         } ${hideBottomNav ? 'pb-2xl' : isGlass ? 'pb-[104px]' : 'pb-[88px]'}`}
       >
