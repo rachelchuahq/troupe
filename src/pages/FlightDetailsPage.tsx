@@ -157,48 +157,48 @@ export const FlightDetailsPage: React.FC = () => {
         {/* Terminal, Gate, Seat, Baggage */}
         <div className="grid grid-cols-4 gap-md pt-sm border-t border-white/20 items-start">
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-white/60 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/80 whitespace-nowrap">
               Terminal
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.terminal ? 'text-white' : 'text-white/50 font-normal text-[12px]'
+                meta.terminal ? 'text-white' : 'text-white/65 font-normal text-[12px]'
               }`}
             >
               {meta.terminal || 'Not set'}
             </span>
           </div>
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-white/60 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/80 whitespace-nowrap">
               Gate
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.gate ? 'text-white' : 'text-white/50 font-normal text-[12px]'
+                meta.gate ? 'text-white' : 'text-white/65 font-normal text-[12px]'
               }`}
             >
               {meta.gate || 'Not set'}
             </span>
           </div>
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-white/60 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/80 whitespace-nowrap">
               Seat
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.seat ? 'text-white' : 'text-white/50 font-normal text-[12px]'
+                meta.seat ? 'text-white' : 'text-white/65 font-normal text-[12px]'
               }`}
             >
               {meta.seat || 'Not set'}
             </span>
           </div>
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-white/60 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/80 whitespace-nowrap">
               Baggage
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.baggage ? 'text-white' : 'text-white/50 font-normal text-[12px]'
+                meta.baggage ? 'text-white' : 'text-white/65 font-normal text-[12px]'
               }`}
             >
               {meta.baggage || 'Not set'}
@@ -206,7 +206,7 @@ export const FlightDetailsPage: React.FC = () => {
           </div>
         </div>
         {!meta.terminal && !meta.gate && !meta.seat && !meta.baggage && (
-          <p className="font-body text-[11px] text-white/65 -mt-xs">
+          <p className="font-body text-[11px] text-white/80 -mt-xs">
             No terminal, gate, seat, or baggage details yet.
           </p>
         )}
@@ -503,7 +503,7 @@ export const FlightDetailsPage: React.FC = () => {
         ) : (
           <>
             <div className="flex flex-col gap-[2px]">
-              <span className="font-label text-[10px] uppercase tracking-wider text-white/60 whitespace-nowrap">
+              <span className="font-label text-[10px] uppercase tracking-wider text-white/80 whitespace-nowrap">
                 Booking Reference
               </span>
               <span className="font-body text-[16px] font-bold tracking-wider text-white">

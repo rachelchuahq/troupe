@@ -12,10 +12,28 @@
     color: #1e2b3a;
     background-color: #ffffff;
   }
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    color: #ffffff;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: rgba(255, 255, 255, 0.68);
+  }
   input[type='date']::-webkit-calendar-picker-indicator,
   input[type='time']::-webkit-calendar-picker-indicator {
     filter: invert(1) opacity(0.85);
   }
+}
+
+main > section > h1,
+main > section > h2,
+main > section > div > h1,
+main > section > div > h2,
+main > section > div > div > h1,
+main > section > div > div > p {
+  text-shadow: 0 1px 10px rgba(18, 32, 48, 0.35);
 }
 
 .troupe-glass-bg {

@@ -626,7 +626,7 @@ export const AuthPage: React.FC = () => {
                 )}
 
                 {errorMsg && (
-                  <p role="alert" className="font-body text-body-sm text-error bg-error/10 border border-error/20 rounded-md px-md py-sm">
+                  <p role="alert" className="font-body text-body-sm text-on-error-container bg-error-container border border-error/40 rounded-md px-md py-sm">
                     {errorMsg}
                   </p>
                 )}
@@ -721,7 +721,7 @@ export const AuthPage: React.FC = () => {
                 )}
 
                 {errorMsg && (
-                  <p role="alert" className="font-body text-body-sm text-error bg-error/10 border border-error/20 rounded-md px-md py-sm">
+                  <p role="alert" className="font-body text-body-sm text-on-error-container bg-error-container border border-error/40 rounded-md px-md py-sm">
                     {errorMsg}
                   </p>
                 )}

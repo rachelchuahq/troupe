@@ -2510,7 +2510,7 @@ export const ItineraryPage: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => declineSuggestion(sug.id)}
-                                      className="inline-flex items-center px-sm py-[4px] rounded-full bg-error-container/70 text-error border border-error/30 font-label text-[11px] hover:bg-error hover:text-on-error transition-colors"
+                                      className="inline-flex items-center px-sm py-[4px] rounded-full bg-error-container text-on-error-container border border-error/40 font-label text-[11px] hover:bg-[#D94E3E] hover:text-white transition-colors"
                                     >
                                       Reject
                                     </button>
@@ -3344,7 +3344,7 @@ export const ItineraryPage: React.FC = () => {
                                 {meta.terminal || meta.gate || meta.seat || meta.baggage ? (
                                   <div className="grid grid-cols-4 gap-xs pt-sm border-t border-white/20">
                                     <div className="flex flex-col">
-                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
+                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/80">
                                         Terminal
                                       </span>
                                       <span className="font-body text-[13px] font-semibold text-white">
@@ -3352,7 +3352,7 @@ export const ItineraryPage: React.FC = () => {
                                       </span>
                                     </div>
                                     <div className="flex flex-col">
-                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
+                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/80">
                                         Gate
                                       </span>
                                       <span className="font-body text-[13px] font-semibold text-white">
@@ -3360,7 +3360,7 @@ export const ItineraryPage: React.FC = () => {
                                       </span>
                                     </div>
                                     <div className="flex flex-col">
-                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
+                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/80">
                                         Seat
                                       </span>
                                       <span className="font-body text-[13px] font-semibold text-white">
@@ -3368,7 +3368,7 @@ export const ItineraryPage: React.FC = () => {
                                       </span>
                                     </div>
                                     <div className="flex flex-col">
-                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
+                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/80">
                                         Baggage
                                       </span>
                                       <span className="font-body text-[13px] font-semibold text-white">
@@ -3405,7 +3405,7 @@ export const ItineraryPage: React.FC = () => {
                               {/* Stub */}
                               <div className="bg-[#13283D]/42 px-md py-sm flex items-center justify-between gap-md text-white">
                                 <div className="flex flex-col gap-[3px]">
-                                  <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
+                                  <span className="font-label text-[10px] uppercase tracking-wider text-white/80">
                                     Booking ref
                                   </span>
                                   <span className="font-body text-[14px] font-bold tracking-wider text-white">

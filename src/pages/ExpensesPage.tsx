@@ -1207,7 +1207,7 @@ export const ExpensesPage: React.FC = () => {
                       </span>
                       <div className="flex flex-col gap-0.5 min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-sm">
-                          <span className="font-label text-[11px] font-semibold uppercase tracking-wider text-[#F07A3A]">
+                          <span className="font-label text-[11px] font-semibold uppercase tracking-wider text-[#FFB088]">
                             Troupe · Push reminder
                           </span>
                           <span className="font-mono text-[10px] text-white/60">now</span>
@@ -1486,7 +1486,7 @@ export const ExpensesPage: React.FC = () => {
           <section className="flex flex-col gap-md">
             <div className="flex items-center justify-between gap-md">
               <h2 className="font-headline text-title-lg text-on-surface">You owe:</h2>
-              <span className="font-label text-label-md text-secondary tabular-nums">
+              <span className="px-sm py-[3px] rounded-full bg-[#1B2D42]/68 border border-white/25 backdrop-blur-md font-label text-label-md text-secondary tabular-nums">
                 {openYouOweCount} open
                 {totalYouOwe > 0 ? ` · ₱${totalYouOwe.toFixed(2)}` : ''}
               </span>
@@ -1507,7 +1507,7 @@ export const ExpensesPage: React.FC = () => {
           <section className="flex flex-col gap-md">
             <div className="flex items-center justify-between gap-md">
               <h2 className="font-headline text-title-lg text-on-surface">People owe you:</h2>
-              <span className="font-label text-label-md text-success tabular-nums">
+              <span className="px-sm py-[3px] rounded-full bg-[#1B2D42]/68 border border-white/25 backdrop-blur-md font-label text-label-md text-success tabular-nums">
                 {openOwedToYouCount} open
                 {totalOwedToYou > 0 ? ` · ₱${totalOwedToYou.toFixed(2)}` : ''}
               </span>
@@ -1528,7 +1528,7 @@ export const ExpensesPage: React.FC = () => {
           <section className="flex flex-col gap-md">
             <div className="flex items-center justify-between gap-md">
               <h2 className="font-headline text-title-lg text-on-surface">Settled amounts:</h2>
-              <span className="font-label text-label-md text-success tabular-nums">
+              <span className="px-sm py-[3px] rounded-full bg-[#1B2D42]/68 border border-white/25 backdrop-blur-md font-label text-label-md text-success tabular-nums">
                 {settledItems.length} settled
                 {totalSettledAmount > 0 ? ` · ₱${totalSettledAmount.toFixed(2)}` : ''}
               </span>

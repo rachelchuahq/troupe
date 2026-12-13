@@ -391,7 +391,7 @@ export const HotelDetailsPage: React.FC = () => {
 
         <div className="flex items-center justify-between gap-sm">
           <div className="flex flex-col">
-            <span className="font-label text-[10px] uppercase tracking-wider text-white/60">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/80">
               Confirmation number
             </span>
             <span className="font-mono text-[15px] font-bold text-white">
@@ -413,7 +413,7 @@ export const HotelDetailsPage: React.FC = () => {
 
         <div className="pt-sm border-t border-white/20 flex items-center justify-between gap-sm">
           <div className="flex flex-col min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-white/60">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/80">
               Address
             </span>
             <span className="font-body text-body-sm text-white truncate">
@@ -435,7 +435,7 @@ export const HotelDetailsPage: React.FC = () => {
 
         <div className="pt-sm border-t border-white/20 flex items-center justify-between gap-sm">
           <div className="flex flex-col min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-white/60">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/80">
               Hotel phone
             </span>
             <span className="font-body text-body-sm font-medium text-white tabular-nums">
@@ -484,7 +484,7 @@ export const HotelDetailsPage: React.FC = () => {
                   <div className="flex flex-col min-w-0">
                     <span
                       className={`font-body text-body-md font-medium ${
-                        isMuted ? 'text-white/50 line-through' : 'text-white'
+                        isMuted ? 'text-white/65 line-through' : 'text-white'
                       }`}
                     >
                       {rem.label}

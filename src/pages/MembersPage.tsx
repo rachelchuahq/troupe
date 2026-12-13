@@ -36,7 +36,7 @@ export const MembersPage: React.FC = () => {
       {/* Roles Guide Card */}
       <article className="rounded-lg bg-surface-container-lowest border border-outline-variant p-lg flex flex-col gap-md">
         <div className="flex items-start gap-md">
-          <span className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full bg-secondary text-on-secondary shrink-0">
+          <span className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full bg-[#F07A3A] text-white shrink-0">
             <span
               className="material-symbols-outlined text-[16px] icon-filled"
               aria-hidden="true"

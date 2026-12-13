@@ -66,7 +66,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <header
           className={`sticky top-0 z-20 px-page-margin py-md flex items-center justify-between gap-md ${
             isGlass
-              ? 'bg-white/10 backdrop-blur-md border-b border-white/15'
+              ? 'bg-[#182A3D]/44 backdrop-blur-xl border-b border-white/20'
               : 'bg-surface border-b border-outline-variant'
           }`}
         >
