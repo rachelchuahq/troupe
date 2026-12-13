@@ -102,7 +102,7 @@ export const PaymentsPage: React.FC = () => {
                     selectedReceiptName || myDuePayment.receiptName
                   )
                 }
-                className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] transition-colors duration-state-change ease-state-change"
+                className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-full bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] transition-colors duration-state-change ease-state-change"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   check_circle
@@ -209,14 +209,14 @@ export const PaymentsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => confirmPayment(proof.id)}
-                    className="flex-1 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-state-change ease-state-change"
+                    className="flex-1 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-state-change ease-state-change"
                   >
                     <span className="text-label-lg">Confirm</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => rejectPayment(proof.id)}
-                    className="flex-1 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-error-container text-on-error-container font-label hover:opacity-90 transition-opacity duration-state-change ease-state-change"
+                    className="flex-1 inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-error-container text-on-error-container font-label hover:opacity-90 transition-opacity duration-state-change ease-state-change"
                   >
                     <span className="text-label-lg">Reject</span>
                   </button>

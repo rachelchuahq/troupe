@@ -63,7 +63,7 @@ export const SuggestionsPage: React.FC = () => {
       <button
         type="button"
         onClick={() => setShowPollForm(true)}
-        className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.99] transition-colors"
+        className="w-full inline-flex items-center justify-center gap-xs min-h-[46px] px-lg py-sm rounded-full bg-white text-[#2F4358] font-label font-semibold shadow-sm hover:bg-white/90 active:scale-[0.99] transition-all"
       >
         <span className="material-symbols-outlined text-[18px]">add</span>
         <span className="text-label-lg">Add a poll</span>
@@ -72,20 +72,20 @@ export const SuggestionsPage: React.FC = () => {
       {showPollForm && (
         <div
           onClick={() => setShowPollForm(false)}
-          className="fixed inset-0 z-50 bg-surface/65 backdrop-blur-md flex items-center justify-center px-page-margin animate-backdrop-fade"
+          className="fixed inset-0 z-50 bg-[#1B2B3B]/65 backdrop-blur-md flex items-center justify-center px-page-margin animate-backdrop-fade"
         >
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handlePollSubmit}
-            className="w-full max-w-[398px] rounded-xl bg-surface-container-lowest border border-outline-variant p-xl shadow-xl flex flex-col gap-md animate-quick-add-pop"
+            className="w-full max-w-[398px] rounded-[32px] bg-[#2B3F54]/94 backdrop-blur-2xl border border-white/30 text-white p-xl shadow-xl flex flex-col gap-md animate-quick-add-pop"
           >
             <header className="flex items-center justify-between gap-sm">
-              <h2 className="font-headline text-title-lg text-on-surface">Add a poll</h2>
+              <h2 className="font-headline text-title-lg text-white">Add a poll</h2>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowPollForm(false)}
-                className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full text-on-surface-variant hover:bg-surface-container-low"
+                className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full text-white/75 hover:bg-white/14"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
@@ -97,25 +97,25 @@ export const SuggestionsPage: React.FC = () => {
               value={pollQuestion}
               onChange={(e) => setPollQuestion(e.target.value)}
               placeholder="Poll question (e.g. Stay an extra night in Capri?)"
-              className="w-full min-h-[44px] px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-body-md focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+              className="w-full min-h-[44px] px-md py-sm rounded-full bg-white/12 border border-white/25 text-white placeholder:text-white/50 text-body-md focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
             />
             <input
               type="text"
               value={pollDescription}
               onChange={(e) => setPollDescription(e.target.value)}
               placeholder="Details or context for voters"
-              className="w-full min-h-[44px] px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+              className="w-full min-h-[44px] px-md py-sm rounded-full bg-white/12 border border-white/25 text-white placeholder:text-white/50 text-body-sm focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
             />
             <div className="flex flex-col gap-xs">
               <div className="flex items-center justify-between">
-                <span className="font-label text-label-md text-on-surface">
+                <span className="font-label text-label-md text-white">
                   Options (up to 5)
                 </span>
                 {pollOptions.length < 5 && (
                   <button
                     type="button"
                     onClick={() => setPollOptions((prev) => [...prev, ''])}
-                    className="inline-flex items-center gap-[2px] font-label text-label-sm text-primary hover:underline"
+                    className="inline-flex items-center gap-[2px] font-label text-label-sm text-white hover:underline"
                   >
                     <span className="material-symbols-outlined text-[16px]">add</span>
                     <span>Add option</span>
@@ -133,7 +133,7 @@ export const SuggestionsPage: React.FC = () => {
                       )
                     }
                     placeholder={`Option ${idx + 1}`}
-                    className="flex-1 min-h-[40px] px-md py-xs rounded-md bg-surface-container-low border border-outline-variant text-body-sm focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    className="flex-1 min-h-[40px] px-md py-xs rounded-full bg-white/12 border border-white/25 text-white placeholder:text-white/50 text-body-sm focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
                   />
                   {pollOptions.length > 2 && (
                     <button
@@ -142,7 +142,7 @@ export const SuggestionsPage: React.FC = () => {
                       onClick={() =>
                         setPollOptions((prev) => prev.filter((_, i) => i !== idx))
                       }
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container/50"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-white/75 hover:text-[#FCA5A5] hover:bg-[#E85D4A]/20"
                     >
                       <span className="material-symbols-outlined text-[18px]">close</span>
                     </button>
@@ -153,14 +153,14 @@ export const SuggestionsPage: React.FC = () => {
             <div className="flex items-center gap-sm pt-xs">
               <button
                 type="submit"
-                className="flex-1 min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container"
+                className="flex-1 min-h-[44px] rounded-full bg-white text-[#2F4358] font-label text-label-lg font-semibold hover:bg-white/90 transition-colors"
               >
                 Post poll
               </button>
               <button
                 type="button"
                 onClick={() => setShowPollForm(false)}
-                className="min-h-[44px] px-lg rounded-md bg-surface-container-lowest border border-outline-variant font-label text-label-lg text-on-surface"
+                className="min-h-[44px] px-lg rounded-full bg-white/16 border border-white/30 font-label text-label-lg text-white hover:bg-white/24 transition-colors"
               >
                 Cancel
               </button>

@@ -26,7 +26,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   backTo,
   pageTitle,
   hideBottomNav = false,
-  variant = 'default',
+  variant = 'glass',
 }) => {
   const isGlass = variant === 'glass';
   const { currentMember, activeTrip, toast } = useTroupe();
@@ -328,19 +328,19 @@ export const AppShell: React.FC<AppShellProps> = ({
         {showQuickAdd && (
           <div
             onClick={() => setShowQuickAdd(false)}
-            className="fixed inset-0 z-50 bg-[#FAF6EE]/75 backdrop-blur-md flex items-center justify-center p-4 animate-backdrop-fade"
+            className="fixed inset-0 z-50 bg-[#2F4358]/60 backdrop-blur-md flex items-center justify-center p-4 animate-backdrop-fade"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[392px] rounded-[28px] bg-[#FDFBF7] border border-[#D6CCB8]/70 p-6 shadow-2xl flex flex-col gap-4 animate-quick-add-pop"
+              className="w-full max-w-[392px] rounded-[32px] bg-[#2C4056]/92 backdrop-blur-2xl border border-white/30 p-6 shadow-2xl flex flex-col gap-4 animate-quick-add-pop text-white"
             >
               <div className="flex items-center justify-between gap-sm">
                 <div className="flex items-center gap-2">
-                  <h2 className="font-headline text-[21px] leading-[26px] font-bold text-[#1B4332]">
+                  <h2 className="font-headline text-[21px] leading-[26px] font-bold text-white">
                     What shall we add?
                   </h2>
                   <span
-                    className="material-symbols-outlined text-[19px] text-[#5FAFA0] -rotate-12"
+                    className="material-symbols-outlined text-[19px] text-[#E8B39A] -rotate-12"
                     aria-hidden="true"
                   >
                     send
@@ -350,7 +350,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   type="button"
                   aria-label="Close quick add menu"
                   onClick={() => setShowQuickAdd(false)}
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F4EFE4] text-[#1B4332] hover:bg-[#EDE6D8] active:scale-95 transition-all"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/15 border border-white/25 text-white hover:bg-white/25 active:scale-95 transition-all"
                 >
                   <span className="material-symbols-outlined text-[18px]">close</span>
                 </button>
@@ -363,9 +363,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                     title: 'Add an Expense',
                     subtitle: 'Split a bill or log a shared receipt',
                     icon: 'receipt_long',
-                    cardBg: '#E3F1E1',
-                    border: 'rgba(111, 175, 123, 0.45)',
-                    badgeBg: '#6FAF7B',
+                    badgeBg: 'rgba(124, 224, 166, 0.25)',
+                    badgeBorder: 'rgba(124, 224, 166, 0.5)',
                     tilt: '-rotate-6',
                   },
                   {
@@ -373,9 +372,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                     title: 'Announcement',
                     subtitle: 'Post a group note to Trip Summary',
                     icon: 'campaign',
-                    cardBg: '#FBF1CF',
-                    border: 'rgba(227, 185, 60, 0.45)',
-                    badgeBg: '#E3B93C',
+                    badgeBg: 'rgba(240, 122, 58, 0.28)',
+                    badgeBorder: 'rgba(240, 122, 58, 0.55)',
                     tilt: 'rotate-6',
                   },
                   {
@@ -383,9 +381,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                     title: 'Add Itinerary Suggestion',
                     subtitle: 'Pitch a place or activity for the day timeline',
                     icon: 'add_location_alt',
-                    cardBg: '#D9EFEA',
-                    border: 'rgba(95, 175, 160, 0.45)',
-                    badgeBg: '#5FAFA0',
+                    badgeBg: 'rgba(169, 184, 204, 0.28)',
+                    badgeBorder: 'rgba(255, 255, 255, 0.45)',
                     tilt: '-rotate-6',
                   },
                   {
@@ -393,9 +390,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                     title: 'Add a Poll',
                     subtitle: 'Create a poll for the group to vote on',
                     icon: 'how_to_vote',
-                    cardBg: '#ECE6F5',
-                    border: 'rgba(167, 147, 204, 0.45)',
-                    badgeBg: '#A793CC',
+                    badgeBg: 'rgba(232, 179, 154, 0.28)',
+                    badgeBorder: 'rgba(232, 179, 154, 0.55)',
                     tilt: 'rotate-6',
                   },
                 ].map((opt, idx) => (
@@ -407,38 +403,39 @@ export const AppShell: React.FC<AppShellProps> = ({
                       navigate(opt.to);
                     }}
                     style={{
-                      backgroundColor: opt.cardBg,
-                      borderColor: opt.border,
                       animationDelay: `${idx * 55}ms`,
                     }}
-                    className="w-full min-h-[72px] px-4 py-3.5 rounded-2xl border flex items-center justify-between gap-3.5 text-left active:scale-[0.97] hover:brightness-[0.98] transition-all duration-150 animate-quick-add-pop"
+                    className="w-full min-h-[72px] px-4 py-3.5 rounded-[24px] bg-white/14 border border-white/25 hover:bg-white/22 flex items-center justify-between gap-3.5 text-left active:scale-[0.97] transition-all duration-150 animate-quick-add-pop"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <span
-                        style={{ backgroundColor: opt.badgeBg }}
-                        className={`relative inline-flex items-center justify-center w-11 h-11 rounded-2xl text-white shadow-xs shrink-0 ${opt.tilt}`}
+                        style={{
+                          backgroundColor: opt.badgeBg,
+                          borderColor: opt.badgeBorder,
+                        }}
+                        className={`relative inline-flex items-center justify-center w-11 h-11 rounded-2xl border text-white shrink-0 ${opt.tilt}`}
                       >
                         <span className="material-symbols-outlined text-[21px]" aria-hidden="true">
                           {opt.icon}
                         </span>
                         <span
-                          className="absolute -top-1 -right-1 text-[10px] leading-none text-white drop-shadow-xs"
+                          className="absolute -top-1 -right-1 text-[10px] leading-none text-white"
                           aria-hidden="true"
                         >
                           ✦
                         </span>
                       </span>
                       <div className="flex flex-col gap-0.5 min-w-0">
-                        <span className="font-headline text-[15px] font-bold text-[#1B4332]">
+                        <span className="font-headline text-[15px] font-bold text-white">
                           {opt.title}
                         </span>
-                        <span className="font-body text-[12px] leading-snug text-[#455A4F]">
+                        <span className="font-body text-[12px] leading-snug text-white/75">
                           {opt.subtitle}
                         </span>
                       </div>
                     </div>
                     <span
-                      className="material-symbols-outlined text-[20px] text-[#1B4332]/55 shrink-0"
+                      className="material-symbols-outlined text-[20px] text-white/60 shrink-0"
                       aria-hidden="true"
                     >
                       chevron_right

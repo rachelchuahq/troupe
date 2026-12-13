@@ -24,7 +24,7 @@ export const MembersPage: React.FC = () => {
         </div>
         <Link
           to="/invite"
-          className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label shrink-0 hover:bg-primary-container active:scale-[0.98] transition-colors duration-state-change ease-state-change"
+          className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-full bg-primary text-on-primary font-label shrink-0 hover:bg-primary-container active:scale-[0.98] transition-colors duration-state-change ease-state-change"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             person_add

@@ -130,7 +130,7 @@ export const CreateTripPage: React.FC = () => {
 
         <button
           type="submit"
-          className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] transition-colors duration-state-change ease-state-change"
+          className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-full bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] transition-colors duration-state-change ease-state-change"
         >
           <span className="text-label-lg">Create trip &amp; invite travelers</span>
         </button>

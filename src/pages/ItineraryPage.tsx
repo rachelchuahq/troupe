@@ -1079,7 +1079,7 @@ export const ItineraryPage: React.FC = () => {
       <button
         type="button"
         onClick={() => openCreateModal('4:00 PM')}
-        className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.99] transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="w-full inline-flex items-center justify-center gap-xs min-h-[46px] px-lg py-sm rounded-full bg-white text-[#2F4358] font-label font-semibold shadow-sm hover:bg-white/90 active:scale-[0.99] transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
       >
         <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
           add
@@ -1093,12 +1093,12 @@ export const ItineraryPage: React.FC = () => {
       {showSuggestForm && (
         <div
           onClick={() => setShowSuggestForm(false)}
-          className="fixed inset-0 z-50 bg-surface/65 backdrop-blur-md flex items-center justify-center px-page-margin animate-backdrop-fade"
+          className="fixed inset-0 z-50 bg-[#1B2B3B]/65 backdrop-blur-md flex items-center justify-center px-page-margin animate-backdrop-fade"
         >
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleSubmit}
-            className="w-full max-w-[398px] max-h-[88vh] overflow-y-auto rounded-xl bg-surface-container-lowest border border-outline-variant p-xl shadow-xl flex flex-col gap-md animate-quick-add-pop"
+            className="w-full max-w-[398px] max-h-[88vh] overflow-y-auto rounded-[32px] bg-[#2B3F54]/94 backdrop-blur-2xl border border-white/30 text-white p-xl shadow-glass flex flex-col gap-md animate-quick-add-pop"
           >
             <header className="flex items-center justify-between gap-sm">
               <h2 className="font-headline text-title-lg text-on-surface">
@@ -1500,8 +1500,8 @@ export const ItineraryPage: React.FC = () => {
                           onClick={() => setTransitMode(m.key)}
                           className={`inline-flex items-center gap-[5px] px-sm py-[5px] rounded-full border font-label text-[12px] transition-colors ${
                             active
-                              ? 'bg-[#1B4332] text-[#FDFBF5] border-[#1B4332]'
-                              : 'bg-[#DCEAF5]/60 text-[#142D22] border-[#6FA3CC]/50 hover:bg-[#DCEAF5]'
+                              ? 'bg-white text-[#2F4358] border-white font-semibold'
+                              : 'bg-white/14 text-white border-white/30 hover:bg-white/24'
                           }`}
                         >
                           <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
@@ -1556,14 +1556,14 @@ export const ItineraryPage: React.FC = () => {
                       required
                     />
                   </div>
-                  <label className="inline-flex items-center gap-xs min-h-[42px] px-md rounded-md bg-[#DCEAF5]/60 border border-[#6FA3CC]/50 cursor-pointer select-none">
+                  <label className="inline-flex items-center gap-xs min-h-[42px] px-md rounded-full bg-white/14 border border-white/30 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={transitInProgress}
                       onChange={(e) => setTransitInProgress(e.target.checked)}
-                      className="accent-[#1B4332]"
+                      className="accent-[#F07A3A]"
                     />
-                    <span className="font-label text-[12px] text-[#142D22]">
+                    <span className="font-label text-[12px] text-white">
                       In transit now
                     </span>
                   </label>
@@ -1882,10 +1882,10 @@ export const ItineraryPage: React.FC = () => {
                           key={lvl}
                           type="button"
                           onClick={() => setFoodPriceLevel(lvl)}
-                          className={`flex-1 min-h-[42px] rounded-md border font-label text-label-sm transition-colors ${
+                          className={`flex-1 min-h-[42px] rounded-full border font-label text-label-sm transition-colors ${
                             foodPriceLevel === lvl
-                              ? 'bg-[#E39A5B] text-[#FDFBF5] border-[#E39A5B]'
-                              : 'bg-surface-container-low text-on-surface border-outline-variant'
+                              ? 'bg-[#F07A3A] text-white border-[#F07A3A]'
+                              : 'bg-white/12 text-white border-white/25 hover:bg-white/20'
                           }`}
                         >
                           {lvl}
@@ -2138,7 +2138,7 @@ export const ItineraryPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="flex-1 min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="flex-1 min-h-[44px] rounded-full bg-white text-[#2F4358] font-label text-label-lg font-semibold hover:bg-white/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 {isAdmin
                   ? editingStopId
@@ -2149,7 +2149,7 @@ export const ItineraryPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowSuggestForm(false)}
-                className="min-h-[44px] px-lg rounded-md bg-surface-container-lowest border border-outline-variant font-label text-label-lg text-on-surface"
+                className="min-h-[44px] px-lg rounded-full bg-white/16 border border-white/30 font-label text-label-lg text-white hover:bg-white/24 transition-colors"
               >
                 Cancel
               </button>
@@ -2196,18 +2196,18 @@ export const ItineraryPage: React.FC = () => {
               <div
                 aria-label="Active hotel stay across days"
                 title={activeStaysForDay.map((s) => `${s.hotelName} (${s.checkInDateLabel}–${s.checkOutDateLabel})`).join(', ')}
-                className="flex items-center gap-[4px] h-[7px] w-full rounded-full bg-[#ECE6F5] border border-[#A793CC]/50 px-xs overflow-hidden"
+                className="flex items-center gap-[4px] h-[7px] w-full rounded-full bg-[#C48BB5]/22 border border-white/25 px-xs overflow-hidden backdrop-blur-sm"
               >
                 <span
                   aria-hidden="true"
-                  className="w-full h-[3px] rounded-full bg-[#A793CC]/75"
+                  className="w-full h-[3px] rounded-full bg-[#E5B8DA]"
                 />
               </div>
             )}
             {dayStops.length > 0 && (
               <div
                 aria-label="Day at a glance"
-                className="flex items-center gap-[3px] h-[10px] w-full rounded-full bg-surface-container-low p-[2px] overflow-hidden border border-outline-variant/50"
+                className="flex items-center gap-[3px] h-[10px] w-full rounded-full bg-white/14 p-[2px] overflow-hidden border border-white/25 backdrop-blur-sm"
               >
                 {dayStops.map((stop) => {
                   const theme = getStopTheme(stop.category);
@@ -2242,12 +2242,11 @@ export const ItineraryPage: React.FC = () => {
               key={`ribbon-${stay.stayId}`}
               type="button"
               onClick={() => navigate(`/itinerary/stay/${stay.stayId}`)}
-              className="w-full rounded-full bg-[#ECE6F5] hover:bg-[#E4DAF2] border border-[#A793CC]/55 px-md py-[7px] flex items-center justify-between gap-sm text-[#142D22] transition-colors"
+              className="w-full rounded-full bg-[#C48BB5]/22 hover:bg-[#C48BB5]/32 border border-white/30 backdrop-blur-xl px-md py-[8px] flex items-center justify-between gap-sm text-white transition-colors"
             >
               <div className="flex items-center gap-xs min-w-0">
                 <span
-                  className="material-symbols-outlined text-[15px] shrink-0"
-                  style={{ color: '#A793CC' }}
+                  className="material-symbols-outlined text-[15px] shrink-0 text-[#E5B8DA]"
                   aria-hidden="true"
                 >
                   hotel
@@ -2258,7 +2257,7 @@ export const ItineraryPage: React.FC = () => {
                     : `Staying at ${stay.hotelName} · Night ${nightNum} of ${stay.totalNights}`}
                 </span>
               </div>
-              <span className="material-symbols-outlined text-[16px] text-[#142D22]/60 shrink-0">
+              <span className="material-symbols-outlined text-[16px] text-white/70 shrink-0">
                 chevron_right
               </span>
             </button>
@@ -2276,7 +2275,7 @@ export const ItineraryPage: React.FC = () => {
         </div>
 
         {dayTimelineItems.length === 0 ? (
-          <div className="rounded-xl bg-surface-container-lowest border border-outline-variant p-lg flex flex-col items-center gap-md text-center">
+          <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col items-center gap-md text-center">
             <p className="font-body text-body-md text-on-surface-variant">
               No stops or suggestions for this day yet.
             </p>
@@ -2335,10 +2334,10 @@ export const ItineraryPage: React.FC = () => {
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute left-1/2 -translate-x-1/2 top-1/2 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                    className="absolute left-1/2 -translate-x-1/2 top-1/2 bottom-0 w-0 border-l border-dashed border-white/45"
                   />
                   {draggedStopId ? (
-                    <span className="relative z-10 inline-flex px-md py-[3px] rounded-full bg-primary-95 text-primary border border-primary/40 font-label text-[11px] tabular-nums">
+                    <span className="relative z-10 inline-flex px-md py-[3px] rounded-full bg-white text-[#2F4358] font-label text-[11px] font-semibold tabular-nums shadow-sm">
                       {isSlotActive
                         ? `Drop at ${formatMinutes12h(topSlotMins)}`
                         : `${formatMinutes12h(topSlotMins)} · 15m slot`}
@@ -2349,7 +2348,7 @@ export const ItineraryPage: React.FC = () => {
                       aria-label="Add activity at start of day"
                       title="Add activity at start of day"
                       onClick={() => openCreateModal('8:00 AM')}
-                      className="relative z-10 inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-primary-95 text-primary border border-primary/30 hover:bg-primary hover:text-on-primary hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
+                      className="relative z-10 inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-white/20 text-white border border-white/35 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
                     >
                       <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
                         add
@@ -2399,18 +2398,18 @@ export const ItineraryPage: React.FC = () => {
                     <div className="relative py-sm flex items-center justify-center">
                       <span
                         aria-hidden="true"
-                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l border-dashed border-white/45"
                       />
-                      <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-surface-container-lowest border border-outline-variant/80 shadow-xs select-none">
+                      <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-white/18 backdrop-blur-md border border-white/30 shadow-xs select-none">
                         <span
                           aria-hidden="true"
-                          className="w-[9px] h-[9px] rounded-full bg-warning shrink-0"
+                          className="w-[8px] h-[8px] rounded-full bg-[#F07A3A] shrink-0"
                         />
-                        <span className="font-body text-[13px] font-bold text-on-surface tabular-nums">
+                        <span className="font-body text-[13px] font-bold text-white tabular-nums">
                           {startTimeText}
                         </span>
                         {endTimeText && (
-                          <span className="font-body text-[11px] text-on-surface-variant tabular-nums">
+                          <span className="font-body text-[11px] text-white/75 tabular-nums">
                             – {endTimeText}
                           </span>
                         )}
@@ -2419,7 +2418,7 @@ export const ItineraryPage: React.FC = () => {
 
                     {/* Suggestion Card */}
                     <div className="w-full min-w-0">
-                      <article className="relative rounded-xl bg-warning-container/45 border border-warning/50 border-l-4 border-l-warning p-md overflow-hidden">
+                      <article className="relative rounded-[32px] bg-[#E8B39A]/18 backdrop-blur-xl border border-white/30 p-lg overflow-hidden shadow-glass">
                           <div
                             className={`flex flex-col gap-xs transition-all duration-surface-enter ${
                               isDeletingSug
@@ -2537,7 +2536,7 @@ export const ItineraryPage: React.FC = () => {
                       <div className="relative py-sm flex items-center justify-center">
                         <span
                           aria-hidden="true"
-                          className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                          className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l border-dashed border-white/45"
                         />
                         <div className="relative z-10 inline-flex flex-col items-center gap-[4px]">
                           <button
@@ -2549,7 +2548,7 @@ export const ItineraryPage: React.FC = () => {
                                 getMidpointTimeLabel(item.timeLabel, nextItem.timeLabel)
                               )
                             }
-                            className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-primary-95 text-primary border border-primary/30 hover:bg-primary hover:text-on-primary hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
+                            className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-white/20 text-white border border-white/35 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
                           >
                             <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
                               add
@@ -2557,7 +2556,7 @@ export const ItineraryPage: React.FC = () => {
                           </button>
                           {!overlapsNext &&
                             !(nextItem.kind === 'stop' && isTransitStop(nextItem.stop.category)) && (
-                              <span className="px-sm py-[2px] rounded-full bg-surface-container-low border border-outline-variant/60 font-body text-[12px] text-on-surface-variant/90">
+                              <span className="px-sm py-[2px] rounded-full bg-white/12 backdrop-blur-md border border-white/25 font-body text-[12px] text-white/85">
                                 {gapLabel ?? 'Free time'}
                               </span>
                             )}
@@ -2667,19 +2666,19 @@ export const ItineraryPage: React.FC = () => {
                     <div className="relative py-sm flex items-center justify-center">
                       <span
                         aria-hidden="true"
-                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l border-dashed border-white/45"
                       />
-                      <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-surface-container-lowest border border-outline-variant/80 shadow-xs select-none">
+                      <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-white/18 backdrop-blur-md border border-white/30 shadow-xs select-none">
                         <span
                           aria-hidden="true"
-                          className="w-[9px] h-[9px] rounded-full shrink-0"
-                          style={{ backgroundColor: theme.accent }}
+                          className="w-[8px] h-[8px] rounded-full shrink-0"
+                          style={{ backgroundColor: isHappeningNow ? '#F07A3A' : theme.accent }}
                         />
-                        <span className="font-body text-[13px] font-bold text-on-surface tabular-nums">
+                        <span className="font-body text-[13px] font-bold text-white tabular-nums">
                           {displayStartTime}
                         </span>
                         {displayEndTime && (
-                          <span className="font-body text-[11px] text-on-surface-variant tabular-nums">
+                          <span className="font-body text-[11px] text-white/75 tabular-nums">
                             – {displayEndTime}
                           </span>
                         )}
@@ -2764,49 +2763,49 @@ export const ItineraryPage: React.FC = () => {
                                 setDraggedStopId(null);
                                 setDragOverStopId(null);
                               }}
-                              className={`relative z-10 mx-xs rounded-xl bg-[#DCEAF5] border border-[#6FA3CC]/55 shadow-xs transition-all overflow-visible ${
+                              className={`relative z-10 mx-xs rounded-[32px] bg-[#6FA3CC]/20 backdrop-blur-xl border border-white/30 shadow-glass transition-all overflow-visible text-white ${
                                 isInTransit || highlightedStopId === stop.id
-                                  ? 'ring-2 ring-[#6FA3CC] shadow-sm'
+                                  ? 'ring-2 ring-[#F07A3A] shadow-md'
                                   : ''
                               } ${isDone ? 'opacity-75' : ''} ${
                                 isDragging ? 'opacity-50 scale-[0.98]' : ''
-                              } ${isDropTarget ? 'ring-2 ring-primary' : ''}`}
+                              } ${isDropTarget ? 'ring-2 ring-white' : ''}`}
                             >
                               {/* Subtle perforated top & bottom transfer-ticket edges */}
                               <div
                                 aria-hidden="true"
-                                className="pointer-events-none absolute -top-[3px] left-[10px] right-[10px] h-[5px] opacity-90"
+                                className="pointer-events-none absolute -top-[3px] left-[18px] right-[18px] h-[5px] opacity-60"
                                 style={{
                                   backgroundImage:
-                                    'radial-gradient(circle, #FDFBF5 2px, transparent 2.5px)',
+                                    'radial-gradient(circle, rgba(255,255,255,0.45) 1.5px, transparent 2px)',
                                   backgroundSize: '10px 5px',
                                   backgroundRepeat: 'repeat-x',
                                 }}
                               />
                               <div
                                 aria-hidden="true"
-                                className="pointer-events-none absolute -bottom-[3px] left-[10px] right-[10px] h-[5px] opacity-90"
+                                className="pointer-events-none absolute -bottom-[3px] left-[18px] right-[18px] h-[5px] opacity-60"
                                 style={{
                                   backgroundImage:
-                                    'radial-gradient(circle, #FDFBF5 2px, transparent 2.5px)',
+                                    'radial-gradient(circle, rgba(255,255,255,0.45) 1.5px, transparent 2px)',
                                   backgroundSize: '10px 5px',
                                   backgroundRepeat: 'repeat-x',
                                 }}
                               />
 
                               <div
-                                className={`flex items-stretch rounded-xl overflow-hidden transition-all duration-surface-enter ${
+                                className={`flex items-stretch rounded-[32px] overflow-hidden transition-all duration-surface-enter ${
                                   isDeletingStop
                                     ? 'blur-[4px] opacity-55 pointer-events-none select-none'
                                     : ''
                                 }`}
                               >
                                 {/* Left Vertical Accent Tab */}
-                                <div className="w-[74px] shrink-0 bg-[#6FA3CC] text-[#FDFBF5] px-xs py-sm flex flex-col items-center justify-between gap-[4px] border-r-2 border-dashed border-[#FDFBF5]/60">
-                                  <span className="font-label text-[9px] font-bold tracking-[0.2em] uppercase text-[#FDFBF5]/95">
+                                <div className="w-[74px] shrink-0 bg-[#6FA3CC]/38 text-white px-xs py-sm flex flex-col items-center justify-between gap-[4px] border-r border-dashed border-white/35">
+                                  <span className="font-label text-[9px] font-bold tracking-[0.2em] uppercase text-white/90">
                                     TRANSIT
                                   </span>
-                                  <div className="w-[36px] h-[36px] rounded-full bg-[#FDFBF5] text-[#142D22] flex items-center justify-center shadow-xs">
+                                  <div className="w-[36px] h-[36px] rounded-full bg-white/22 border border-white/35 text-white flex items-center justify-center shadow-xs">
                                     <span
                                       className="material-symbols-outlined text-[20px]"
                                       aria-hidden="true"
@@ -2814,7 +2813,7 @@ export const ItineraryPage: React.FC = () => {
                                       {modeMeta.icon}
                                     </span>
                                   </div>
-                                  <span className="font-label text-[11px] font-semibold text-[#FDFBF5] leading-none text-center">
+                                  <span className="font-label text-[11px] font-semibold text-white leading-none text-center">
                                     {modeMeta.label}
                                   </span>
                                 </div>
@@ -2829,24 +2828,24 @@ export const ItineraryPage: React.FC = () => {
                                           title={stop.locked ? 'Locked stop' : 'Drag to reorder'}
                                           aria-hidden="true"
                                           className={`material-symbols-outlined text-[15px] shrink-0 -ml-xs ${
-                                            stop.locked ? 'text-[#142D22]/25' : 'text-[#142D22]/50'
+                                            stop.locked ? 'text-white/25' : 'text-white/55'
                                           }`}
                                         >
                                           drag_indicator
                                         </span>
                                       )}
                                       {isInTransit ? (
-                                        <span className="inline-flex items-center gap-[5px] px-sm py-[2px] rounded-full bg-[#1B4332] text-[#FDFBF5] font-label text-[10px] font-semibold">
+                                        <span className="inline-flex items-center gap-[5px] px-sm py-[2px] rounded-full bg-[#F07A3A] text-white font-label text-[10px] font-semibold">
                                           <span className="relative flex h-[6px] w-[6px]">
-                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#9FE3B6] opacity-85" />
-                                            <span className="relative inline-flex rounded-full h-[6px] w-[6px] bg-[#9FE3B6]" />
+                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-85" />
+                                            <span className="relative inline-flex rounded-full h-[6px] w-[6px] bg-white" />
                                           </span>
                                           <span>In transit</span>
                                         </span>
                                       ) : (
-                                        <span className="inline-flex items-center gap-[3px] text-[#142D22]/80 font-label text-[11px] truncate">
+                                        <span className="inline-flex items-center gap-[3px] text-white/80 font-label text-[11px] truncate">
                                           <span
-                                            className="material-symbols-outlined text-[13px] text-[#3E76A3] shrink-0"
+                                            className="material-symbols-outlined text-[13px] text-[#F07A3A] shrink-0"
                                             aria-hidden="true"
                                           >
                                             notifications_active
@@ -2873,7 +2872,7 @@ export const ItineraryPage: React.FC = () => {
                                             },
                                           });
                                         }}
-                                        className="px-xs py-[2px] rounded-md font-label text-[10px] font-semibold text-[#1B4332] hover:bg-white/75 transition-colors"
+                                        className="px-xs py-[2px] rounded-full font-label text-[10px] font-semibold text-white/95 hover:bg-white/18 transition-colors"
                                       >
                                         + Add as expense
                                       </button>
@@ -2889,8 +2888,8 @@ export const ItineraryPage: React.FC = () => {
                                         onClick={(e) => e.stopPropagation()}
                                         className={`inline-flex items-center justify-center w-[24px] h-[24px] rounded-full border transition-colors shrink-0 ${
                                           isDone
-                                            ? 'border-[#1B4332] bg-[#1B4332]/15 text-[#1B4332] hover:bg-[#1B4332]/25'
-                                            : 'border-[#6FA3CC] bg-white/85 hover:bg-white'
+                                            ? 'border-white/50 bg-white/25 text-white hover:bg-white/35'
+                                            : 'border-white/35 bg-white/18 hover:bg-white/30'
                                         }`}
                                       >
                                         <span className="text-[12px] leading-none" aria-hidden="true">
@@ -2908,7 +2907,7 @@ export const ItineraryPage: React.FC = () => {
                                               e.stopPropagation();
                                               setOpenMenuStopId(isMenuOpen ? null : stop.id);
                                             }}
-                                            className="inline-flex items-center justify-center w-[24px] h-[24px] rounded-full text-[#142D22]/70 hover:text-[#142D22] hover:bg-white/60 transition-colors"
+                                            className="inline-flex items-center justify-center w-[24px] h-[24px] rounded-full text-white/75 hover:text-white hover:bg-white/16 transition-colors"
                                           >
                                             <span className="material-symbols-outlined text-[16px]">
                                               more_horiz
@@ -2918,7 +2917,7 @@ export const ItineraryPage: React.FC = () => {
                                             <div
                                               onMouseDown={(e) => e.stopPropagation()}
                                               onClick={(e) => e.stopPropagation()}
-                                              className="absolute right-0 top-[28px] z-50 min-w-[132px] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-xs flex flex-col"
+                                              className="absolute right-0 top-[28px] z-50 min-w-[132px] rounded-2xl bg-[#2B3F54]/95 backdrop-blur-2xl border border-white/30 shadow-xl py-xs flex flex-col text-white"
                                             >
                                               <button
                                                 type="button"
@@ -2926,7 +2925,7 @@ export const ItineraryPage: React.FC = () => {
                                                   setOpenMenuStopId(null);
                                                   openEditStopModal(stop);
                                                 }}
-                                                className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                                className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-white hover:bg-white/14"
                                               >
                                                 <span className="material-symbols-outlined text-[16px]">
                                                   edit
@@ -2941,7 +2940,7 @@ export const ItineraryPage: React.FC = () => {
                                                     locked: !stop.locked,
                                                   });
                                                 }}
-                                                className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                                className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-white hover:bg-white/14"
                                               >
                                                 <span className="material-symbols-outlined text-[16px]">
                                                   {stop.locked ? 'lock_open' : 'lock'}
@@ -2954,7 +2953,7 @@ export const ItineraryPage: React.FC = () => {
                                                   setOpenMenuStopId(null);
                                                   setConfirmDeleteKey(`stop-${stop.id}`);
                                                 }}
-                                                className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-error hover:bg-error-container/40"
+                                                className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-[#FCA5A5] hover:bg-[#E85D4A]/20"
                                               >
                                                 <span className="material-symbols-outlined text-[16px]">
                                                   delete
@@ -2972,21 +2971,21 @@ export const ItineraryPage: React.FC = () => {
                                   <div className="flex flex-col gap-[3px]">
                                     <div className="relative flex items-center px-[4px] h-[20px]">
                                       {/* Left Station Dot (hollow circle) */}
-                                      <span className="relative z-10 w-[10px] h-[10px] rounded-full bg-[#FDFBF5] border-[2.5px] border-[#142D22] shrink-0" />
+                                      <span className="relative z-10 w-[10px] h-[10px] rounded-full bg-[#2F4358] border-2 border-white shrink-0" />
                                       {/* Thick Rounded Line + Progress Fill + Dotted Trail + Vehicle */}
-                                      <div className="relative flex-1 h-[4px] mx-[2px] rounded-full bg-[#6FA3CC]/35">
+                                      <div className="relative flex-1 h-[4px] mx-[2px] rounded-full bg-white/25">
                                         {/* Progress fill when In transit or Done */}
                                         {(isInTransit || isDone) && (
                                           <div
-                                            className={`h-full rounded-full bg-[#1B4332] transition-all ${
-                                              isDone ? 'w-full' : 'w-1/2'
+                                            className={`h-full rounded-full transition-all ${
+                                              isInTransit ? 'w-1/2 bg-[#F07A3A]' : 'w-full bg-white'
                                             }`}
                                           />
                                         )}
                                         {/* Soft dotted trail behind the vehicle */}
                                         <div
                                           aria-hidden="true"
-                                          className={`absolute top-1/2 -translate-y-1/2 left-0 border-t-2 border-dotted border-[#FDFBF5]/90 ${
+                                          className={`absolute top-1/2 -translate-y-1/2 left-0 border-t-2 border-dotted border-white/80 ${
                                             isDone
                                               ? 'w-[82%]'
                                               : isInTransit
@@ -2997,11 +2996,11 @@ export const ItineraryPage: React.FC = () => {
                                         {/* Small Vehicle Icon on the Line */}
                                         <span
                                           aria-hidden="true"
-                                          className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 inline-flex items-center justify-center w-[20px] h-[20px] rounded-full bg-[#FDFBF5] border border-[#6FA3CC] text-[#142D22] shadow-xs transition-all ${
+                                          className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 inline-flex items-center justify-center w-[20px] h-[20px] rounded-full bg-white border border-white/70 text-[#2F4358] shadow-xs transition-all ${
                                             isDone
                                               ? 'left-[82%]'
                                               : isInTransit
-                                                ? 'left-[50%] ring-2 ring-[#1B4332]/25'
+                                                ? 'left-[50%] ring-2 ring-[#F07A3A]/60'
                                                 : 'left-[26%]'
                                           }`}
                                         >
@@ -3009,18 +3008,18 @@ export const ItineraryPage: React.FC = () => {
                                             {modeMeta.icon}
                                           </span>
                                           {isInTransit && (
-                                            <span className="absolute -top-[2px] -right-[2px] w-[6px] h-[6px] rounded-full bg-[#1B4332] animate-ping" />
+                                            <span className="absolute -top-[2px] -right-[2px] w-[6px] h-[6px] rounded-full bg-[#F07A3A] animate-ping" />
                                           )}
                                         </span>
                                       </div>
                                       {/* Right Station Dot (hollow circle) */}
-                                      <span className="relative z-10 w-[10px] h-[10px] rounded-full bg-[#FDFBF5] border-[2.5px] border-[#142D22] shrink-0" />
+                                      <span className="relative z-10 w-[10px] h-[10px] rounded-full bg-[#2F4358] border-2 border-white shrink-0" />
                                     </div>
                                     <div className="flex items-baseline justify-between gap-sm">
-                                      <span className="font-title text-[13px] font-bold text-[#142D22] truncate max-w-[48%]">
+                                      <span className="font-title text-[13px] font-bold text-white truncate max-w-[48%]">
                                         {fromPlace}
                                       </span>
-                                      <span className="font-title text-[13px] font-bold text-[#142D22] truncate max-w-[48%] text-right">
+                                      <span className="font-title text-[13px] font-bold text-white truncate max-w-[48%] text-right">
                                         {toPlace}
                                       </span>
                                     </div>
@@ -3028,9 +3027,9 @@ export const ItineraryPage: React.FC = () => {
 
                                   {/* Middle: Three Small Chips with Icons */}
                                   <div className="flex flex-wrap items-center gap-[5px]">
-                                    <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/80 border border-[#6FA3CC]/45 font-label text-[10px] font-medium text-[#142D22]">
+                                    <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/16 border border-white/30 font-label text-[10px] font-medium text-white">
                                       <span
-                                        className="material-symbols-outlined text-[12px] text-[#3E76A3]"
+                                        className="material-symbols-outlined text-[12px] text-[#BAE6FD]"
                                         aria-hidden="true"
                                       >
                                         schedule
@@ -3038,9 +3037,9 @@ export const ItineraryPage: React.FC = () => {
                                       <span>{durationText}</span>
                                     </span>
                                     {costText && (
-                                      <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/80 border border-[#6FA3CC]/45 font-label text-[10px] font-medium text-[#142D22] tabular-nums">
+                                      <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/16 border border-white/30 font-label text-[10px] font-medium text-white tabular-nums">
                                         <span
-                                          className="material-symbols-outlined text-[12px] text-[#3E76A3]"
+                                          className="material-symbols-outlined text-[12px] text-[#BAE6FD]"
                                           aria-hidden="true"
                                         >
                                           payments
@@ -3053,14 +3052,14 @@ export const ItineraryPage: React.FC = () => {
                                   {/* Bottom: Riding Avatars + Call Button */}
                                   <div className="flex items-center justify-between gap-xs flex-wrap pt-[1px]">
                                     <div className="flex items-center gap-[6px]">
-                                      <span className="font-label text-[11px] font-medium text-[#142D22]/75">
+                                      <span className="font-label text-[11px] font-medium text-white/75">
                                         Riding
                                       </span>
                                       <div className="flex -space-x-[5px]">
                                         {riders.slice(0, 6).map((m) => (
                                           <span
                                             key={`transit-rider-${stop.id}-${m.id}`}
-                                            className="inline-flex rounded-full ring-2 ring-[#DCEAF5]"
+                                            className="inline-flex rounded-full ring-2 ring-[#2F4358]/60"
                                           >
                                             <Avatar
                                               name={m.name}
@@ -3073,7 +3072,7 @@ export const ItineraryPage: React.FC = () => {
                                           </span>
                                         ))}
                                         {riders.length > 6 && (
-                                          <span className="inline-flex items-center justify-center w-[22px] h-[22px] rounded-full bg-white/85 border border-[#6FA3CC]/50 font-label text-[10px] text-[#142D22] ring-2 ring-[#DCEAF5]">
+                                          <span className="inline-flex items-center justify-center w-[22px] h-[22px] rounded-full bg-white/20 border border-white/35 font-label text-[10px] text-white ring-2 ring-[#2F4358]/60">
                                             +{riders.length - 6}
                                           </span>
                                         )}
@@ -3085,7 +3084,7 @@ export const ItineraryPage: React.FC = () => {
                                         href={`tel:${driverPhone}`}
                                         onMouseDown={(e) => e.stopPropagation()}
                                         onClick={(e) => e.stopPropagation()}
-                                        className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-[#FDFBF5] border border-[#6FA3CC]/60 font-label text-[10px] font-semibold text-[#1B4332] hover:bg-white transition-colors shrink-0"
+                                        className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/18 border border-white/30 font-label text-[10px] font-semibold text-white hover:bg-white/28 transition-colors shrink-0"
                                       >
                                         <span
                                           className="material-symbols-outlined text-[12px]"
@@ -3169,13 +3168,13 @@ export const ItineraryPage: React.FC = () => {
                               setDraggedStopId(null);
                               setDragOverStopId(null);
                             }}
-                            className={`relative rounded-xl bg-[#FDFBF5] overflow-hidden transition-all cursor-pointer hover:shadow-md ${
+                            className={`relative rounded-[32px] bg-[#6FA3CC]/22 backdrop-blur-xl overflow-hidden transition-all cursor-pointer shadow-glass text-white ${
                               isHappeningNow
-                                ? 'border-2 border-primary shadow-md'
-                                : 'border border-[#142D22]/15 shadow-xs'
+                                ? 'border-2 border-[#F07A3A] shadow-md'
+                                : 'border border-white/30'
                             } ${overlapsPrev ? 'shadow-md' : ''} ${
                               isDragging ? 'opacity-50 scale-[0.98]' : ''
-                            } ${isDropTarget ? 'ring-2 ring-primary' : ''}`}
+                            } ${isDropTarget ? 'ring-2 ring-white' : ''}`}
                           >
                             <div
                               className={`flex flex-col transition-all duration-surface-enter ${
@@ -3184,23 +3183,22 @@ export const ItineraryPage: React.FC = () => {
                                   : ''
                               }`}
                             >
-                              {/* Thin Dark Green Header Band */}
-                              <header className="bg-[#1B4332] text-[#FDFBF5] px-md py-sm flex items-center justify-between gap-sm">
+                              {/* Thin Translucent Header Band */}
+                              <header className="bg-[#2B3F54]/45 border-b border-white/20 text-white px-md py-sm flex items-center justify-between gap-sm">
                                 <div className="flex items-center gap-xs min-w-0">
                                   {isAdmin && (
                                     <span
                                       title={stop.locked ? 'Locked stop' : 'Drag to reorder'}
                                       aria-hidden="true"
                                       className={`material-symbols-outlined text-[18px] shrink-0 -ml-xs ${
-                                        stop.locked ? 'text-[#FDFBF5]/35' : 'text-[#FDFBF5]/75'
+                                        stop.locked ? 'text-white/35' : 'text-white/75'
                                       }`}
                                     >
                                       drag_indicator
                                     </span>
                                   )}
                                   <span
-                                    className="material-symbols-outlined text-[17px] shrink-0"
-                                    style={{ color: '#6FA3CC' }}
+                                    className="material-symbols-outlined text-[17px] shrink-0 text-[#BAE6FD]"
                                     aria-hidden="true"
                                   >
                                     flight
@@ -3212,11 +3210,11 @@ export const ItineraryPage: React.FC = () => {
 
                                 <div className="flex items-center gap-xs shrink-0">
                                   {isHappeningNow && (
-                                    <span className="px-sm py-[2px] rounded-full bg-[#6FA3CC] text-[#142D22] font-label text-[11px] font-semibold">
+                                    <span className="px-sm py-[2px] rounded-full bg-[#F07A3A] text-white font-label text-[11px] font-semibold">
                                       Happening Now
                                     </span>
                                   )}
-                                  <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-[#FDFBF5]/15 text-[#FDFBF5] border border-[#FDFBF5]/20 font-label text-[11px]">
+                                  <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/16 text-white border border-white/25 font-label text-[11px]">
                                     {stop.locked && (
                                       <span
                                         className="material-symbols-outlined text-[12px] icon-filled"
@@ -3239,21 +3237,21 @@ export const ItineraryPage: React.FC = () => {
                                         onClick={() =>
                                           setOpenMenuStopId(isMenuOpen ? null : stop.id)
                                         }
-                                        className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full text-[#FDFBF5]/85 hover:text-[#FDFBF5] hover:bg-white/10 transition-colors"
+                                        className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full text-white/85 hover:text-white hover:bg-white/16 transition-colors"
                                       >
                                         <span className="material-symbols-outlined text-[18px]">
                                           more_horiz
                                         </span>
                                       </button>
                                       {isMenuOpen && (
-                                        <div className="absolute right-0 top-[32px] z-30 min-w-[132px] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-xs flex flex-col text-on-surface">
+                                        <div className="absolute right-0 top-[32px] z-30 min-w-[132px] rounded-2xl bg-[#2B3F54]/95 backdrop-blur-2xl border border-white/30 shadow-xl py-xs flex flex-col text-white">
                                           <button
                                             type="button"
                                             onClick={() => {
                                               setOpenMenuStopId(null);
                                               openEditStopModal(stop);
                                             }}
-                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-white hover:bg-white/14"
                                           >
                                             <span className="material-symbols-outlined text-[16px]">
                                               edit
@@ -3266,7 +3264,7 @@ export const ItineraryPage: React.FC = () => {
                                               setOpenMenuStopId(null);
                                               updateItineraryStop(stop.id, { locked: !stop.locked });
                                             }}
-                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-white hover:bg-white/14"
                                           >
                                             <span className="material-symbols-outlined text-[16px]">
                                               {stop.locked ? 'lock_open' : 'lock'}
@@ -3279,7 +3277,7 @@ export const ItineraryPage: React.FC = () => {
                                               setOpenMenuStopId(null);
                                               setConfirmDeleteKey(`stop-${stop.id}`);
                                             }}
-                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-error hover:bg-error-container/40"
+                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-[#FCA5A5] hover:bg-[#E85D4A]/20"
                                           >
                                             <span className="material-symbols-outlined text-[16px]">
                                               delete
@@ -3294,54 +3292,49 @@ export const ItineraryPage: React.FC = () => {
                               </header>
 
                               {/* Route Row */}
-                              <div className="px-md pt-md pb-sm flex flex-col gap-md text-[#142D22]">
+                              <div className="px-md pt-md pb-sm flex flex-col gap-md text-white">
                                 <div className="grid grid-cols-[auto_1fr_auto] items-center gap-md">
                                   <div className="flex flex-col items-start">
-                                    <span className="font-headline text-[24px] font-bold leading-none tracking-tight text-[#142D22]">
+                                    <span className="font-headline text-[24px] font-bold leading-none tracking-tight text-white">
                                       {fromCode}
                                     </span>
-                                    <span className="font-body text-[12px] text-[#142D22]/70 mt-[3px]">
+                                    <span className="font-body text-[12px] text-white/75 mt-[3px]">
                                       {fromCity}
                                     </span>
-                                    <span className="font-body text-[13px] font-semibold text-[#142D22] tabular-nums mt-[2px]">
+                                    <span className="font-body text-[13px] font-semibold text-white tabular-nums mt-[2px]">
                                       {meta.departureTime}
                                     </span>
                                   </div>
 
                                   <div className="flex flex-col items-center gap-[4px] px-xs">
-                                    <span className="font-body text-[11px] font-medium text-[#142D22]/70 tabular-nums">
+                                    <span className="font-body text-[11px] font-medium text-white/75 tabular-nums">
                                       {durationLabel}
                                     </span>
                                     <div className="relative w-full flex items-center justify-center">
                                       <span
                                         aria-hidden="true"
-                                        className="w-full border-t-2 border-dotted"
-                                        style={{ borderColor: '#6FA3CC' }}
+                                        className="w-full border-t border-dashed border-white/55"
                                       />
                                       <span
-                                        className="material-symbols-outlined text-[18px] bg-[#FDFBF5] px-xs rotate-90"
-                                        style={{ color: '#6FA3CC' }}
+                                        className="material-symbols-outlined text-[18px] px-xs rotate-90 text-white"
                                         aria-hidden="true"
                                       >
                                         flight
                                       </span>
                                     </div>
-                                    <span
-                                      className="font-label text-[11px] font-medium"
-                                      style={{ color: '#6FA3CC' }}
-                                    >
+                                    <span className="font-label text-[11px] font-medium text-[#BAE6FD]">
                                       {stop.stopType ?? 'Direct'}
                                     </span>
                                   </div>
 
                                   <div className="flex flex-col items-end">
-                                    <span className="font-headline text-[24px] font-bold leading-none tracking-tight text-[#142D22]">
+                                    <span className="font-headline text-[24px] font-bold leading-none tracking-tight text-white">
                                       {toCode}
                                     </span>
-                                    <span className="font-body text-[12px] text-[#142D22]/70 mt-[3px]">
+                                    <span className="font-body text-[12px] text-white/75 mt-[3px]">
                                       {toCity}
                                     </span>
-                                    <span className="font-body text-[13px] font-semibold text-[#142D22] tabular-nums mt-[2px]">
+                                    <span className="font-body text-[13px] font-semibold text-white tabular-nums mt-[2px]">
                                       {meta.arrivalTime ?? '—'}
                                     </span>
                                   </div>
@@ -3349,42 +3342,42 @@ export const ItineraryPage: React.FC = () => {
 
                                 {/* Details Row */}
                                 {meta.terminal || meta.gate || meta.seat || meta.baggage ? (
-                                  <div className="grid grid-cols-4 gap-xs pt-sm border-t border-[#142D22]/10">
+                                  <div className="grid grid-cols-4 gap-xs pt-sm border-t border-white/20">
                                     <div className="flex flex-col">
-                                      <span className="font-label text-[10px] uppercase tracking-wider text-[#142D22]/55">
+                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
                                         Terminal
                                       </span>
-                                      <span className="font-body text-[13px] font-semibold text-[#142D22]">
+                                      <span className="font-body text-[13px] font-semibold text-white">
                                         {meta.terminal || '—'}
                                       </span>
                                     </div>
                                     <div className="flex flex-col">
-                                      <span className="font-label text-[10px] uppercase tracking-wider text-[#142D22]/55">
+                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
                                         Gate
                                       </span>
-                                      <span className="font-body text-[13px] font-semibold text-[#142D22]">
+                                      <span className="font-body text-[13px] font-semibold text-white">
                                         {meta.gate || '—'}
                                       </span>
                                     </div>
                                     <div className="flex flex-col">
-                                      <span className="font-label text-[10px] uppercase tracking-wider text-[#142D22]/55">
+                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
                                         Seat
                                       </span>
-                                      <span className="font-body text-[13px] font-semibold text-[#142D22]">
+                                      <span className="font-body text-[13px] font-semibold text-white">
                                         {meta.seat || '—'}
                                       </span>
                                     </div>
                                     <div className="flex flex-col">
-                                      <span className="font-label text-[10px] uppercase tracking-wider text-[#142D22]/55">
+                                      <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
                                         Baggage
                                       </span>
-                                      <span className="font-body text-[13px] font-semibold text-[#142D22]">
+                                      <span className="font-body text-[13px] font-semibold text-white">
                                         {meta.baggage || '—'}
                                       </span>
                                     </div>
                                   </div>
                                 ) : (
-                                  <div className="pt-sm border-t border-[#142D22]/10 flex items-center gap-xs text-[12px] text-[#142D22]/65">
+                                  <div className="pt-sm border-t border-white/20 flex items-center gap-xs text-[12px] text-white/70">
                                     <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
                                       info
                                     </span>
@@ -3397,31 +3390,31 @@ export const ItineraryPage: React.FC = () => {
                               <div className="relative flex items-center py-[2px]">
                                 <span
                                   aria-hidden="true"
-                                  className="absolute -left-[10px] w-[20px] h-[20px] rounded-full bg-surface border border-[#142D22]/15"
+                                  className="absolute -left-[10px] w-[20px] h-[20px] rounded-full bg-[#2F4358]/80 border border-white/30"
                                 />
                                 <span
                                   aria-hidden="true"
-                                  className="w-full border-t-2 border-dashed border-[#142D22]/20"
+                                  className="w-full border-t border-dashed border-white/35"
                                 />
                                 <span
                                   aria-hidden="true"
-                                  className="absolute -right-[10px] w-[20px] h-[20px] rounded-full bg-surface border border-[#142D22]/15"
+                                  className="absolute -right-[10px] w-[20px] h-[20px] rounded-full bg-[#2F4358]/80 border border-white/30"
                                 />
                               </div>
 
                               {/* Stub */}
-                              <div className="bg-[#F6F0DF]/70 px-md py-sm flex items-center justify-between gap-md text-[#142D22]">
+                              <div className="bg-white/10 px-md py-sm flex items-center justify-between gap-md text-white">
                                 <div className="flex flex-col gap-[3px]">
-                                  <span className="font-label text-[10px] uppercase tracking-wider text-[#142D22]/60">
+                                  <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
                                     Booking ref
                                   </span>
-                                  <span className="font-body text-[14px] font-bold tracking-wider text-[#142D22]">
+                                  <span className="font-body text-[14px] font-bold tracking-wider text-white">
                                     {getMemberBookingRef(stop, currentMember.id)}
                                     {isAdmin && (stop.flightBookings?.length ?? 0) > 1
                                       ? ` (+${(stop.flightBookings?.length ?? 1) - 1})`
                                       : ''}
                                   </span>
-                                  <span className="inline-flex items-center gap-[4px] font-label text-[11px] font-medium text-[#1B4332] mt-[2px]">
+                                  <span className="inline-flex items-center gap-[4px] font-label text-[11px] font-medium text-[#BAE6FD] mt-[2px]">
                                     <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
                                       schedule
                                     </span>
@@ -3432,7 +3425,7 @@ export const ItineraryPage: React.FC = () => {
                                 {/* Profile-Specific QR Code (or Placeholder) */}
                                 <div
                                   aria-label={`${currentMember.name}'s boarding pass QR code`}
-                                  className="w-[48px] h-[48px] rounded-md bg-white border border-[#142D22]/15 p-[4px] flex items-center justify-center shrink-0 overflow-hidden"
+                                  className="w-[48px] h-[48px] rounded-lg bg-white border border-white/40 p-[4px] flex items-center justify-center shrink-0 overflow-hidden"
                                 >
                                   {stop.memberQrCodes?.[currentMember.id] ? (
                                     <img
@@ -3443,7 +3436,7 @@ export const ItineraryPage: React.FC = () => {
                                   ) : (
                                     <svg
                                       viewBox="0 0 24 24"
-                                      className="w-full h-full text-[#142D22]/55"
+                                      className="w-full h-full text-[#2F4358]/70"
                                       fill="currentColor"
                                       aria-hidden="true"
                                     >
@@ -3454,11 +3447,10 @@ export const ItineraryPage: React.FC = () => {
                               </div>
 
                               {/* Next Alert Bell & QR Status Row */}
-                              <div className="px-md py-xs bg-[#FDFBF5] border-t border-[#142D22]/10 flex items-center justify-between gap-sm">
-                                <span className="inline-flex items-center gap-[5px] font-label text-[11px] text-[#142D22]/80 min-w-0 truncate">
+                              <div className="px-md py-xs bg-white/8 border-t border-white/20 flex items-center justify-between gap-sm">
+                                <span className="inline-flex items-center gap-[5px] font-label text-[11px] text-white/85 min-w-0 truncate">
                                   <span
-                                    className="material-symbols-outlined text-[14px] shrink-0"
-                                    style={{ color: '#6FA3CC' }}
+                                    className="material-symbols-outlined text-[14px] shrink-0 text-[#F07A3A]"
                                     aria-hidden="true"
                                   >
                                     notifications_active
@@ -3466,10 +3458,10 @@ export const ItineraryPage: React.FC = () => {
                                   <span className="truncate">{nextAlertLabel}</span>
                                 </span>
                                 <span
-                                  className={`inline-flex items-center gap-[4px] px-sm py-[2px] rounded-full font-label text-[11px] shrink-0 ${
+                                  className={`inline-flex items-center gap-[4px] px-sm py-[2px] rounded-full font-label text-[11px] shrink-0 border ${
                                     hasMemberQr
-                                      ? 'bg-[#E3F1E1] text-[#1B4332]'
-                                      : 'bg-[#DCEAF5] text-[#142D22]'
+                                      ? 'bg-white text-[#2F4358] border-white font-semibold'
+                                      : 'bg-white/16 text-white border-white/30'
                                   }`}
                                 >
                                   <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
@@ -3481,7 +3473,7 @@ export const ItineraryPage: React.FC = () => {
 
                               {/* Travelling with / Admin Grouped Bookings Row */}
                               {isAdmin ? (
-                                <div className="px-md py-sm bg-[#FDFBF5] border-t border-[#142D22]/10 flex flex-col gap-xs">
+                                <div className="px-md py-sm bg-white/8 border-t border-white/20 flex flex-col gap-xs">
                                   {getAdminGroupedBookingsForFlight(
                                     activeTrip.itinerary,
                                     stop,
@@ -3491,7 +3483,7 @@ export const ItineraryPage: React.FC = () => {
                                       key={`card-grp-${stop.id}-${gIdx}`}
                                       className="flex items-center justify-between gap-sm"
                                     >
-                                      <span className="font-mono text-[11px] font-semibold text-[#1B4332] bg-[#DCEAF5] px-sm py-[1px] rounded">
+                                      <span className="font-mono text-[11px] font-semibold text-white bg-white/18 border border-white/25 px-sm py-[1px] rounded-full">
                                         {group.bookingRef}
                                       </span>
                                       <div className="flex items-center -space-x-1.5">
@@ -3507,7 +3499,7 @@ export const ItineraryPage: React.FC = () => {
                                               emoji={m.emoji}
                                               size="xs"
                                               showRoleBadge={false}
-                                              className="ring-2 ring-[#FDFBF5]"
+                                              className="ring-2 ring-[#2F4358]/60"
                                             />
                                           ))}
                                       </div>
@@ -3515,8 +3507,8 @@ export const ItineraryPage: React.FC = () => {
                                   ))}
                                 </div>
                               ) : (
-                                <div className="px-md py-sm bg-[#FDFBF5] border-t border-[#142D22]/10 flex items-center justify-start gap-sm">
-                                  <span className="font-body text-[12px] text-[#142D22]/75 shrink-0">
+                                <div className="px-md py-sm bg-white/8 border-t border-white/20 flex items-center justify-start gap-sm">
+                                  <span className="font-body text-[12px] text-white/75 shrink-0">
                                     Travelling with
                                   </span>
                                   <div className="flex items-center -space-x-1.5">
@@ -3538,7 +3530,7 @@ export const ItineraryPage: React.FC = () => {
                                           emoji={m.emoji}
                                           size="xs"
                                           showRoleBadge={false}
-                                          className="ring-2 ring-[#FDFBF5]"
+                                          className="ring-2 ring-[#2F4358]/60"
                                         />
                                       ))}
                                   </div>
@@ -3622,13 +3614,13 @@ export const ItineraryPage: React.FC = () => {
                               setDraggedStopId(null);
                               setDragOverStopId(null);
                             }}
-                            className={`relative rounded-xl bg-[#F1E3EE] overflow-hidden transition-all cursor-pointer hover:shadow-md ${
+                            className={`relative rounded-[32px] bg-[#C48BB5]/22 backdrop-blur-xl overflow-hidden transition-all cursor-pointer shadow-glass text-white ${
                               isHappeningNow || highlightedStopId === stop.id
-                                ? 'border-2 border-primary shadow-md'
-                                : 'border border-[#C48BB5]/45 shadow-xs'
+                                ? 'border-2 border-[#F07A3A] shadow-md'
+                                : 'border border-white/30'
                             } ${overlapsPrev ? 'shadow-md' : ''} ${
                               isDragging ? 'opacity-50 scale-[0.98]' : ''
-                            } ${isDropTarget ? 'ring-2 ring-primary' : ''}`}
+                            } ${isDropTarget ? 'ring-2 ring-white' : ''}`}
                           >
                             <div
                               className={`flex flex-col transition-all duration-surface-enter ${
@@ -3637,22 +3629,22 @@ export const ItineraryPage: React.FC = () => {
                                   : ''
                               }`}
                             >
-                              {/* Darker Lavender Magnetic-Strip Band */}
-                              <header className="bg-[#C48BB5] text-[#142D22] px-md py-sm flex items-center justify-between gap-sm">
+                              {/* Darker Lavender Glass Magnetic-Strip Band */}
+                              <header className="bg-[#C48BB5]/35 border-b border-white/20 text-white px-md py-sm flex items-center justify-between gap-sm">
                                 <div className="flex items-center gap-xs min-w-0">
                                   {isAdmin && (
                                     <span
                                       title={stop.locked ? 'Locked stop' : 'Drag to reorder'}
                                       aria-hidden="true"
                                       className={`material-symbols-outlined text-[18px] shrink-0 -ml-xs ${
-                                        stop.locked ? 'text-[#142D22]/35' : 'text-[#142D22]/75'
+                                        stop.locked ? 'text-white/35' : 'text-white/75'
                                       }`}
                                     >
                                       drag_indicator
                                     </span>
                                   )}
                                   <span
-                                    className="material-symbols-outlined text-[17px] shrink-0 text-[#142D22]"
+                                    className="material-symbols-outlined text-[17px] shrink-0 text-white"
                                     aria-hidden="true"
                                   >
                                     hotel
@@ -3662,7 +3654,7 @@ export const ItineraryPage: React.FC = () => {
                                   </span>
                                   <span
                                     aria-label={`${starCount} star hotel`}
-                                    className="text-[11px] tracking-tight text-[#142D22]/85 shrink-0"
+                                    className="text-[11px] tracking-tight text-white/85 shrink-0"
                                   >
                                     {'★'.repeat(Math.min(5, Math.max(1, starCount)))}
                                   </span>
@@ -3672,13 +3664,13 @@ export const ItineraryPage: React.FC = () => {
                                   {/* Contactless Room Key Icon */}
                                   <span
                                     title="Hotel key card"
-                                    className="material-symbols-outlined text-[16px] text-[#142D22]/80"
+                                    className="material-symbols-outlined text-[16px] text-white/85"
                                     aria-hidden="true"
                                   >
                                     contactless
                                   </span>
 
-                                  <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/75 text-[#142D22] border border-[#142D22]/15 font-label text-[11px]">
+                                  <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/16 text-white border border-white/25 font-label text-[11px]">
                                     {stop.locked && (
                                       <span
                                         className="material-symbols-outlined text-[12px] icon-filled"
@@ -3701,21 +3693,21 @@ export const ItineraryPage: React.FC = () => {
                                         onClick={() =>
                                           setOpenMenuStopId(isMenuOpen ? null : stop.id)
                                         }
-                                        className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full text-[#142D22]/80 hover:text-[#142D22] hover:bg-black/10 transition-colors"
+                                        className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full text-white/80 hover:text-white hover:bg-white/16 transition-colors"
                                       >
                                         <span className="material-symbols-outlined text-[18px]">
                                           more_horiz
                                         </span>
                                       </button>
                                       {isMenuOpen && (
-                                        <div className="absolute right-0 top-[32px] z-30 min-w-[132px] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-xs flex flex-col text-on-surface">
+                                        <div className="absolute right-0 top-[32px] z-30 min-w-[132px] rounded-2xl bg-[#2B3F54]/95 backdrop-blur-2xl border border-white/30 shadow-xl py-xs flex flex-col text-white">
                                           <button
                                             type="button"
                                             onClick={() => {
                                               setOpenMenuStopId(null);
                                               openEditStopModal(stop);
                                             }}
-                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-white hover:bg-white/14"
                                           >
                                             <span className="material-symbols-outlined text-[16px]">
                                               edit
@@ -3728,7 +3720,7 @@ export const ItineraryPage: React.FC = () => {
                                               setOpenMenuStopId(null);
                                               updateItineraryStop(stop.id, { locked: !stop.locked });
                                             }}
-                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-white hover:bg-white/14"
                                           >
                                             <span className="material-symbols-outlined text-[16px]">
                                               {stop.locked ? 'lock_open' : 'lock'}
@@ -3741,7 +3733,7 @@ export const ItineraryPage: React.FC = () => {
                                               setOpenMenuStopId(null);
                                               setConfirmDeleteKey(`stop-${stop.id}`);
                                             }}
-                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-error hover:bg-error-container/40"
+                                            className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-[#FCA5A5] hover:bg-[#E85D4A]/20"
                                           >
                                             <span className="material-symbols-outlined text-[16px]">
                                               delete
@@ -3756,25 +3748,24 @@ export const ItineraryPage: React.FC = () => {
                               </header>
 
                               {/* Key Card Body */}
-                              <div className="p-md flex flex-col gap-md text-[#142D22]">
+                              <div className="p-md flex flex-col gap-md text-white">
                                 {action === 'check_in' ? (
                                   <>
                                     {/* Large Check-in Label + Moon Nights Pill + Dotted Arc */}
                                     <div className="flex flex-col gap-xs">
                                       <div className="flex items-baseline justify-between gap-sm flex-wrap">
-                                        <span className="font-headline text-[22px] font-bold text-[#142D22] leading-tight">
+                                        <span className="font-headline text-[22px] font-bold text-white leading-tight">
                                           Check-in
                                         </span>
-                                        <span className="font-body text-[13px] font-medium text-[#142D22]/80 tabular-nums">
+                                        <span className="font-body text-[13px] font-medium text-white/80 tabular-nums">
                                           {checkInDateLabel} · from {stop.timeLabel}
                                         </span>
                                       </div>
 
                                       <div className="flex items-center gap-sm pt-[2px]">
-                                        <span className="inline-flex items-center gap-[5px] px-md py-[4px] rounded-full bg-white/80 border border-[#C48BB5]/50 font-label text-[12px] font-semibold text-[#142D22] shrink-0">
+                                        <span className="inline-flex items-center gap-[5px] px-md py-[4px] rounded-full bg-white/18 border border-white/30 font-label text-[12px] font-semibold text-white shrink-0">
                                           <span
-                                            className="material-symbols-outlined text-[15px]"
-                                            style={{ color: '#C48BB5' }}
+                                            className="material-symbols-outlined text-[15px] text-[#E5B8DA]"
                                             aria-hidden="true"
                                           >
                                             bedtime
@@ -3785,7 +3776,7 @@ export const ItineraryPage: React.FC = () => {
                                         </span>
                                         <span
                                           aria-hidden="true"
-                                          className="flex-1 h-[10px] border-t-2 border-dotted border-[#C48BB5] rounded-t-full mt-[4px]"
+                                          className="flex-1 h-[10px] border-t-2 border-dotted border-white/55 rounded-t-full mt-[4px]"
                                         />
                                         {targetStop && (
                                           <button
@@ -3794,7 +3785,7 @@ export const ItineraryPage: React.FC = () => {
                                               e.stopPropagation();
                                               jumpToStop(targetStop.dayKey, targetStop.id);
                                             }}
-                                            className="inline-flex items-center px-sm py-[4px] rounded-full bg-white/85 hover:bg-white border border-[#C48BB5]/60 font-label text-[11px] font-medium text-[#142D22] shrink-0 transition-colors"
+                                            className="inline-flex items-center px-sm py-[4px] rounded-full bg-white/18 hover:bg-white/28 border border-white/30 font-label text-[11px] font-medium text-white shrink-0 transition-colors"
                                           >
                                             Check-out {checkOutDateLabel} →
                                           </button>
@@ -3803,8 +3794,8 @@ export const ItineraryPage: React.FC = () => {
                                     </div>
 
                                     {/* Staying here + Door-Number Plates */}
-                                    <div className="flex flex-col gap-xs pt-sm border-t border-[#142D22]/10">
-                                      <span className="font-label text-[11px] uppercase tracking-wider text-[#142D22]/65">
+                                    <div className="flex flex-col gap-xs pt-sm border-t border-white/20">
+                                      <span className="font-label text-[11px] uppercase tracking-wider text-white/70">
                                         Staying here
                                       </span>
                                       {roomAssignments.length > 0 ? (
@@ -3812,12 +3803,11 @@ export const ItineraryPage: React.FC = () => {
                                           {roomAssignments.map((room) => (
                                             <div
                                               key={room.roomName}
-                                              className="rounded-lg bg-white/75 border border-[#C48BB5]/45 px-sm py-xs flex flex-col gap-[4px]"
+                                              className="rounded-2xl bg-white/14 border border-white/25 px-sm py-xs flex flex-col gap-[4px]"
                                             >
-                                              <span className="inline-flex items-center gap-[4px] font-label text-[11px] font-semibold text-[#142D22]">
+                                              <span className="inline-flex items-center gap-[4px] font-label text-[11px] font-semibold text-white">
                                                 <span
-                                                  className="material-symbols-outlined text-[13px]"
-                                                  style={{ color: '#C48BB5' }}
+                                                  className="material-symbols-outlined text-[13px] text-[#E5B8DA]"
                                                   aria-hidden="true"
                                                 >
                                                   door_front
@@ -3836,7 +3826,7 @@ export const ItineraryPage: React.FC = () => {
                                                       emoji={m.emoji}
                                                       size="xs"
                                                       showRoleBadge={false}
-                                                      className="ring-2 ring-white"
+                                                      className="ring-2 ring-[#2F4358]/60"
                                                     />
                                                   ))}
                                               </div>
@@ -3854,7 +3844,7 @@ export const ItineraryPage: React.FC = () => {
                                               emoji={m.emoji}
                                               size="xs"
                                               showRoleBadge={false}
-                                              className="ring-2 ring-[#F1E3EE]"
+                                              className="ring-2 ring-[#2F4358]/60"
                                             />
                                           ))}
                                         </div>
@@ -3862,7 +3852,7 @@ export const ItineraryPage: React.FC = () => {
                                     </div>
 
                                     {/* Confirmation Chip + Copy & Address + Map Thumbnail */}
-                                    <div className="flex flex-col gap-xs pt-sm border-t border-[#142D22]/10">
+                                    <div className="flex flex-col gap-xs pt-sm border-t border-white/20">
                                       <div className="flex items-center justify-between gap-sm flex-wrap">
                                         <button
                                           type="button"
@@ -3871,10 +3861,10 @@ export const ItineraryPage: React.FC = () => {
                                             navigator.clipboard?.writeText(confCode);
                                             showToast('Confirmation number copied');
                                           }}
-                                          className="inline-flex items-center gap-xs px-sm py-[4px] rounded-md bg-white/85 hover:bg-white border border-[#142D22]/15 font-mono text-[12px] font-semibold text-[#142D22]"
+                                          className="inline-flex items-center gap-xs px-sm py-[4px] rounded-full bg-white/16 hover:bg-white/26 border border-white/30 font-mono text-[12px] font-semibold text-white transition-colors"
                                         >
                                           <span>{confCode}</span>
-                                          <span className="material-symbols-outlined text-[14px] text-[#142D22]/65">
+                                          <span className="material-symbols-outlined text-[14px] text-white/75">
                                             content_copy
                                           </span>
                                         </button>
@@ -3884,11 +3874,10 @@ export const ItineraryPage: React.FC = () => {
                                           target="_blank"
                                           rel="noopener noreferrer"
                                           onClick={(e) => e.stopPropagation()}
-                                          className="inline-flex items-center gap-[4px] px-sm py-[4px] rounded-md bg-white/85 hover:bg-white border border-[#142D22]/15 font-label text-[11px] text-[#142D22]"
+                                          className="inline-flex items-center gap-[4px] px-sm py-[4px] rounded-full bg-white/16 hover:bg-white/26 border border-white/30 font-label text-[11px] text-white transition-colors"
                                         >
                                           <span
-                                            className="material-symbols-outlined text-[15px]"
-                                            style={{ color: '#C48BB5' }}
+                                            className="material-symbols-outlined text-[15px] text-[#E5B8DA]"
                                             aria-hidden="true"
                                           >
                                             map
@@ -3897,10 +3886,9 @@ export const ItineraryPage: React.FC = () => {
                                         </a>
                                       </div>
 
-                                      <div className="flex items-center gap-[5px] text-[12px] text-[#142D22]/80">
+                                      <div className="flex items-center gap-[5px] text-[12px] text-white/80">
                                         <span
-                                          className="material-symbols-outlined text-[15px] shrink-0"
-                                          style={{ color: '#C48BB5' }}
+                                          className="material-symbols-outlined text-[15px] shrink-0 text-[#E5B8DA]"
                                           aria-hidden="true"
                                         >
                                           location_on
@@ -3914,10 +3902,10 @@ export const ItineraryPage: React.FC = () => {
                                     {/* CHECK-OUT CARD BODY */}
                                     <div className="flex flex-col gap-xs">
                                       <div className="flex items-baseline justify-between gap-sm flex-wrap">
-                                        <span className="font-headline text-[22px] font-bold text-[#142D22] leading-tight">
+                                        <span className="font-headline text-[22px] font-bold text-white leading-tight">
                                           Check-out
                                         </span>
-                                        <span className="font-body text-[13px] font-medium text-[#142D22]/80 tabular-nums">
+                                        <span className="font-body text-[13px] font-medium text-white/80 tabular-nums">
                                           {checkOutDateLabel} · until {stop.timeLabel}
                                         </span>
                                       </div>
@@ -3930,7 +3918,7 @@ export const ItineraryPage: React.FC = () => {
                                               e.stopPropagation();
                                               jumpToStop(targetStop.dayKey, targetStop.id);
                                             }}
-                                            className="inline-flex items-center px-sm py-[4px] rounded-full bg-white/85 hover:bg-white border border-[#C48BB5]/60 font-label text-[11px] font-medium text-[#142D22] transition-colors"
+                                            className="inline-flex items-center px-sm py-[4px] rounded-full bg-white/18 hover:bg-white/28 border border-white/30 font-label text-[11px] font-medium text-white transition-colors"
                                           >
                                             ← Checked in {checkInDateLabel}
                                           </button>
@@ -3940,7 +3928,7 @@ export const ItineraryPage: React.FC = () => {
 
                                     {/* Check-out Checklist Chips */}
                                     <div
-                                      className="flex flex-wrap gap-[6px] pt-sm border-t border-[#142D22]/10"
+                                      className="flex flex-wrap gap-[6px] pt-sm border-t border-white/20"
                                       onClick={(e) => e.stopPropagation()}
                                     >
                                       {checkoutItems.map((itemLabel) => {
@@ -3959,8 +3947,8 @@ export const ItineraryPage: React.FC = () => {
                                             }}
                                             className={`inline-flex items-center gap-[4px] px-sm py-[4px] rounded-full border font-label text-[11px] transition-colors ${
                                               isDone
-                                                ? 'bg-[#1B4332] text-[#FDFBF5] border-[#1B4332]'
-                                                : 'bg-white/80 text-[#142D22] border-[#C48BB5]/50 hover:bg-white'
+                                                ? 'bg-white text-[#2F4358] border-white font-semibold'
+                                                : 'bg-white/14 text-white border-white/25 hover:bg-white/24'
                                             }`}
                                           >
                                             <span className="material-symbols-outlined text-[13px]">
@@ -3975,10 +3963,9 @@ export const ItineraryPage: React.FC = () => {
                                 )}
 
                                 {/* Bell Alert Footer */}
-                                <div className="pt-xs border-t border-[#142D22]/10 flex items-center gap-[5px] font-label text-[11px] text-[#142D22]/80">
+                                <div className="pt-xs border-t border-white/20 flex items-center gap-[5px] font-label text-[11px] text-white/85">
                                   <span
-                                    className="material-symbols-outlined text-[14px] shrink-0"
-                                    style={{ color: '#C48BB5' }}
+                                    className="material-symbols-outlined text-[14px] shrink-0 text-[#F07A3A]"
                                     aria-hidden="true"
                                   >
                                     notifications_active
@@ -4061,27 +4048,24 @@ export const ItineraryPage: React.FC = () => {
                               setDraggedStopId(null);
                               setDragOverStopId(null);
                             }}
-                            style={{
-                              backgroundColor: isDoneFood ? '#FDF1E6' : '#FBE6D4',
-                            }}
-                            className={`relative rounded-2xl overflow-hidden transition-all shadow-xs ${
+                            className={`relative rounded-[32px] bg-[#E8B39A]/22 backdrop-blur-xl overflow-hidden transition-all shadow-glass text-white ${
                               isHappeningNow || highlightedStopId === stop.id
-                                ? 'border-2 border-[#1B4332] shadow-md'
-                                : 'border border-[#E39A5B]/45'
+                                ? 'border-2 border-[#F07A3A] shadow-md'
+                                : 'border border-white/30'
                             } ${isDoneFood ? 'opacity-80' : ''} ${
                               overlapsPrev ? 'shadow-md' : ''
                             } ${isDraggable ? 'cursor-grab active:cursor-grabbing' : ''} ${
                               isDragging ? 'opacity-50 scale-[0.98]' : ''
-                            } ${isDropTarget ? 'ring-2 ring-primary' : ''}`}
+                            } ${isDropTarget ? 'ring-2 ring-white' : ''}`}
                           >
-                            {/* Soft Peach-and-Cream Gingham Top Band */}
+                            {/* Soft Peach-and-White Translucent Gingham Top Band */}
                             <div
                               aria-hidden="true"
-                              className="h-[14px] w-full border-b border-[#E39A5B]/30"
+                              className="h-[14px] w-full border-b border-white/25"
                               style={{
-                                backgroundColor: '#FDFBF5',
+                                backgroundColor: 'rgba(255, 255, 255, 0.08)',
                                 backgroundImage:
-                                  'linear-gradient(90deg, rgba(227,154,91,0.28) 50%, transparent 50%), linear-gradient(rgba(227,154,91,0.28) 50%, transparent 50%)',
+                                  'linear-gradient(90deg, rgba(232,179,154,0.34) 50%, transparent 50%), linear-gradient(rgba(232,179,154,0.34) 50%, transparent 50%)',
                                 backgroundSize: '12px 12px',
                               }}
                             />
@@ -4089,16 +4073,15 @@ export const ItineraryPage: React.FC = () => {
                             {/* Large Round Plate Illustration with Fork & Spoon, partly cropped by right edge */}
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute -right-[26px] top-[34px] w-[108px] h-[108px] opacity-90"
+                              className="pointer-events-none absolute -right-[26px] top-[34px] w-[108px] h-[108px] opacity-85"
                             >
                               <svg viewBox="0 0 110 110" className="w-full h-full">
                                 <circle
                                   cx="55"
                                   cy="55"
                                   r="50"
-                                  fill="#FDFBF5"
-                                  stroke="#E39A5B"
-                                  strokeOpacity="0.45"
+                                  fill="rgba(255,255,255,0.12)"
+                                  stroke="rgba(255,255,255,0.45)"
                                   strokeWidth="2"
                                 />
                                 <circle
@@ -4106,14 +4089,12 @@ export const ItineraryPage: React.FC = () => {
                                   cy="55"
                                   r="36"
                                   fill="none"
-                                  stroke="#E39A5B"
-                                  strokeOpacity="0.28"
+                                  stroke="rgba(255,255,255,0.3)"
                                   strokeWidth="1.5"
                                   strokeDasharray="3 3"
                                 />
                                 <g
-                                  stroke="#E39A5B"
-                                  strokeOpacity="0.7"
+                                  stroke="rgba(255,255,255,0.75)"
                                   strokeWidth="2.2"
                                   strokeLinecap="round"
                                 >
@@ -4123,8 +4104,7 @@ export const ItineraryPage: React.FC = () => {
                                   <path d="M35 44 Q40 49 45 44" fill="none" />
                                 </g>
                                 <g
-                                  stroke="#E39A5B"
-                                  strokeOpacity="0.7"
+                                  stroke="rgba(255,255,255,0.75)"
                                   strokeWidth="2.2"
                                   strokeLinecap="round"
                                 >
@@ -4133,13 +4113,13 @@ export const ItineraryPage: React.FC = () => {
                                     cy="40"
                                     rx="6"
                                     ry="8.5"
-                                    fill="#FBE6D4"
+                                    fill="rgba(232,179,154,0.35)"
                                   />
                                   <line x1="64" y1="49" x2="64" y2="76" />
                                 </g>
                               </svg>
                               {isDoneFood && (
-                                <span className="absolute left-[14px] bottom-[14px] inline-flex items-center justify-center w-[22px] h-[22px] rounded-full bg-[#1B4332] text-[#FDFBF5] shadow-xs">
+                                <span className="absolute left-[14px] bottom-[14px] inline-flex items-center justify-center w-[22px] h-[22px] rounded-full bg-white text-[#2F4358] shadow-xs">
                                   <span className="material-symbols-outlined text-[14px]">
                                     check
                                   </span>
@@ -4162,15 +4142,15 @@ export const ItineraryPage: React.FC = () => {
                                       title={stop.locked ? 'Locked stop' : 'Drag to reorder'}
                                       aria-hidden="true"
                                       className={`material-symbols-outlined text-[16px] shrink-0 -ml-xs ${
-                                        stop.locked ? 'text-[#142D22]/25' : 'text-[#142D22]/50'
+                                        stop.locked ? 'text-white/25' : 'text-white/55'
                                       }`}
                                     >
                                       drag_indicator
                                     </span>
                                   )}
-                                  <span className="inline-flex items-center gap-[5px] px-sm py-[3px] rounded-tl-sm rounded-tr-lg rounded-bl-lg rounded-br-sm bg-[#FDFBF5] border border-[#E39A5B]/55 shadow-xs font-label text-[11px] font-semibold text-[#142D22]">
+                                  <span className="inline-flex items-center gap-[5px] px-sm py-[3px] rounded-tl-sm rounded-tr-lg rounded-bl-lg rounded-br-sm bg-white/18 border border-white/30 shadow-xs font-label text-[11px] font-semibold text-white">
                                     <span
-                                      className="material-symbols-outlined text-[13px] text-[#E39A5B]"
+                                      className="material-symbols-outlined text-[13px] text-[#FFD3BA]"
                                       aria-hidden="true"
                                     >
                                       restaurant
@@ -4181,17 +4161,17 @@ export const ItineraryPage: React.FC = () => {
                                   </span>
 
                                   {isHappeningNow ? (
-                                    <span className="inline-flex items-center gap-[4px] px-sm py-[2px] rounded-full bg-[#1B4332] text-[#FDFBF5] font-label text-[10px] font-semibold">
+                                    <span className="inline-flex items-center gap-[4px] px-sm py-[2px] rounded-full bg-[#F07A3A] text-white font-label text-[10px] font-semibold">
                                       <span className="relative flex h-[6px] w-[6px]">
-                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#9FE3B6] opacity-85" />
-                                        <span className="relative inline-flex rounded-full h-[6px] w-[6px] bg-[#9FE3B6]" />
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-85" />
+                                        <span className="relative inline-flex rounded-full h-[6px] w-[6px] bg-white" />
                                       </span>
                                       <span>Dining now</span>
                                     </span>
                                   ) : (
-                                    <span className="inline-flex items-center gap-[3px] font-label text-[11px] text-[#142D22]/75 truncate">
+                                    <span className="inline-flex items-center gap-[3px] font-label text-[11px] text-white/80 truncate">
                                       <span
-                                        className="material-symbols-outlined text-[13px] text-[#C97635] shrink-0"
+                                        className="material-symbols-outlined text-[13px] text-[#F07A3A] shrink-0"
                                         aria-hidden="true"
                                       >
                                         notifications_active
@@ -4211,7 +4191,7 @@ export const ItineraryPage: React.FC = () => {
                                         e.stopPropagation();
                                         setOpenMenuStopId(isMenuOpen ? null : stop.id);
                                       }}
-                                      className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-[#FDFBF5]/85 text-[#142D22]/75 hover:text-[#142D22] hover:bg-[#FDFBF5] transition-colors"
+                                      className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-white/16 text-white/85 hover:text-white hover:bg-white/26 transition-colors"
                                     >
                                       <span className="material-symbols-outlined text-[17px]">
                                         more_horiz
@@ -4221,7 +4201,7 @@ export const ItineraryPage: React.FC = () => {
                                       <div
                                         onMouseDown={(e) => e.stopPropagation()}
                                         onClick={(e) => e.stopPropagation()}
-                                        className="absolute right-0 top-[32px] z-50 min-w-[132px] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-xs flex flex-col"
+                                        className="absolute right-0 top-[32px] z-50 min-w-[132px] rounded-2xl bg-[#2B3F54]/95 backdrop-blur-2xl border border-white/30 shadow-xl py-xs flex flex-col text-white"
                                       >
                                         <button
                                           type="button"
@@ -4229,7 +4209,7 @@ export const ItineraryPage: React.FC = () => {
                                             setOpenMenuStopId(null);
                                             openEditStopModal(stop);
                                           }}
-                                          className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                          className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-white hover:bg-white/14"
                                         >
                                           <span className="material-symbols-outlined text-[16px]">
                                             edit
@@ -4242,7 +4222,7 @@ export const ItineraryPage: React.FC = () => {
                                             setOpenMenuStopId(null);
                                             updateItineraryStop(stop.id, { locked: !stop.locked });
                                           }}
-                                          className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                          className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-white hover:bg-white/14"
                                         >
                                           <span className="material-symbols-outlined text-[16px]">
                                             {stop.locked ? 'lock_open' : 'lock'}
@@ -4255,7 +4235,7 @@ export const ItineraryPage: React.FC = () => {
                                             setOpenMenuStopId(null);
                                             setConfirmDeleteKey(`stop-${stop.id}`);
                                           }}
-                                          className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-error hover:bg-error-container/40"
+                                          className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-[#FCA5A5] hover:bg-[#E85D4A]/20"
                                         >
                                           <span className="material-symbols-outlined text-[16px]">
                                             delete
@@ -4270,12 +4250,12 @@ export const ItineraryPage: React.FC = () => {
 
                               {/* Restaurant Name + Troupe's Pick Badge */}
                               <div className="flex flex-col gap-[4px] pr-[64px]">
-                                <h3 className="font-headline text-[19px] font-bold text-[#142D22] leading-snug tracking-tight">
+                                <h3 className="font-headline text-[19px] font-bold text-white leading-snug tracking-tight">
                                   {stop.title}
                                 </h3>
                                 {typeof stop.foodLikedCount === 'number' && stop.foodLikedCount > 0 && (
-                                  <span className="self-start inline-flex items-center gap-[4px] px-sm py-[2px] rounded-full bg-[#FDFBF5] border border-[#E39A5B]/55 font-label text-[11px] font-semibold text-[#1B4332]">
-                                    <span className="text-[#D9534F] text-[11px]" aria-hidden="true">
+                                  <span className="self-start inline-flex items-center gap-[4px] px-sm py-[2px] rounded-full bg-white/18 border border-white/30 font-label text-[11px] font-semibold text-white">
+                                    <span className="text-[#F07A3A] text-[11px]" aria-hidden="true">
                                       ♥
                                     </span>
                                     <span>
@@ -4292,13 +4272,13 @@ export const ItineraryPage: React.FC = () => {
                                   {cuisines.map((c) => (
                                     <span
                                       key={c}
-                                      className="inline-flex items-center px-sm py-[2px] rounded-full bg-[#FDFBF5]/90 border border-[#E39A5B]/45 font-label text-[11px] font-medium text-[#142D22]"
+                                      className="inline-flex items-center px-sm py-[2px] rounded-full bg-white/16 border border-white/30 font-label text-[11px] font-medium text-white"
                                     >
                                       {c}
                                     </span>
                                   ))}
                                   {priceLevel && (
-                                    <span className="inline-flex items-center px-sm py-[2px] rounded-full bg-[#E39A5B]/20 border border-[#E39A5B]/50 font-label text-[11px] font-bold text-[#142D22] tabular-nums">
+                                    <span className="inline-flex items-center px-sm py-[2px] rounded-full bg-[#E8B39A]/35 border border-white/30 font-label text-[11px] font-bold text-white tabular-nums">
                                       {priceLevel}
                                     </span>
                                   )}
@@ -4307,21 +4287,21 @@ export const ItineraryPage: React.FC = () => {
 
                               {/* Must Try Printed Menu Card */}
                               {mustTry.length > 0 && (
-                                <div className="rounded-xl bg-[#FDFBF5]/85 border border-[#E39A5B]/40 px-md py-sm flex flex-col gap-[4px]">
-                                  <span className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#B86E30]">
+                                <div className="rounded-2xl bg-white/14 border border-white/25 px-md py-sm flex flex-col gap-[4px]">
+                                  <span className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#FFD3BA]">
                                     Must try
                                   </span>
                                   {mustTry.map((dish) => (
                                     <div
                                       key={dish}
-                                      className="flex items-baseline gap-xs text-[12px] text-[#142D22]"
+                                      className="flex items-baseline gap-xs text-[12px] text-white"
                                     >
                                       <span className="font-body font-medium shrink-0">
                                         {dish}
                                       </span>
-                                      <span className="flex-1 border-b border-dotted border-[#E39A5B]/60" />
+                                      <span className="flex-1 border-b border-dotted border-white/40" />
                                       <span
-                                        className="text-[#E39A5B] text-[12px] shrink-0"
+                                        className="text-[#F07A3A] text-[12px] shrink-0"
                                         aria-hidden="true"
                                       >
                                         ★
@@ -4334,17 +4314,17 @@ export const ItineraryPage: React.FC = () => {
                               {/* Reservation Line */}
                               {(tableSize || stop.foodReservationStatus) && (
                                 <div className="flex items-center justify-between gap-xs flex-wrap">
-                                  <span className="font-body text-[12px] font-medium text-[#142D22]/85">
+                                  <span className="font-body text-[12px] font-medium text-white/85">
                                     {tableSize ? `${tableSize} · ` : ''}
                                     {resStatus}
                                   </span>
                                   <span
                                     className={`inline-flex items-center px-sm py-[2px] rounded-full font-label text-[10px] font-semibold border ${
                                       resStatus === 'Reserved'
-                                        ? 'bg-[#1B4332]/10 text-[#1B4332] border-[#1B4332]/25'
+                                        ? 'bg-white text-[#2F4358] border-white'
                                         : resStatus === 'Pending'
-                                          ? 'bg-[#FBF1CF] text-[#7A5901] border-[#E3B93C]/50'
-                                          : 'bg-[#FDFBF5] text-[#142D22] border-[#E39A5B]/45'
+                                          ? 'bg-[#F07A3A]/30 text-white border-[#F07A3A]/60'
+                                          : 'bg-white/16 text-white border-white/30'
                                     }`}
                                   >
                                     {resStatus}
@@ -4355,14 +4335,14 @@ export const ItineraryPage: React.FC = () => {
                               {/* Dining With Row + Dietary Note */}
                               <div className="flex items-center justify-between gap-xs flex-wrap">
                                 <div className="flex items-center gap-[6px]">
-                                  <span className="font-label text-[11px] font-medium text-[#142D22]/75">
+                                  <span className="font-label text-[11px] font-medium text-white/75">
                                     Dining with
                                   </span>
                                   <div className="flex -space-x-[5px]">
                                     {diningMembers.slice(0, 6).map((m) => (
                                       <span
                                         key={`food-diner-${stop.id}-${m.id}`}
-                                        className="inline-flex rounded-full ring-2 ring-[#FBE6D4]"
+                                        className="inline-flex rounded-full ring-2 ring-[#2F4358]/60"
                                       >
                                         <Avatar
                                           name={m.name}
@@ -4377,20 +4357,20 @@ export const ItineraryPage: React.FC = () => {
                                   </div>
                                 </div>
                                 {dietaryNote && (
-                                  <span className="px-sm py-[2px] rounded-full bg-[#FDFBF5]/85 border border-[#E39A5B]/40 font-label text-[10px] font-medium text-[#142D22]/85">
+                                  <span className="px-sm py-[2px] rounded-full bg-white/16 border border-white/25 font-label text-[10px] font-medium text-white/90">
                                     {dietaryNote}
                                   </span>
                                 )}
                               </div>
 
                               {stop.notes && (
-                                <p className="font-body text-[12px] text-[#142D22]/75">
+                                <p className="font-body text-[12px] text-white/80">
                                   {stop.notes}
                                 </p>
                               )}
 
                               {/* Footer: Map Pin + Address, Add as expense, Suggested by */}
-                              <div className="pt-xs border-t border-[#E39A5B]/30 flex items-center justify-between gap-xs flex-wrap text-[11px]">
+                              <div className="pt-xs border-t border-white/20 flex items-center justify-between gap-xs flex-wrap text-[11px]">
                                 <div className="flex items-center gap-sm min-w-0 flex-wrap">
                                   {addressText && (
                                     <a
@@ -4399,10 +4379,10 @@ export const ItineraryPage: React.FC = () => {
                                       rel="noopener noreferrer"
                                       onMouseDown={(e) => e.stopPropagation()}
                                       onClick={(e) => e.stopPropagation()}
-                                      className="inline-flex items-center gap-[2px] text-[#142D22]/80 hover:text-[#1B4332] hover:underline truncate max-w-[175px]"
+                                      className="inline-flex items-center gap-[2px] text-white/85 hover:text-white hover:underline truncate max-w-[175px]"
                                     >
                                       <span
-                                        className="material-symbols-outlined text-[13px] text-[#C97635] shrink-0"
+                                        className="material-symbols-outlined text-[13px] text-[#FFD3BA] shrink-0"
                                         aria-hidden="true"
                                       >
                                         location_on
@@ -4425,12 +4405,12 @@ export const ItineraryPage: React.FC = () => {
                                         },
                                       });
                                     }}
-                                    className="font-label text-[11px] font-semibold text-[#1B4332] hover:underline shrink-0"
+                                    className="font-label text-[11px] font-semibold text-white hover:underline shrink-0"
                                   >
                                     + Add as expense
                                   </button>
                                 </div>
-                                <span className="font-body text-[11px] text-[#142D22]/65 shrink-0">
+                                <span className="font-body text-[11px] text-white/70 shrink-0">
                                   Suggested by {stop.addedByName}
                                 </span>
                               </div>
@@ -4476,18 +4456,14 @@ export const ItineraryPage: React.FC = () => {
                           setDraggedStopId(null);
                           setDragOverStopId(null);
                         }}
-                        style={{
-                          backgroundColor: theme.cardBg,
-                          borderLeftColor: isHappeningNow ? '#1B4332' : theme.accent,
-                        }}
-                        className={`relative rounded-xl border-l-4 p-md transition-all ${
+                        className={`relative rounded-[32px] bg-white/16 backdrop-blur-xl p-lg transition-all shadow-glass text-white ${
                           isHappeningNow || highlightedStopId === stop.id
-                            ? 'border-2 border-primary shadow-md'
-                            : 'border border-black/5'
+                            ? 'border-2 border-[#F07A3A] shadow-md'
+                            : 'border border-white/30'
                         } ${overlapsPrev ? 'shadow-md' : ''} ${
                           isDraggable ? 'cursor-grab active:cursor-grabbing' : ''
                         } ${isDragging ? 'opacity-50 scale-[0.98]' : ''} ${
-                          isDropTarget ? 'ring-2 ring-primary' : ''
+                          isDropTarget ? 'ring-2 ring-white' : ''
                         }`}
                       >
                         <div
@@ -4505,7 +4481,7 @@ export const ItineraryPage: React.FC = () => {
                                   title={stop.locked ? 'Locked stop' : 'Drag to reorder'}
                                   aria-hidden="true"
                                   className={`material-symbols-outlined text-[18px] shrink-0 -ml-xs ${
-                                    stop.locked ? 'text-[#142D22]/25' : 'text-[#142D22]/55'
+                                    stop.locked ? 'text-white/25' : 'text-white/60'
                                   }`}
                                 >
                                   drag_indicator
@@ -4513,10 +4489,10 @@ export const ItineraryPage: React.FC = () => {
                               )}
                               <span
                                 title={theme.label}
-                                className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-lg shrink-0"
+                                className="inline-flex items-center justify-center w-[30px] h-[30px] rounded-full border border-white/30 shrink-0"
                                 style={{
-                                  backgroundColor: `${theme.accent}24`,
-                                  color: theme.accent,
+                                  backgroundColor: `${theme.accent}38`,
+                                  color: '#FFFFFF',
                                 }}
                               >
                                 <span
@@ -4528,13 +4504,13 @@ export const ItineraryPage: React.FC = () => {
                               </span>
 
                               {isHappeningNow && (
-                                <span className="px-sm py-[2px] rounded-full bg-primary text-on-primary font-label text-[11px] font-medium">
+                                <span className="px-sm py-[2px] rounded-full bg-[#F07A3A] text-white font-label text-[11px] font-semibold">
                                   Happening Now
                                 </span>
                               )}
 
                               {/* Single neutral status chip */}
-                              <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/75 text-[#142D22]/80 border border-black/10 font-label text-[11px]">
+                              <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/16 text-white/90 border border-white/25 font-label text-[11px]">
                                 {stop.locked && (
                                   <span
                                     className="material-symbols-outlined text-[12px] icon-filled"
@@ -4558,7 +4534,7 @@ export const ItineraryPage: React.FC = () => {
                                     e.stopPropagation();
                                     setOpenMenuStopId(isMenuOpen ? null : stop.id);
                                   }}
-                                  className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full text-[#142D22]/70 hover:text-[#142D22] hover:bg-black/5 transition-colors"
+                                  className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full text-white/75 hover:text-white hover:bg-white/16 transition-colors"
                                 >
                                   <span className="material-symbols-outlined text-[18px]">
                                     more_horiz
@@ -4568,7 +4544,7 @@ export const ItineraryPage: React.FC = () => {
                                   <div
                                     onMouseDown={(e) => e.stopPropagation()}
                                     onClick={(e) => e.stopPropagation()}
-                                    className="absolute right-0 top-[36px] z-50 min-w-[132px] rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-xs flex flex-col"
+                                    className="absolute right-0 top-[36px] z-50 min-w-[132px] rounded-2xl bg-[#2B3F54]/95 backdrop-blur-2xl border border-white/30 shadow-xl py-xs flex flex-col text-white"
                                   >
                                     <button
                                       type="button"
@@ -4576,7 +4552,7 @@ export const ItineraryPage: React.FC = () => {
                                         setOpenMenuStopId(null);
                                         openEditStopModal(stop);
                                       }}
-                                      className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                      className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-white hover:bg-white/14"
                                     >
                                       <span className="material-symbols-outlined text-[16px]">
                                         edit
@@ -4589,7 +4565,7 @@ export const ItineraryPage: React.FC = () => {
                                         setOpenMenuStopId(null);
                                         updateItineraryStop(stop.id, { locked: !stop.locked });
                                       }}
-                                      className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-on-surface hover:bg-surface-container-low"
+                                      className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-white hover:bg-white/14"
                                     >
                                       <span className="material-symbols-outlined text-[16px]">
                                         {stop.locked ? 'lock_open' : 'lock'}
@@ -4602,7 +4578,7 @@ export const ItineraryPage: React.FC = () => {
                                         setOpenMenuStopId(null);
                                         setConfirmDeleteKey(`stop-${stop.id}`);
                                       }}
-                                      className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-error hover:bg-error-container/40"
+                                      className="flex items-center gap-xs px-md py-sm text-left font-label text-label-sm text-[#FCA5A5] hover:bg-[#E85D4A]/20"
                                     >
                                       <span className="material-symbols-outlined text-[16px]">
                                         delete
@@ -4617,11 +4593,11 @@ export const ItineraryPage: React.FC = () => {
 
                           {/* Title & One-line Subtitle */}
                           <div className="flex flex-col gap-[2px] min-w-0">
-                            <h3 className="font-body text-title-md font-semibold text-[#142D22] leading-snug">
+                            <h3 className="font-body text-title-md font-semibold text-white leading-snug">
                               {stop.title}
                             </h3>
                             {subtitleText && (
-                              <p className="font-body text-body-sm text-[#142D22]/75 truncate">
+                              <p className="font-body text-body-sm text-white/75 truncate">
                                 {subtitleText}
                               </p>
                             )}
@@ -4636,7 +4612,7 @@ export const ItineraryPage: React.FC = () => {
                                 avatarUrl={stop.addedByAvatar}
                                 size="xs"
                               />
-                              <span className="font-body text-[12px] text-[#142D22]/75">
+                              <span className="font-body text-[12px] text-white/75">
                                 Added by {stop.addedByName}
                               </span>
                             </div>
@@ -4694,11 +4670,11 @@ export const ItineraryPage: React.FC = () => {
                     >
                       <span
                         aria-hidden="true"
-                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l-2 border-dashed border-outline-variant/80"
+                        className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l border-dashed border-white/45"
                       />
                       <div className="relative z-10 inline-flex flex-col items-center gap-[4px]">
                         {draggedStopId ? (
-                          <span className="inline-flex px-md py-[3px] rounded-full bg-primary-95 text-primary border border-primary/40 font-label text-[11px] tabular-nums">
+                          <span className="inline-flex px-md py-[3px] rounded-full bg-white text-[#2F4358] font-label text-[11px] font-semibold tabular-nums shadow-sm">
                             {isSlotActive
                               ? `Drop at ${formatMinutes12h(midSlotMins)}`
                               : `${formatMinutes12h(midSlotMins)} · 15m slot`}
@@ -4714,7 +4690,7 @@ export const ItineraryPage: React.FC = () => {
                                   getMidpointTimeLabel(item.timeLabel, nextItem.timeLabel)
                                 )
                               }
-                              className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-primary-95 text-primary border border-primary/30 hover:bg-primary hover:text-on-primary hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
+                              className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-white/20 text-white border border-white/35 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
                             >
                               <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
                                 add
@@ -4723,7 +4699,7 @@ export const ItineraryPage: React.FC = () => {
                             {!overlapsNext &&
                               !isTransitStop(stop.category) &&
                               !(nextItem.kind === 'stop' && isTransitStop(nextItem.stop.category)) && (
-                                <span className="px-sm py-[2px] rounded-full bg-surface-container-low border border-outline-variant/60 font-body text-[12px] text-on-surface-variant/90">
+                                <span className="px-sm py-[2px] rounded-full bg-white/12 backdrop-blur-md border border-white/25 font-body text-[12px] text-white/85">
                                   {gapLabel ?? 'Free time'}
                                 </span>
                               )}
@@ -4778,10 +4754,10 @@ export const ItineraryPage: React.FC = () => {
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute left-1/2 -translate-x-1/2 top-0 bottom-1/2 w-0 border-l-2 border-dashed border-outline-variant/80"
+                    className="absolute left-1/2 -translate-x-1/2 top-0 bottom-1/2 w-0 border-l border-dashed border-white/45"
                   />
                   {draggedStopId ? (
-                    <span className="relative z-10 inline-flex px-md py-[3px] rounded-full bg-primary-95 text-primary border border-primary/40 font-label text-[11px] tabular-nums">
+                    <span className="relative z-10 inline-flex px-md py-[3px] rounded-full bg-white text-[#2F4358] font-label text-[11px] font-semibold tabular-nums shadow-sm">
                       {isSlotActive
                         ? `Drop at ${formatMinutes12h(bottomSlotMins)}`
                         : `${formatMinutes12h(bottomSlotMins)} · 15m slot`}
@@ -4792,7 +4768,7 @@ export const ItineraryPage: React.FC = () => {
                       aria-label="Add activity at end of day"
                       title="Add activity at end of day"
                       onClick={() => openCreateModal('8:00 PM')}
-                      className="relative z-10 inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-primary-95 text-primary border border-primary/30 hover:bg-primary hover:text-on-primary hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
+                      className="relative z-10 inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-white/20 text-white border border-white/35 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
                     >
                       <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
                         add

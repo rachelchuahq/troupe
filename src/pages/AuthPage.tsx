@@ -422,8 +422,8 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-surface-container-low/60 flex justify-center">
-      <div className="w-full max-w-[430px] min-h-screen bg-surface text-on-surface flex flex-col justify-between px-page-margin py-2xl border-x border-outline-variant/40">
+    <div className="min-h-screen bg-[#2F4358] flex justify-center">
+      <div className="w-full max-w-[430px] min-h-screen troupe-glass-bg text-white flex flex-col justify-between px-page-margin py-2xl">
         {/* Brand Mark */}
         <header className="flex items-center justify-between gap-md">
           <div className="flex items-center gap-sm">
@@ -440,24 +440,24 @@ export const AuthPage: React.FC = () => {
                 }
               }}
               aria-label="Go back"
-              className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-full bg-white/18 text-white border border-white/30 backdrop-blur-md hover:bg-white/28 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 arrow_back
               </span>
             </button>
-            <span className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-md bg-primary text-on-primary">
+            <span className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-full bg-white/20 border border-white/35 backdrop-blur-md text-white">
               <span
-                className="material-symbols-outlined text-[22px] icon-filled"
+                className="material-symbols-outlined text-[22px]"
                 aria-hidden="true"
               >
                 explore
               </span>
             </span>
-            <span className="font-headline text-headline-md text-on-surface">Troupe</span>
+            <span className="font-headline text-headline-md text-white">Troupe</span>
           </div>
           {!isLoginMode && (
-            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+            <span className="font-mono text-mono-sm text-white/75 tabular-nums">
               Step {step} of 2
             </span>
           )}
@@ -465,12 +465,12 @@ export const AuthPage: React.FC = () => {
 
         {/* Centered Auth Card */}
         <main className="flex-1 flex flex-col justify-center py-2xl">
-          <article className="rounded-lg bg-surface-container-lowest border border-outline-variant p-xl flex flex-col gap-xl">
+          <article className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-xl flex flex-col gap-xl shadow-[0_8px_28px_rgba(20,34,50,0.14)]">
             <div className="flex flex-col gap-sm">
               <div
                 role="tablist"
                 aria-label="Account mode"
-                className="grid grid-cols-2 gap-xs p-xs rounded-md bg-surface-container-low border border-outline-variant"
+                className="grid grid-cols-2 gap-xs p-xs rounded-full bg-white/12 border border-white/25"
               >
                 <button
                   type="button"
@@ -482,10 +482,10 @@ export const AuthPage: React.FC = () => {
                     setIsForgotMode(false);
                     setIsLoginMode(false);
                   }}
-                  className={`min-h-[40px] rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change ${
+                  className={`min-h-[40px] rounded-full font-label text-label-lg transition-colors duration-state-change ease-state-change ${
                     !isLoginMode && !isForgotMode
-                      ? 'bg-surface-container-lowest text-on-surface shadow-xs'
-                      : 'text-on-surface-variant hover:text-on-surface'
+                      ? 'bg-white text-[#2F4358] shadow-xs'
+                      : 'text-white/75 hover:text-white'
                   }`}
                 >
                   Sign up
@@ -500,19 +500,19 @@ export const AuthPage: React.FC = () => {
                     setIsForgotMode(false);
                     setIsLoginMode(true);
                   }}
-                  className={`min-h-[40px] rounded-sm font-label text-label-lg transition-colors duration-state-change ease-state-change ${
+                  className={`min-h-[40px] rounded-full font-label text-label-lg transition-colors duration-state-change ease-state-change ${
                     isLoginMode || isForgotMode
-                      ? 'bg-surface-container-lowest text-on-surface shadow-xs'
-                      : 'text-on-surface-variant hover:text-on-surface'
+                      ? 'bg-white text-[#2F4358] shadow-xs'
+                      : 'text-white/75 hover:text-white'
                   }`}
                 >
                   Log in
                 </button>
               </div>
-              <h1 className="font-headline text-display-lg-mobile text-on-surface text-balance pt-xs">
+              <h1 className="font-headline text-display-lg-mobile font-bold text-white text-balance pt-xs">
                 {isForgotMode ? 'Reset password' : isLoginMode ? 'Welcome back' : 'Join your trip'}
               </h1>
-              <p className="font-body text-body-md text-on-surface-variant text-pretty">
+              <p className="font-body text-body-md text-white/80 text-pretty">
                 {isForgotMode
                   ? 'Enter your email and we will send a 6-digit code to set a new password.'
                   : 'Plan together, track who has paid, and keep every travel detail in one place.'}
@@ -634,7 +634,7 @@ export const AuthPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] disabled:opacity-60 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-full bg-white text-[#2F4358] font-label hover:bg-white/90 active:scale-[0.98] disabled:opacity-60 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span className="text-label-lg">
                     {loading
@@ -669,7 +669,7 @@ export const AuthPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleGoogleSignIn}
-                    className="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-sm rounded-md bg-surface-container-lowest text-on-surface border border-outline-variant font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change"
+                    className="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-sm rounded-full bg-white/16 text-white border border-white/30 font-label hover:bg-white/24 transition-colors duration-state-change ease-state-change"
                   >
                     <span className="material-symbols-outlined text-[18px]">login</span>
                     <span className="text-label-lg">Continue with Google</span>
@@ -730,7 +730,7 @@ export const AuthPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] disabled:opacity-60 transition-colors duration-state-change ease-state-change"
+                    className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-full bg-white text-[#2F4358] font-label hover:bg-white/90 active:scale-[0.98] disabled:opacity-60 transition-colors duration-state-change ease-state-change"
                   >
                     <span className="text-label-lg">
                       {loading
@@ -746,7 +746,7 @@ export const AuthPage: React.FC = () => {
                     type="button"
                     disabled={loading || resendCooldown > 0}
                     onClick={() => void resendSignupCode()}
-                    className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-surface-container-lowest text-on-surface border border-outline-variant font-label hover:bg-surface-container-low disabled:opacity-60 transition-colors duration-state-change ease-state-change"
+                    className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-full bg-white/16 text-white border border-white/30 font-label hover:bg-white/24 disabled:opacity-60 transition-colors duration-state-change ease-state-change"
                   >
                     <span className="text-label-lg">
                       {resendCooldown > 0 ? `Resend code (${resendCooldown}s)` : 'Resend code'}
@@ -759,7 +759,7 @@ export const AuthPage: React.FC = () => {
                       setCode('');
                       setStep(1);
                     }}
-                    className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-md bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change"
+                    className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-full bg-white/16 text-white border border-white/30 font-label hover:bg-white/24 transition-colors duration-state-change ease-state-change"
                   >
                     <span className="text-label-lg">Use a different email</span>
                   </button>

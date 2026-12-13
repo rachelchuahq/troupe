@@ -212,7 +212,7 @@ export const MemberDetailPage: React.FC = () => {
           <button
             type="button"
             onClick={() => confirmPayment(pendingPayment.id)}
-            className="w-full inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-state-change ease-state-change"
+            className="w-full inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-state-change ease-state-change"
           >
             <span className="text-label-lg tabular-nums">
               Confirm ₱{pendingPayment.amount.toFixed(2)} payment

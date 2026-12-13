@@ -116,7 +116,7 @@ export const ResponsibilitiesPage: React.FC = () => {
       <button
         type="button"
         onClick={openCreateForm}
-        className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.99] transition-colors"
+        className="w-full inline-flex items-center justify-center gap-xs min-h-[46px] px-lg py-sm rounded-full bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.99] transition-colors"
       >
         <span className="material-symbols-outlined text-[18px]">add</span>
         <span className="text-label-lg">Add task</span>
@@ -177,14 +177,14 @@ export const ResponsibilitiesPage: React.FC = () => {
           <div className="flex items-center gap-sm">
             <button
               type="submit"
-              className="flex-1 min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container"
+              className="flex-1 min-h-[44px] rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container"
             >
               {editingTaskId ? 'Save changes' : 'Assign task'}
             </button>
             <button
               type="button"
               onClick={resetForm}
-              className="min-h-[44px] px-lg rounded-md bg-surface-container-lowest border border-outline-variant font-label text-label-lg text-on-surface"
+              className="min-h-[44px] px-lg rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-lg text-on-surface"
             >
               Cancel
             </button>

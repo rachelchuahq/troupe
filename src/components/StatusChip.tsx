@@ -80,7 +80,7 @@ export const StatusChip: React.FC<StatusChipProps> = ({
   const c = CONFIG[status];
   return (
     <span
-      className={`inline-flex items-center gap-xs px-sm py-xs rounded-full font-label shrink-0 ${c.bg} ${className}`}
+      className={`inline-flex items-center gap-xs px-sm py-xs rounded-full border border-white/25 backdrop-blur-md font-label shrink-0 ${c.bg} ${className}`}
     >
       <span
         className={`material-symbols-outlined text-[13px] ${

@@ -14,31 +14,31 @@ const SLIDES: SlideData[] = [
     id: 0,
     headline: 'Travel together, stress-free.',
     body: 'Troupe keeps your whole group on the same page.',
-    bgTint: '#FBF1CF',
+    bgTint: 'rgba(255, 255, 255, 0.78)',
   },
   {
     id: 1,
     headline: 'Decide as a group.',
     body: 'Suggest places, vote on dates, and let admins make the final call.',
-    bgTint: '#D9EFEA',
+    bgTint: 'rgba(232, 244, 248, 0.78)',
   },
   {
     id: 2,
     headline: 'Know who owes what.',
     body: 'Track payments, split expenses, and settle up without the awkward chats.',
-    bgTint: '#E3F1E1',
+    bgTint: 'rgba(236, 246, 242, 0.78)',
   },
   {
     id: 3,
     headline: 'Never miss a moment.',
     body: 'A color-coded itinerary with reminders that work even offline.',
-    bgTint: '#ECE6F5',
+    bgTint: 'rgba(242, 239, 250, 0.78)',
   },
   {
     id: 4,
     headline: 'Ready to join your troupe?',
     body: 'Create a trip, or join one with an invite link.',
-    bgTint: '#F1E3EE',
+    bgTint: 'rgba(250, 236, 228, 0.78)',
   },
 ];
 
@@ -324,24 +324,24 @@ export const OnboardingPage: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-[#EDE6D8]/50 flex justify-center"
+      className="min-h-screen bg-[#2F4358] flex justify-center"
       onKeyDown={handleKeyDown}
       tabIndex={0}
     >
       <div
-        className="w-full max-w-[430px] min-h-screen bg-[#FAF6EE] text-[#1B4332] flex flex-col justify-between px-6 py-6 border-x border-[#D6CCB8]/50 select-none"
+        className="w-full max-w-[430px] min-h-screen troupe-glass-bg text-white flex flex-col justify-between px-6 py-6 select-none"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         {/* Top bar */}
         <header className="flex items-center justify-between min-h-[44px]">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#1B4332] text-[#FAF6EE]">
-              <span className="material-symbols-outlined text-[20px] icon-filled" aria-hidden="true">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/20 border border-white/35 backdrop-blur-md text-white">
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 explore
               </span>
             </span>
-            <span className="font-headline text-[20px] font-bold tracking-tight text-[#1B4332]">
+            <span className="font-headline text-[20px] font-bold tracking-tight text-white">
               Troupe
             </span>
           </div>
@@ -350,7 +350,7 @@ export const OnboardingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/auth')}
-              className="min-h-[44px] px-3 inline-flex items-center justify-center font-label text-[15px] font-semibold text-[#1B4332]/75 hover:text-[#1B4332] transition-colors"
+              className="min-h-[38px] px-4 rounded-full bg-white/18 border border-white/30 backdrop-blur-md inline-flex items-center justify-center font-label text-[14px] font-semibold text-white hover:bg-white/28 transition-colors"
             >
               Skip
             </button>
@@ -361,7 +361,7 @@ export const OnboardingPage: React.FC = () => {
         <main className="flex-1 flex flex-col justify-center gap-6 py-4">
           {/* Illustration area */}
           <div
-            className="w-full h-[290px] rounded-[28px] border border-[#1B4332]/10 overflow-hidden transition-colors duration-300"
+            className="w-full h-[290px] rounded-[32px] border border-white/40 backdrop-blur-xl shadow-[0_8px_28px_rgba(20,34,50,0.14)] overflow-hidden transition-colors duration-300"
             style={{ backgroundColor: current.bgTint }}
           >
             {index === 0 && <ScreenOneIllustration />}
@@ -373,10 +373,10 @@ export const OnboardingPage: React.FC = () => {
 
           {/* Copy */}
           <div className="flex flex-col items-center text-center gap-2.5 px-2">
-            <h1 className="font-headline text-[28px] leading-[34px] font-bold text-[#1B4332] text-balance">
+            <h1 className="font-headline text-[28px] leading-[34px] font-bold text-white text-balance">
               {current.headline}
             </h1>
-            <p className="font-body text-[16px] leading-[24px] text-[#455A4F] max-w-[320px] text-pretty">
+            <p className="font-body text-[16px] leading-[24px] text-white/80 max-w-[320px] text-pretty">
               {current.body}
             </p>
           </div>
@@ -397,7 +397,7 @@ export const OnboardingPage: React.FC = () => {
                   aria-label={`Slide ${idx + 1} of ${SLIDES.length}`}
                   onClick={() => setIndex(idx)}
                   className={`h-2.5 rounded-full transition-all duration-300 ${
-                    active ? 'w-7 bg-[#1B4332]' : 'w-2.5 bg-[#D6CCB8] hover:bg-[#1B4332]/40'
+                    active ? 'w-7 bg-[#F07A3A]' : 'w-2.5 bg-white/35 hover:bg-white/60'
                   }`}
                 />
               );
@@ -408,7 +408,7 @@ export const OnboardingPage: React.FC = () => {
             <button
               type="button"
               onClick={goNext}
-              className="w-full min-h-[54px] rounded-2xl bg-[#1B4332] text-[#FAF6EE] font-label text-[16px] font-semibold hover:bg-[#2D6A4F] active:scale-[0.98] transition-all"
+              className="w-full min-h-[54px] rounded-full bg-white text-[#2F4358] font-label text-[16px] font-semibold hover:bg-white/90 active:scale-[0.98] transition-all shadow-sm"
             >
               Next
             </button>
@@ -417,23 +417,23 @@ export const OnboardingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/trips/new')}
-                className="w-full min-h-[54px] rounded-2xl bg-[#1B4332] text-[#FAF6EE] font-label text-[16px] font-semibold hover:bg-[#2D6A4F] active:scale-[0.98] transition-all"
+                className="w-full min-h-[54px] rounded-full bg-white text-[#2F4358] font-label text-[16px] font-semibold hover:bg-white/90 active:scale-[0.98] transition-all shadow-sm"
               >
                 Create a trip
               </button>
               <button
                 type="button"
                 onClick={() => setShowJoinModal(true)}
-                className="w-full min-h-[52px] rounded-2xl bg-transparent border-2 border-[#1B4332] text-[#1B4332] font-label text-[16px] font-semibold hover:bg-[#1B4332]/5 active:scale-[0.98] transition-all"
+                className="w-full min-h-[52px] rounded-full bg-white/18 backdrop-blur-xl border border-white/30 text-white font-label text-[16px] font-semibold hover:bg-white/26 active:scale-[0.98] transition-all"
               >
                 Join with a link
               </button>
-              <p className="min-h-[40px] flex items-center justify-center font-body text-[14px] text-[#455A4F]">
+              <p className="min-h-[40px] flex items-center justify-center font-body text-[14px] text-white/80">
                 Have an account?{' '}
                 <button
                   type="button"
                   onClick={() => navigate('/auth?mode=login')}
-                  className="ml-1 font-label font-semibold text-[#1B4332] underline underline-offset-4 hover:opacity-80"
+                  className="ml-1 font-label font-semibold text-white underline underline-offset-4 hover:opacity-80"
                 >
                   Login
                 </button>
@@ -445,16 +445,16 @@ export const OnboardingPage: React.FC = () => {
 
       {/* Join with link or QR modal */}
       {showJoinModal && (
-        <div className="fixed inset-0 z-50 bg-[#1B4332]/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-[380px] rounded-3xl bg-[#FAF6EE] border border-[#D6CCB8] p-6 shadow-xl flex flex-col gap-4">
+        <div className="fixed inset-0 z-50 bg-[#2F4358]/60 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-[380px] rounded-[32px] bg-[#2D4157]/92 backdrop-blur-2xl border border-white/30 p-6 shadow-xl flex flex-col gap-4 text-white">
             <div className="flex items-center justify-between">
-              <h2 className="font-headline text-[20px] font-bold text-[#1B4332]">
+              <h2 className="font-headline text-[20px] font-bold text-white">
                 Join a trip
               </h2>
               <button
                 type="button"
                 onClick={() => setShowJoinModal(false)}
-                className="w-9 h-9 rounded-full hover:bg-[#EDE6D8] flex items-center justify-center text-[#1B4332]"
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white"
                 aria-label="Close"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
@@ -462,7 +462,7 @@ export const OnboardingPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleJoinSubmit} className="flex flex-col gap-3">
-              <label htmlFor="invite-code" className="text-[13px] font-semibold text-[#1B4332]">
+              <label htmlFor="invite-code" className="text-[13px] font-semibold text-white/85">
                 Paste invite link or code
               </label>
               <input
@@ -471,11 +471,11 @@ export const OnboardingPage: React.FC = () => {
                 value={inviteInput}
                 onChange={(e) => setInviteInput(e.target.value)}
                 placeholder="e.g. TROUPE-26"
-                className="w-full min-h-[48px] px-4 rounded-xl bg-white border border-[#D6CCB8] text-[#1B4332] placeholder:text-[#847A6A] focus:outline-none focus:border-[#1B4332]"
+                className="w-full min-h-[48px] px-4 rounded-full bg-white/15 border border-white/30 text-white placeholder:text-white/55 focus:outline-none focus:border-white/60"
               />
               <button
                 type="submit"
-                className="w-full min-h-[48px] rounded-xl bg-[#1B4332] text-[#FAF6EE] font-semibold hover:bg-[#2D6A4F] transition-colors"
+                className="w-full min-h-[48px] rounded-full bg-white text-[#2F4358] font-semibold hover:bg-white/90 transition-colors"
               >
                 Continue
               </button>

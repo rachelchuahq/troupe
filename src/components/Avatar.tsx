@@ -70,14 +70,14 @@ export const Avatar: React.FC<AvatarProps> = ({
 
   const bgClass =
     initialsBg === 'primary'
-      ? 'bg-primary-90'
-      : 'bg-surface-container-low';
+      ? 'bg-white/25'
+      : 'bg-white/18';
 
   return (
     <div
       role="img"
       aria-label={`${name}, ${role === 'admin' ? 'Admin' : 'Member'}`}
-      className={`relative inline-flex items-center justify-center rounded-full border border-outline-variant shrink-0 select-none ${
+      className={`relative inline-flex items-center justify-center rounded-full border border-white/35 backdrop-blur-md shrink-0 select-none ${
         !avatarUrl ? bgClass : ''
       } ${SIZE_CLASSES[size]} ${className}`}
     >
@@ -96,10 +96,10 @@ export const Avatar: React.FC<AvatarProps> = ({
       {showRoleBadge && (
         <span
           title={role === 'admin' ? 'Admin' : 'Member'}
-          className={`absolute inline-flex items-center justify-center rounded-full border border-surface-container-lowest ${
+          className={`absolute inline-flex items-center justify-center rounded-full border border-white/50 ${
             role === 'admin'
-              ? 'bg-secondary text-on-secondary'
-              : 'bg-primary-container text-on-primary-container'
+              ? 'bg-[#F07A3A] text-white'
+              : 'bg-[#2F4358] text-white'
           } ${BADGE_CLASSES[size]}`}
         >
           <span

@@ -4,10 +4,32 @@
 
 @layer base {
   body {
-    background-color: #faf6ee;
-    color: #1e1b16;
+    background-color: #2f4358;
+    color: #ffffff;
     font-family: 'Instrument Sans', sans-serif;
   }
+  select option {
+    color: #1e2b3a;
+    background-color: #ffffff;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    filter: invert(1) opacity(0.85);
+  }
+}
+
+.troupe-glass-bg {
+  background-image: radial-gradient(
+      ellipse 95% 42% at 68% 6%,
+      rgba(232, 179, 154, 0.62),
+      transparent 68%
+    ),
+    linear-gradient(180deg, #6f89a6 0%, #a9b8cc 36%, #4a627b 72%, #2f4358 100%);
+}
+
+.bg-surface-container-lowest {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .material-symbols-outlined {
@@ -99,7 +121,7 @@ main article {
 
 main article:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px -8px rgba(27, 67, 50, 0.16);
+  box-shadow: 0 10px 28px -8px rgba(16, 28, 42, 0.28);
 }
 
 main section > article:nth-of-type(1) { animation-delay: 20ms; }

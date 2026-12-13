@@ -39,7 +39,7 @@ export const FlightDetailsPage: React.FC = () => {
   if (!stop) {
     return (
       <AppShell backTo="/itinerary" pageTitle="Flight details">
-        <div className="rounded-xl bg-surface-container-lowest border border-outline-variant p-xl text-center flex flex-col gap-sm">
+        <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-xl text-center flex flex-col gap-sm">
           <p className="font-body text-body-md text-on-surface-variant">
             This flight could not be found in the itinerary.
           </p>
@@ -114,31 +114,30 @@ export const FlightDetailsPage: React.FC = () => {
   return (
     <AppShell backTo="/itinerary" pageTitle="Flight details">
       {/* 1. Header: Route, Flight Number, Date, and Boarding Countdown */}
-      <section className="rounded-xl bg-[#1B4332] text-[#FDFBF5] p-lg flex flex-col gap-md shadow-xs">
+      <section className="rounded-[32px] bg-[#6FA3CC]/26 backdrop-blur-xl border border-white/35 text-white p-lg flex flex-col gap-md shadow-glass">
         <div className="flex items-start justify-between gap-md">
           <div className="flex flex-col gap-[2px]">
             <div className="flex items-center gap-xs">
               <span
-                className="material-symbols-outlined text-[18px]"
-                style={{ color: '#6FA3CC' }}
+                className="material-symbols-outlined text-[18px] text-[#BAE6FD]"
                 aria-hidden="true"
               >
                 flight
               </span>
-              <span className="font-label text-label-md text-[#FDFBF5]/85">
+              <span className="font-label text-label-md text-white/85">
                 {meta.airlineHeader}
               </span>
             </div>
             <h1 className="font-headline text-[26px] font-bold tracking-tight leading-tight mt-[2px]">
               {meta.fromCode} → {meta.toCode}
             </h1>
-            <p className="font-body text-body-sm text-[#FDFBF5]/75">
+            <p className="font-body text-body-sm text-white/75">
               {dateLabel} · {meta.departureTime}
               {meta.arrivalTime ? ` – ${meta.arrivalTime}` : ''}
             </p>
           </div>
 
-          <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-[#FDFBF5]/15 border border-[#FDFBF5]/20 font-label text-label-sm text-[#FDFBF5] shrink-0">
+          <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-white/18 border border-white/30 font-label text-label-sm text-white shrink-0">
             <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
               schedule
             </span>
@@ -147,59 +146,59 @@ export const FlightDetailsPage: React.FC = () => {
         </div>
 
         {/* Route summary bar */}
-        <div className="flex items-center justify-between gap-sm pt-sm border-t border-[#FDFBF5]/15 text-[12px] text-[#FDFBF5]/80">
+        <div className="flex items-center justify-between gap-sm pt-sm border-t border-white/20 text-[12px] text-white/80">
           <span>{meta.fromCity || meta.fromCode}</span>
-          <span className="font-label" style={{ color: '#6FA3CC' }}>
+          <span className="font-label text-[#BAE6FD]">
             {meta.durationLabel} · {meta.stopType}
           </span>
           <span>{meta.toCity || meta.toCode}</span>
         </div>
 
-        {/* Terminal, Gate, Seat, Baggage inside green card */}
-        <div className="grid grid-cols-4 gap-md pt-sm border-t border-[#FDFBF5]/15 items-start">
+        {/* Terminal, Gate, Seat, Baggage */}
+        <div className="grid grid-cols-4 gap-md pt-sm border-t border-white/20 items-start">
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-[#FDFBF5]/60 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/60 whitespace-nowrap">
               Terminal
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.terminal ? 'text-[#FDFBF5]' : 'text-[#FDFBF5]/50 font-normal text-[12px]'
+                meta.terminal ? 'text-white' : 'text-white/50 font-normal text-[12px]'
               }`}
             >
               {meta.terminal || 'Not set'}
             </span>
           </div>
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-[#FDFBF5]/60 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/60 whitespace-nowrap">
               Gate
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.gate ? 'text-[#FDFBF5]' : 'text-[#FDFBF5]/50 font-normal text-[12px]'
+                meta.gate ? 'text-white' : 'text-white/50 font-normal text-[12px]'
               }`}
             >
               {meta.gate || 'Not set'}
             </span>
           </div>
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-[#FDFBF5]/60 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/60 whitespace-nowrap">
               Seat
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.seat ? 'text-[#FDFBF5]' : 'text-[#FDFBF5]/50 font-normal text-[12px]'
+                meta.seat ? 'text-white' : 'text-white/50 font-normal text-[12px]'
               }`}
             >
               {meta.seat || 'Not set'}
             </span>
           </div>
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-[#FDFBF5]/60 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/60 whitespace-nowrap">
               Baggage
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.baggage ? 'text-[#FDFBF5]' : 'text-[#FDFBF5]/50 font-normal text-[12px]'
+                meta.baggage ? 'text-white' : 'text-white/50 font-normal text-[12px]'
               }`}
             >
               {meta.baggage || 'Not set'}
@@ -207,7 +206,7 @@ export const FlightDetailsPage: React.FC = () => {
           </div>
         </div>
         {!meta.terminal && !meta.gate && !meta.seat && !meta.baggage && (
-          <p className="font-body text-[11px] text-[#FDFBF5]/65 -mt-xs">
+          <p className="font-body text-[11px] text-white/65 -mt-xs">
             No terminal, gate, seat, or baggage details yet.
           </p>
         )}
@@ -215,10 +214,10 @@ export const FlightDetailsPage: React.FC = () => {
 
       {/* 2. Large QR Section */}
       <section
-        className={`rounded-xl border p-lg flex flex-col items-center gap-md transition-all ${
+        className={`rounded-[32px] backdrop-blur-xl border p-lg flex flex-col items-center gap-md transition-all text-white ${
           brightenScreen
-            ? 'bg-white border-primary ring-4 ring-primary/20 shadow-lg'
-            : 'bg-[#FDFBF5] border-[#142D22]/15'
+            ? 'bg-white/26 border-white ring-4 ring-white/30 shadow-lg'
+            : 'bg-white/16 border-white/30 shadow-glass'
         }`}
       >
         <div className="w-full flex items-center justify-between gap-sm">
@@ -232,10 +231,10 @@ export const FlightDetailsPage: React.FC = () => {
               showRoleBadge={false}
             />
             <div className="flex flex-col">
-              <h2 className="font-headline text-title-md text-[#142D22]">
+              <h2 className="font-headline text-title-md text-white">
                 Boarding pass QR
               </h2>
-              <span className="font-body text-body-sm text-[#142D22]/70">
+              <span className="font-body text-body-sm text-white/75">
                 {currentMember.name}&apos;s unique pass
               </span>
             </div>
@@ -247,8 +246,8 @@ export const FlightDetailsPage: React.FC = () => {
               onClick={() => setBrightenScreen((prev) => !prev)}
               className={`inline-flex items-center gap-xs min-h-[38px] px-md py-xs rounded-full font-label text-label-sm border transition-colors ${
                 brightenScreen
-                  ? 'bg-[#1B4332] text-[#FDFBF5] border-[#1B4332]'
-                  : 'bg-[#DCEAF5] text-[#142D22] border-[#6FA3CC]/50 hover:bg-[#6FA3CC]/25'
+                  ? 'bg-white text-[#2F4358] border-white font-semibold'
+                  : 'bg-white/18 text-white border-white/30 hover:bg-white/28'
               }`}
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
@@ -270,11 +269,11 @@ export const FlightDetailsPage: React.FC = () => {
         {uploadedQr ? (
           <div className="w-full flex flex-col items-center gap-md">
             <div
-              className={`rounded-xl p-md border flex items-center justify-center ${
+              className={`rounded-2xl p-md border flex items-center justify-center bg-white ${
                 brightenScreen
-                  ? 'bg-white border-black/10 shadow-sm'
-                  : 'bg-white border-[#142D22]/10'
-              }`}
+                  ? 'border-white shadow-xl scale-[1.03]'
+                  : 'border-white/40'
+              } transition-transform`}
             >
               <img
                 src={uploadedQr}
@@ -286,7 +285,7 @@ export const FlightDetailsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-xs min-h-[38px] px-md rounded-full bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container"
+                className="inline-flex items-center gap-xs min-h-[38px] px-md rounded-full bg-white/16 border border-white/30 font-label text-label-sm text-white hover:bg-white/26"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   upload
@@ -296,7 +295,7 @@ export const FlightDetailsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleRemoveQr}
-                className="inline-flex items-center gap-xs min-h-[38px] px-md rounded-full bg-surface-container-low border border-outline-variant font-label text-label-sm text-error hover:bg-error-container/40"
+                className="inline-flex items-center gap-xs min-h-[38px] px-md rounded-full bg-white/16 border border-white/30 font-label text-label-sm text-[#FCA5A5] hover:bg-[#E85D4A]/25"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   delete
@@ -306,22 +305,22 @@ export const FlightDetailsPage: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="w-full rounded-xl border-2 border-dashed border-[#6FA3CC]/60 bg-[#DCEAF5]/35 p-lg flex flex-col items-center gap-sm text-center">
+          <div className="w-full rounded-[24px] border border-dashed border-white/40 bg-white/10 p-lg flex flex-col items-center gap-sm text-center">
             <span
-              className="inline-flex items-center justify-center w-[48px] h-[48px] rounded-full bg-[#DCEAF5] text-[#142D22]"
+              className="inline-flex items-center justify-center w-[48px] h-[48px] rounded-full bg-white/20 text-white border border-white/30"
               aria-hidden="true"
             >
-              <span className="material-symbols-outlined text-[24px]" style={{ color: '#6FA3CC' }}>
+              <span className="material-symbols-outlined text-[24px]">
                 qr_code_2
               </span>
             </span>
-            <p className="font-body text-body-sm text-[#142D22]/75 max-w-[260px]">
+            <p className="font-body text-body-sm text-white/80 max-w-[260px]">
               Upload your boarding pass screenshot or QR code for quick gate access.
             </p>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-xs min-h-[44px] px-lg rounded-full bg-[#1B4332] text-[#FDFBF5] font-label text-label-md hover:opacity-95 transition-opacity mt-xs"
+              className="inline-flex items-center gap-xs min-h-[44px] px-lg rounded-full bg-white text-[#2F4358] font-label text-label-md font-semibold hover:bg-white/90 transition-opacity mt-xs"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 add_photo_alternate
@@ -333,9 +332,9 @@ export const FlightDetailsPage: React.FC = () => {
       </section>
 
       {/* 3. Flight Details & Members on the Same Flight */}
-      <section className="rounded-xl bg-[#FDFBF5] border border-[#142D22]/15 p-lg flex flex-col gap-md text-[#142D22]">
+      <section className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
         <div className="flex items-center justify-between gap-sm">
-          <h2 className="font-headline text-title-md text-[#142D22]">Flight details</h2>
+          <h2 className="font-headline text-title-md text-white">Flight details</h2>
           {currentRole === 'admin' && !isEditingDetails && (
             <button
               type="button"
@@ -354,7 +353,7 @@ export const FlightDetailsPage: React.FC = () => {
                 );
                 setIsEditingDetails(true);
               }}
-              className="inline-flex items-center gap-[4px] px-sm py-[4px] rounded-full bg-surface-container-low border border-[#142D22]/15 font-label text-label-sm text-[#142D22] hover:bg-surface-container"
+              className="inline-flex items-center gap-[4px] px-sm py-[4px] rounded-full bg-white/16 border border-white/30 font-label text-label-sm text-white hover:bg-white/26"
             >
               <span className="material-symbols-outlined text-[14px]">edit</span>
               <span>Edit</span>
@@ -386,7 +385,7 @@ export const FlightDetailsPage: React.FC = () => {
             {/* Booking References (Max 5) */}
             <div className="flex flex-col gap-sm">
               <div className="flex items-center justify-between gap-sm">
-                <span className="font-label text-[11px] uppercase tracking-wider text-[#142D22]/70">
+                <span className="font-label text-[11px] uppercase tracking-wider text-white/70">
                   Booking References ({bookingDrafts.length}/5)
                 </span>
                 {bookingDrafts.length < 5 && (
@@ -398,7 +397,7 @@ export const FlightDetailsPage: React.FC = () => {
                         { bookingRef: '', memberIds: [] },
                       ])
                     }
-                    className="inline-flex items-center gap-[3px] px-sm py-[3px] rounded-full bg-[#DCEAF5] text-[#142D22] font-label text-[11px] hover:bg-[#6FA3CC]/30"
+                    className="inline-flex items-center gap-[3px] px-sm py-[3px] rounded-full bg-white/18 border border-white/30 text-white font-label text-[11px] hover:bg-white/28"
                   >
                     <span className="material-symbols-outlined text-[14px]">add</span>
                     <span>Add reference</span>
@@ -409,7 +408,7 @@ export const FlightDetailsPage: React.FC = () => {
               {bookingDrafts.map((booking, bIdx) => (
                 <div
                   key={`fd-ref-${bIdx}`}
-                  className="rounded-lg bg-white border border-[#142D22]/15 p-sm flex flex-col gap-xs"
+                  className="rounded-2xl bg-white/10 border border-white/25 p-sm flex flex-col gap-xs"
                 >
                   <div className="flex items-center gap-xs">
                     <input
@@ -424,7 +423,7 @@ export const FlightDetailsPage: React.FC = () => {
                         );
                       }}
                       placeholder={`Reference #${bIdx + 1} (e.g. K9R4TX)`}
-                      className="flex-1 min-h-[38px] px-md rounded-md bg-surface-container-low border border-[#142D22]/15 font-mono text-mono-sm uppercase focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                      className="flex-1 min-h-[38px] px-md rounded-full bg-white/14 border border-white/25 text-white placeholder:text-white/50 font-mono text-mono-sm uppercase focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
                     />
                     {bookingDrafts.length > 1 && (
                       <button
@@ -433,7 +432,7 @@ export const FlightDetailsPage: React.FC = () => {
                         onClick={() =>
                           setBookingDrafts((prev) => prev.filter((_, i) => i !== bIdx))
                         }
-                        className="inline-flex items-center justify-center w-[34px] h-[34px] rounded-full text-[#142D22]/60 hover:text-error hover:bg-error-container/40"
+                        className="inline-flex items-center justify-center w-[34px] h-[34px] rounded-full text-white/70 hover:text-[#FCA5A5] hover:bg-[#E85D4A]/20"
                       >
                         <span className="material-symbols-outlined text-[16px]">close</span>
                       </button>
@@ -441,7 +440,7 @@ export const FlightDetailsPage: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col gap-[4px]">
-                    <span className="font-label text-[11px] text-[#142D22]/70">
+                    <span className="font-label text-[11px] text-white/75">
                       Select travelers
                     </span>
                     <div className="flex flex-wrap gap-[6px]">
@@ -464,8 +463,8 @@ export const FlightDetailsPage: React.FC = () => {
                             }
                             className={`inline-flex items-center gap-[5px] px-sm py-[3px] rounded-full border font-label text-[11px] transition-colors ${
                               selected
-                                ? 'bg-[#1B4332] text-[#FDFBF5] border-[#1B4332]'
-                                : 'bg-surface-container-low text-[#142D22] border-[#142D22]/15 hover:bg-surface-container'
+                                ? 'bg-white text-[#2F4358] border-white font-semibold'
+                                : 'bg-white/14 text-white border-white/25 hover:bg-white/24'
                             }`}
                           >
                             <Avatar
@@ -488,14 +487,14 @@ export const FlightDetailsPage: React.FC = () => {
             <div className="flex items-center gap-sm pt-xs">
               <button
                 type="submit"
-                className="min-h-[38px] px-lg rounded-full bg-[#1B4332] text-[#FDFBF5] font-label text-label-sm"
+                className="min-h-[38px] px-lg rounded-full bg-white text-[#2F4358] font-label text-label-sm font-semibold hover:bg-white/90"
               >
                 Save details
               </button>
               <button
                 type="button"
                 onClick={() => setIsEditingDetails(false)}
-                className="min-h-[38px] px-md rounded-full bg-white border border-[#142D22]/20 font-label text-label-sm text-[#142D22]"
+                className="min-h-[38px] px-md rounded-full bg-white/16 border border-white/30 font-label text-label-sm text-white hover:bg-white/24"
               >
                 Cancel
               </button>
@@ -504,10 +503,10 @@ export const FlightDetailsPage: React.FC = () => {
         ) : (
           <>
             <div className="flex flex-col gap-[2px]">
-              <span className="font-label text-[10px] uppercase tracking-wider text-[#142D22]/55 whitespace-nowrap">
+              <span className="font-label text-[10px] uppercase tracking-wider text-white/60 whitespace-nowrap">
                 Booking Reference
               </span>
-              <span className="font-body text-[16px] font-bold tracking-wider text-[#142D22]">
+              <span className="font-body text-[16px] font-bold tracking-wider text-white">
                 {displayBookingRef || 'Not set'}
               </span>
             </div>
@@ -515,8 +514,8 @@ export const FlightDetailsPage: React.FC = () => {
         )}
 
         {currentRole === 'admin' ? (
-          <div className="pt-sm border-t border-[#142D22]/10 flex flex-col gap-sm">
-            <span className="font-label text-label-sm text-[#142D22]/70">
+          <div className="pt-sm border-t border-white/20 flex flex-col gap-sm">
+            <span className="font-label text-label-sm text-white/75">
               Booking references &amp; travelers ({meta.flightNumber})
             </span>
             <div className="flex flex-col gap-xs">
@@ -531,16 +530,16 @@ export const FlightDetailsPage: React.FC = () => {
                 return (
                   <div
                     key={`adm-grp-${gIdx}-${group.bookingRef}`}
-                    className="rounded-lg bg-white/80 border border-[#142D22]/10 px-md py-sm flex flex-wrap items-center justify-between gap-sm"
+                    className="rounded-2xl bg-white/10 border border-white/25 px-md py-sm flex flex-wrap items-center justify-between gap-sm"
                   >
-                    <span className="font-mono text-[12px] font-bold tracking-wider text-[#1B4332] bg-[#DCEAF5] px-sm py-[2px] rounded-md">
+                    <span className="font-mono text-[12px] font-bold tracking-wider text-white bg-white/18 border border-white/25 px-sm py-[2px] rounded-full">
                       {group.bookingRef}
                     </span>
                     <div className="flex flex-wrap items-center gap-xs">
                       {groupMembers.map((m) => (
                         <div
                           key={`adm-grp-${gIdx}-${m.id}`}
-                          className="inline-flex items-center gap-xs px-sm py-[3px] rounded-full bg-[#E3F1E1]/65 border border-[#142D22]/10"
+                          className="inline-flex items-center gap-xs px-sm py-[3px] rounded-full bg-white/14 border border-white/25"
                         >
                           <Avatar
                             name={m.name}
@@ -550,7 +549,7 @@ export const FlightDetailsPage: React.FC = () => {
                             size="xs"
                             showRoleBadge={false}
                           />
-                          <span className="font-body text-[12px] text-[#142D22]">
+                          <span className="font-body text-[12px] text-white">
                             {m.name.split(' ')[0]}
                           </span>
                         </div>
@@ -562,15 +561,15 @@ export const FlightDetailsPage: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="pt-sm border-t border-[#142D22]/10 flex flex-col gap-sm">
-            <span className="font-label text-label-sm text-[#142D22]/70">
+          <div className="pt-sm border-t border-white/20 flex flex-col gap-sm">
+            <span className="font-label text-label-sm text-white/75">
               Travelling with ({travelersOnFlight.length})
             </span>
             <div className="flex flex-wrap items-center gap-sm">
               {travelersOnFlight.map((m) => (
                 <div
                   key={m.id}
-                  className="inline-flex items-center gap-xs px-sm py-[4px] rounded-full bg-[#E3F1E1]/65 border border-[#142D22]/10"
+                  className="inline-flex items-center gap-xs px-sm py-[4px] rounded-full bg-white/14 border border-white/25"
                 >
                   <Avatar
                     name={m.name}
@@ -580,7 +579,7 @@ export const FlightDetailsPage: React.FC = () => {
                     size="xs"
                     showRoleBadge={false}
                   />
-                  <span className="font-body text-[12px] text-[#142D22]">
+                  <span className="font-body text-[12px] text-white">
                     {m.name.split(' ')[0]}
                   </span>
                 </div>
@@ -591,15 +590,15 @@ export const FlightDetailsPage: React.FC = () => {
       </section>
 
       {/* 4. Reminders List */}
-      <section className="rounded-xl bg-[#FDFBF5] border border-[#142D22]/15 p-lg flex flex-col gap-md text-[#142D22]">
+      <section className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
         <div className="flex items-center justify-between gap-sm">
-          <h2 className="font-headline text-title-md text-[#142D22]">Flight reminders</h2>
-          <span className="font-body text-[12px] text-[#142D22]/65">
+          <h2 className="font-headline text-title-md text-white">Flight reminders</h2>
+          <span className="font-body text-[12px] text-white/70">
             Core alerts stay active
           </span>
         </div>
 
-        <div className="flex flex-col divide-y divide-[#142D22]/10">
+        <div className="flex flex-col divide-y divide-white/15">
           {reminders.map((rem) => {
             const isMuted = !rem.core && mutedIds.includes(rem.id);
             const isCheckinOpens = rem.id === 'checkin';
@@ -620,15 +619,15 @@ export const FlightDetailsPage: React.FC = () => {
                     : undefined
                 }
                 className={`py-sm first:pt-0 last:pb-0 flex items-center justify-between gap-md ${
-                  isCheckinOpens ? 'cursor-pointer hover:bg-[#1B4332]/5 -mx-sm px-sm rounded-lg transition-colors' : ''
+                  isCheckinOpens ? 'cursor-pointer hover:bg-white/10 -mx-sm px-sm rounded-2xl transition-colors' : ''
                 }`}
               >
                 <div className="flex items-center gap-sm min-w-0">
                   <span
-                    className={`inline-flex items-center justify-center w-[34px] h-[34px] rounded-full shrink-0 ${
+                    className={`inline-flex items-center justify-center w-[34px] h-[34px] rounded-full shrink-0 border ${
                       isMuted
-                        ? 'bg-surface-container text-[#142D22]/40'
-                        : 'bg-[#E3F1E1] text-[#1B4332]'
+                        ? 'bg-white/10 border-white/15 text-white/40'
+                        : 'bg-[#F07A3A]/20 border-[#F07A3A]/50 text-[#F07A3A]'
                     }`}
                   >
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -638,12 +637,12 @@ export const FlightDetailsPage: React.FC = () => {
                   <div className="flex flex-col min-w-0">
                     <span
                       className={`font-body text-body-md font-medium ${
-                        isMuted ? 'text-[#142D22]/50 line-through' : 'text-[#142D22]'
+                        isMuted ? 'text-white/50 line-through' : 'text-white'
                       }`}
                     >
                       {rem.label}
                     </span>
-                    <span className="font-body text-[12px] text-[#142D22]/65 tabular-nums">
+                    <span className="font-body text-[12px] text-white/70 tabular-nums">
                       {rem.timeLabel}
                     </span>
                   </div>
@@ -652,7 +651,7 @@ export const FlightDetailsPage: React.FC = () => {
                 {rem.core ? (
                   <span
                     title="Core reminder cannot be muted"
-                    className="inline-flex items-center gap-[4px] px-sm py-[4px] rounded-full bg-surface-container-low border border-[#142D22]/10 text-[#142D22]/70 font-label text-[11px] shrink-0"
+                    className="inline-flex items-center gap-[4px] px-sm py-[4px] rounded-full bg-white/14 border border-white/25 text-white/80 font-label text-[11px] shrink-0"
                   >
                     <span className="material-symbols-outlined text-[13px] icon-filled" aria-hidden="true">
                       lock
@@ -667,7 +666,7 @@ export const FlightDetailsPage: React.FC = () => {
                     aria-label={`Toggle ${rem.label} reminder`}
                     onClick={() => handleToggleReminder(rem.id)}
                     className={`relative inline-flex h-[26px] w-[46px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
-                      !isMuted ? 'bg-[#1B4332]' : 'bg-[#142D22]/20'
+                      !isMuted ? 'bg-[#F07A3A]' : 'bg-white/20'
                     }`}
                   >
                     <span
@@ -684,8 +683,8 @@ export const FlightDetailsPage: React.FC = () => {
       </section>
 
       {/* 5. Available Offline Indicator */}
-      <div className="rounded-full bg-[#E3F1E1] border border-[#6FAF7B]/40 px-lg py-sm flex items-center justify-center gap-xs text-[#1B4332]">
-        <span className="material-symbols-outlined text-[17px] icon-filled" aria-hidden="true">
+      <div className="rounded-full bg-white/16 backdrop-blur-md border border-white/30 px-lg py-sm flex items-center justify-center gap-xs text-white">
+        <span className="material-symbols-outlined text-[17px] icon-filled text-[#86EFAC]" aria-hidden="true">
           offline_pin
         </span>
         <span className="font-label text-label-sm">
@@ -695,26 +694,26 @@ export const FlightDetailsPage: React.FC = () => {
 
       {showCheckinProModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#1B4332]/40 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#1B2B3B]/65 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setShowCheckinProModal(false)}
         >
           <div
-            className="w-full max-w-[360px] rounded-3xl bg-[#FAF6EE] border border-[#D6CCB8] p-6 shadow-xl flex flex-col gap-4 text-center"
+            className="w-full max-w-[360px] rounded-[32px] bg-[#2B3F54]/94 backdrop-blur-2xl border border-white/30 p-6 shadow-xl flex flex-col gap-4 text-center text-white"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto w-12 h-12 rounded-2xl bg-[#FBF1CF] border border-[#E3B93C]/40 flex items-center justify-center text-[#1B4332]">
+            <div className="mx-auto w-12 h-12 rounded-2xl bg-[#F07A3A]/22 border border-[#F07A3A]/50 flex items-center justify-center text-[#F07A3A]">
               <span className="material-symbols-outlined text-[26px] icon-filled" aria-hidden="true">
                 workspace_premium
               </span>
             </div>
             <div className="flex flex-col gap-1.5">
-              <span className="inline-block mx-auto px-3 py-0.5 rounded-full bg-[#E3F1E1] text-[#1B4332] font-label text-[11px] font-bold uppercase tracking-wider">
+              <span className="inline-block mx-auto px-3 py-0.5 rounded-full bg-[#F07A3A] text-white font-label text-[11px] font-bold uppercase tracking-wider">
                 Troupe Pro · In Progress
               </span>
-              <h3 className="font-headline text-[20px] font-bold text-[#1B4332]">
+              <h3 className="font-headline text-[20px] font-bold text-white">
                 Check-in Open Alerts
               </h3>
-              <p className="font-body text-[14px] leading-relaxed text-[#455A4F]">
+              <p className="font-body text-[14px] leading-relaxed text-white/80">
                 This functionality is currently in progress and will be part of the paid{' '}
                 <strong>Troupe Pro</strong> version — automatic check-in reminders and live
                 airline alerts for your whole group.
@@ -723,7 +722,7 @@ export const FlightDetailsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowCheckinProModal(false)}
-              className="w-full min-h-[46px] rounded-xl bg-[#1B4332] text-[#FAF6EE] font-label text-[15px] font-semibold hover:bg-[#2D6A4F] transition-colors"
+              className="w-full min-h-[46px] rounded-full bg-white text-[#2F4358] font-label text-[15px] font-semibold hover:bg-white/90 transition-colors"
             >
               Got it
             </button>

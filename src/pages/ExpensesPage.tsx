@@ -1092,7 +1092,7 @@ export const ExpensesPage: React.FC = () => {
       {activeTab === 'expenses' ? (
         <Link
           to="/expenses/new"
-          className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.99] transition-colors duration-state-change ease-state-change"
+          className="w-full inline-flex items-center justify-center gap-xs min-h-[46px] px-lg py-sm rounded-full bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.99] transition-colors duration-state-change ease-state-change"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             add
@@ -1109,7 +1109,7 @@ export const ExpensesPage: React.FC = () => {
               setShowPersonalForm(true);
             }
           }}
-          className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.99] transition-colors duration-state-change ease-state-change"
+          className="w-full inline-flex items-center justify-center gap-xs min-h-[46px] px-lg py-sm rounded-full bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.99] transition-colors duration-state-change ease-state-change"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             add
@@ -1122,17 +1122,17 @@ export const ExpensesPage: React.FC = () => {
       <div
         role="tablist"
         aria-label="Expense views"
-        className="grid grid-cols-2 gap-xs p-xs rounded-md bg-surface-container-low border border-outline-variant"
+        className="grid grid-cols-2 gap-xs p-xs rounded-full bg-surface-container-low border border-outline-variant"
       >
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'expenses'}
           onClick={() => switchTab('expenses')}
-          className={`min-h-[40px] rounded-sm font-label text-label-md transition-colors duration-state-change ${
+          className={`min-h-[40px] rounded-full font-label text-label-md transition-colors duration-state-change ${
             activeTab === 'expenses'
-              ? 'bg-surface-container-lowest text-primary shadow-sm'
-              : 'text-on-surface-variant hover:text-on-surface'
+              ? 'bg-white text-[#2F4358] font-semibold shadow-sm'
+              : 'text-white/80 hover:text-white'
           }`}
         >
           Shared expenses ({activeTrip.expenses.length})
@@ -1142,10 +1142,10 @@ export const ExpensesPage: React.FC = () => {
           role="tab"
           aria-selected={activeTab === 'personal'}
           onClick={() => switchTab('personal')}
-          className={`min-h-[40px] rounded-sm font-label text-label-md transition-colors duration-state-change ${
+          className={`min-h-[40px] rounded-full font-label text-label-md transition-colors duration-state-change ${
             activeTab === 'personal'
-              ? 'bg-surface-container-lowest text-primary shadow-sm'
-              : 'text-on-surface-variant hover:text-on-surface'
+              ? 'bg-white text-[#2F4358] font-semibold shadow-sm'
+              : 'text-white/80 hover:text-white'
           }`}
         >
           Personal Expense ({myPersonalExpenses.length})
@@ -1157,16 +1157,16 @@ export const ExpensesPage: React.FC = () => {
           {/* Post-Trip Settle Banner & Push Reminder Mock-up */}
           {isTripComplete && (
             youOweItems.length === 0 && owedToYouItems.length === 0 ? (
-              <div className="rounded-2xl bg-gradient-to-r from-[#FAF6EE] to-[#E3F1E1] border border-[#1B4332]/20 p-lg flex items-center justify-between gap-md">
+              <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex items-center justify-between gap-md text-white shadow-glass">
                 <div className="flex items-center gap-sm">
-                  <span className="material-symbols-outlined text-[22px] text-[#2D6A4F] icon-filled" aria-hidden="true">
+                  <span className="material-symbols-outlined text-[22px] text-[#86EFAC] icon-filled" aria-hidden="true">
                     check_circle
                   </span>
                   <div className="flex flex-col">
-                    <span className="font-headline text-title-md text-[#1B4332]">
+                    <span className="font-headline text-title-md text-white">
                       All settled ✓
                     </span>
-                    <span className="font-body text-body-sm text-[#455A4F]">
+                    <span className="font-body text-body-sm text-white/75">
                       Every balance from {activeTrip.title} is squared up.
                     </span>
                   </div>
@@ -1174,11 +1174,11 @@ export const ExpensesPage: React.FC = () => {
               </div>
             ) : (
               <div className="flex flex-col gap-sm">
-                <div className="rounded-xl bg-[#E3F1E1]/80 border border-[#1B4332]/15 px-lg py-md flex items-center gap-sm">
-                  <span className="material-symbols-outlined text-[20px] text-[#1B4332]" aria-hidden="true">
+                <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 px-lg py-md flex items-center gap-sm text-white">
+                  <span className="material-symbols-outlined text-[20px] text-[#F07A3A]" aria-hidden="true">
                     notifications_active
                   </span>
-                  <span className="font-body text-body-md font-medium text-[#1B4332]">
+                  <span className="font-body text-body-md font-medium text-white">
                     Trip&apos;s over. Settle up with your troupe.
                   </span>
                 </div>
@@ -1198,21 +1198,21 @@ export const ExpensesPage: React.FC = () => {
                           setOpenPayProofId(firstOwe.id);
                         }
                       }}
-                      className="w-full text-left rounded-2xl bg-[#1E1B16]/95 text-[#FAF6EE] px-4 py-3 shadow-md flex items-start gap-3 hover:opacity-95 transition-opacity"
+                      className="w-full text-left rounded-[24px] bg-[#2B3F54]/92 backdrop-blur-xl border border-white/30 text-white px-4 py-3 shadow-glass flex items-start gap-3 hover:bg-[#2B3F54] transition-colors"
                     >
-                      <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#1B4332] text-[#E3F1E1] shrink-0 mt-0.5">
+                      <span className="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-[#F07A3A] text-white shrink-0 mt-0.5">
                         <span className="material-symbols-outlined text-[18px] icon-filled" aria-hidden="true">
                           explore
                         </span>
                       </span>
                       <div className="flex flex-col gap-0.5 min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-sm">
-                          <span className="font-label text-[11px] font-semibold uppercase tracking-wider text-[#95D5B2]">
+                          <span className="font-label text-[11px] font-semibold uppercase tracking-wider text-[#F07A3A]">
                             Troupe · Push reminder
                           </span>
-                          <span className="font-mono text-[10px] text-[#FAF6EE]/60">now</span>
+                          <span className="font-mono text-[10px] text-white/60">now</span>
                         </div>
-                        <p className="font-body text-[13px] leading-snug text-[#FAF6EE]">
+                        <p className="font-body text-[13px] leading-snug text-white">
                           Quick reminder: you owe {reminderName} ₱{reminderAmt} from {reminderDest}. Tap to mark it paid.
                         </p>
                       </div>
@@ -1279,7 +1279,7 @@ export const ExpensesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowSettleUpModal(true)}
-              className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container active:scale-[0.99] transition-colors"
+              className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-full bg-white text-[#2F4358] font-label text-label-lg font-semibold hover:bg-white/90 active:scale-[0.99] transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 handshake
@@ -1292,11 +1292,11 @@ export const ExpensesPage: React.FC = () => {
           {showSettleUpModal && (
             <div
               onClick={() => setShowSettleUpModal(false)}
-              className="fixed inset-0 z-50 bg-surface/65 backdrop-blur-md flex items-center justify-center px-page-margin animate-backdrop-fade"
+              className="fixed inset-0 z-50 bg-[#1B2B3B]/65 backdrop-blur-md flex items-center justify-center px-page-margin animate-backdrop-fade"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-[398px] max-h-[85vh] overflow-y-auto rounded-xl bg-surface-container-lowest border border-outline-variant p-xl shadow-xl flex flex-col gap-md animate-quick-add-pop"
+                className="w-full max-w-[398px] max-h-[85vh] overflow-y-auto rounded-[32px] bg-[#2B3F54]/94 backdrop-blur-2xl border border-white/30 text-white p-xl shadow-xl flex flex-col gap-md animate-quick-add-pop"
               >
                 <header className="flex items-center justify-between gap-sm">
                   <div className="flex items-center gap-xs">
@@ -1676,14 +1676,14 @@ export const ExpensesPage: React.FC = () => {
               <div className="flex items-center gap-sm">
                 <button
                   type="submit"
-                  className="flex-1 min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors"
+                  className="flex-1 min-h-[44px] rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors"
                 >
                   {editingPersonalId ? 'Save changes' : 'Save to my profile'}
                 </button>
                 <button
                   type="button"
                   onClick={resetPersonalForm}
-                  className="min-h-[44px] px-lg rounded-md bg-surface-container-lowest border border-outline-variant font-label text-label-lg text-on-surface"
+                  className="min-h-[44px] px-lg rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-lg text-on-surface"
                 >
                   Cancel
                 </button>

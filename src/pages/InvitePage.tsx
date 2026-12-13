@@ -78,7 +78,7 @@ export const InvitePage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleCopy(shareLink, 'invite link')}
-            className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label hover:bg-primary-container transition-colors"
+            className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-full bg-primary text-on-primary font-label hover:bg-primary-container transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">share</span>
             <span className="text-label-lg">Copy invite link</span>
@@ -132,14 +132,14 @@ export const InvitePage: React.FC = () => {
                   setEmail('');
                 }, 150);
               }}
-              className="w-full inline-flex items-center justify-center min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors"
+              className="w-full inline-flex items-center justify-center min-h-[44px] rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors"
             >
               Send invite
             </a>
           ) : (
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors"
+              className="w-full inline-flex items-center justify-center min-h-[44px] rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors"
             >
               Send invite
             </button>
@@ -222,7 +222,7 @@ export const InvitePage: React.FC = () => {
       {/* Continue to Trip Overview CTA */}
       <Link
         to="/trip"
-        className="w-full inline-flex items-center justify-center gap-xs min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] transition-colors"
+        className="w-full inline-flex items-center justify-center gap-xs min-h-[48px] px-xl py-md rounded-full bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] transition-colors"
       >
         <span className="text-label-lg">Continue to Trip Summary</span>
         <span className="material-symbols-outlined text-[18px]" aria-hidden="true">

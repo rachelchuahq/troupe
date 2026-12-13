@@ -27,7 +27,7 @@ export const TransactionsPage: React.FC = () => {
         </div>
         <Link
           to="/expenses/new"
-          className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label shrink-0 hover:bg-primary-container transition-colors"
+          className="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-full bg-primary text-on-primary font-label shrink-0 hover:bg-primary-container transition-colors"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
             add

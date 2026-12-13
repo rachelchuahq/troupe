@@ -47,7 +47,7 @@ export const AnnouncementsPage: React.FC = () => {
       <button
         type="button"
         onClick={() => setShowModal(true)}
-        className="w-full inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.99] transition-colors"
+        className="w-full inline-flex items-center justify-center gap-xs min-h-[46px] px-lg py-sm rounded-full bg-white text-[#2F4358] font-label font-semibold shadow-sm hover:bg-white/90 active:scale-[0.99] transition-all"
       >
         <span className="material-symbols-outlined text-[18px]">campaign</span>
         <span className="text-label-lg">Post Announcement</span>
@@ -56,22 +56,22 @@ export const AnnouncementsPage: React.FC = () => {
       {showModal && (
         <div
           onClick={() => setShowModal(false)}
-          className="fixed inset-0 z-50 bg-surface/65 backdrop-blur-md flex items-center justify-center px-page-margin animate-backdrop-fade"
+          className="fixed inset-0 z-50 bg-[#1B2B3B]/65 backdrop-blur-md flex items-center justify-center px-page-margin animate-backdrop-fade"
         >
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handlePost}
-            className="w-full max-w-[398px] rounded-xl bg-surface-container-lowest border border-outline-variant p-xl shadow-xl flex flex-col gap-md animate-quick-add-pop"
+            className="w-full max-w-[398px] rounded-[32px] bg-[#2B3F54]/94 backdrop-blur-2xl border border-white/30 text-white p-xl shadow-xl flex flex-col gap-md animate-quick-add-pop"
           >
             <header className="flex items-center justify-between gap-sm">
-              <h2 className="font-headline text-title-lg text-on-surface">
+              <h2 className="font-headline text-title-lg text-white">
                 Post announcement
               </h2>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowModal(false)}
-                className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full text-on-surface-variant hover:bg-surface-container-low"
+                className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full text-white/75 hover:bg-white/14"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
@@ -83,20 +83,20 @@ export const AnnouncementsPage: React.FC = () => {
               value={noteMessage}
               onChange={(e) => setNoteMessage(e.target.value)}
               placeholder='Say something to the group (e.g. "Bilisan Nyo!")'
-              className="w-full px-md py-sm rounded-md bg-surface-container-low border border-outline-variant text-body-md focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+              className="w-full px-md py-sm rounded-2xl bg-white/12 border border-white/25 text-white placeholder:text-white/50 text-body-md focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
             />
             <div className="flex items-center gap-sm">
               <button
                 type="submit"
                 disabled={!noteMessage.trim()}
-                className="flex-1 min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container disabled:opacity-40"
+                className="flex-1 min-h-[44px] rounded-full bg-white text-[#2F4358] font-label text-label-lg font-semibold hover:bg-white/90 disabled:opacity-40 transition-colors"
               >
                 Post note
               </button>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="min-h-[44px] px-lg rounded-md bg-surface-container-lowest border border-outline-variant font-label text-label-lg text-on-surface"
+                className="min-h-[44px] px-lg rounded-full bg-white/16 border border-white/30 font-label text-label-lg text-white hover:bg-white/24 transition-colors"
               >
                 Cancel
               </button>

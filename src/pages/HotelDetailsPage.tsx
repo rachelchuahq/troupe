@@ -28,7 +28,7 @@ export const HotelDetailsPage: React.FC = () => {
   if (!stay) {
     return (
       <AppShell backTo="/itinerary" pageTitle="Hotel details">
-        <div className="rounded-xl bg-surface-container-lowest border border-outline-variant p-xl text-center">
+        <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-xl text-center">
           <p className="font-body text-body-md text-on-surface-variant">
             This hotel stay could not be found.
           </p>
@@ -61,34 +61,34 @@ export const HotelDetailsPage: React.FC = () => {
   return (
     <AppShell backTo="/itinerary" pageTitle="Hotel stay">
       {/* 1. Header: Hotel Name, Dates, and Nights */}
-      <section className="rounded-xl bg-[#F1E3EE] border border-[#C48BB5]/55 overflow-hidden text-[#142D22]">
-        <div className="bg-[#C48BB5] px-lg py-sm flex items-center justify-between gap-sm">
+      <section className="rounded-[32px] bg-[#C48BB5]/22 backdrop-blur-xl border border-white/30 overflow-hidden text-white shadow-glass">
+        <div className="bg-[#C48BB5]/35 border-b border-white/20 px-lg py-sm flex items-center justify-between gap-sm">
           <div className="flex items-center gap-xs">
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            <span className="material-symbols-outlined text-[18px] text-white" aria-hidden="true">
               hotel
             </span>
-            <span className="font-label text-label-md font-semibold">
+            <span className="font-label text-label-md font-semibold text-white">
               {stay.totalNights} {stay.totalNights === 1 ? 'night' : 'nights'} ·{' '}
               {'★'.repeat(Math.min(5, Math.max(1, stay.starRating)))}
             </span>
           </div>
-          <span className="material-symbols-outlined text-[18px] text-[#142D22]/80" aria-hidden="true">
+          <span className="material-symbols-outlined text-[18px] text-white/85" aria-hidden="true">
             contactless
           </span>
         </div>
 
         <div className="p-lg flex flex-col gap-md">
           <div className="flex flex-col gap-[2px]">
-            <h1 className="font-headline text-headline-sm text-[#142D22] leading-tight">
+            <h1 className="font-headline text-headline-sm text-white leading-tight">
               {stay.hotelName}
             </h1>
-            <p className="font-body text-body-sm text-[#142D22]/80">
+            <p className="font-body text-body-sm text-white/80">
               {stay.checkInDateLabel} – {stay.checkOutDateLabel} · {stay.totalNights}{' '}
               {stay.totalNights === 1 ? 'night' : 'nights'}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-sm pt-sm border-t border-[#142D22]/10">
+          <div className="relative grid grid-cols-2 gap-sm pt-sm border-t border-white/20">
             <button
               type="button"
               onClick={() =>
@@ -98,15 +98,15 @@ export const HotelDetailsPage: React.FC = () => {
                     : '/itinerary'
                 )
               }
-              className="rounded-lg bg-white/80 hover:bg-white border border-[#C48BB5]/40 p-md text-left flex flex-col gap-[2px] transition-colors"
+              className="rounded-2xl bg-white/14 hover:bg-white/24 border border-white/25 p-md text-left flex flex-col gap-[2px] transition-colors"
             >
-              <span className="font-label text-[10px] uppercase tracking-wider text-[#142D22]/60">
+              <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
                 Check-in
               </span>
-              <span className="font-body text-[14px] font-semibold text-[#142D22]">
+              <span className="font-body text-[14px] font-semibold text-white">
                 {stay.checkInDateLabel}
               </span>
-              <span className="font-body text-[12px] text-[#142D22]/75">
+              <span className="font-body text-[12px] text-white/75">
                 from {stay.checkInStop?.timeLabel ?? '2:00 PM'}
               </span>
             </button>
@@ -120,15 +120,15 @@ export const HotelDetailsPage: React.FC = () => {
                     : '/itinerary'
                 )
               }
-              className="rounded-lg bg-white/80 hover:bg-white border border-[#C48BB5]/40 p-md text-left flex flex-col gap-[2px] transition-colors"
+              className="rounded-2xl bg-white/14 hover:bg-white/24 border border-white/25 p-md text-left flex flex-col gap-[2px] transition-colors"
             >
-              <span className="font-label text-[10px] uppercase tracking-wider text-[#142D22]/60">
+              <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
                 Check-out
               </span>
-              <span className="font-body text-[14px] font-semibold text-[#142D22]">
+              <span className="font-body text-[14px] font-semibold text-white">
                 {stay.checkOutDateLabel}
               </span>
-              <span className="font-body text-[12px] text-[#142D22]/75">
+              <span className="font-body text-[12px] text-white/75">
                 until {stay.checkOutStop?.timeLabel ?? '12:00 PM'}
               </span>
             </button>
@@ -137,9 +137,9 @@ export const HotelDetailsPage: React.FC = () => {
       </section>
 
       {/* 2. Room List with Who Is in Each Room */}
-      <section className="rounded-xl bg-[#FDFBF5] border border-[#142D22]/15 p-lg flex flex-col gap-md text-[#142D22]">
+      <section className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
         <div className="flex items-center justify-between gap-sm">
-          <h2 className="font-headline text-title-md text-[#142D22]">
+          <h2 className="font-headline text-title-md text-white">
             {currentRole === 'admin'
               ? `Rooms (${stay.roomAssignments.length > 0 ? stay.roomAssignments.length : stay.roomList.length})`
               : 'Your room assignment:'}
@@ -160,7 +160,7 @@ export const HotelDetailsPage: React.FC = () => {
                 );
                 setIsEditingRooms(true);
               }}
-              className="inline-flex items-center gap-[4px] px-sm py-[4px] rounded-full bg-[#F1E3EE] border border-[#C48BB5]/50 font-label text-label-sm text-[#142D22] hover:bg-[#E8D2E3]"
+              className="inline-flex items-center gap-[4px] px-sm py-[4px] rounded-full bg-white/16 border border-white/30 font-label text-label-sm text-white hover:bg-white/26 transition-colors"
             >
               <span className="material-symbols-outlined text-[14px]">edit</span>
               <span>Edit rooms</span>
@@ -199,7 +199,7 @@ export const HotelDetailsPage: React.FC = () => {
             {roomDrafts.map((room, rIdx) => (
               <div
                 key={`room-edit-${rIdx}`}
-                className="rounded-lg bg-[#F1E3EE]/55 border border-[#C48BB5]/45 p-md flex flex-col gap-sm"
+                className="rounded-2xl bg-[#C48BB5]/16 border border-white/25 p-md flex flex-col gap-sm"
               >
                 <div className="flex items-center gap-xs">
                   <input
@@ -213,7 +213,7 @@ export const HotelDetailsPage: React.FC = () => {
                       );
                     }}
                     placeholder="e.g. Room 204"
-                    className="flex-1 min-h-[40px] px-md rounded-md bg-white border border-[#C48BB5]/50 text-body-sm font-medium text-[#142D22] focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+                    className="flex-1 min-h-[40px] px-md rounded-full bg-white/14 border border-white/25 text-body-sm font-medium text-white placeholder:text-white/50 focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
                   />
                   {roomDrafts.length > 1 && (
                     <button
@@ -222,7 +222,7 @@ export const HotelDetailsPage: React.FC = () => {
                       onClick={() =>
                         setRoomDrafts((prev) => prev.filter((_, i) => i !== rIdx))
                       }
-                      className="inline-flex items-center justify-center w-[34px] h-[34px] rounded-full text-[#142D22]/65 hover:text-error hover:bg-error-container/40"
+                      className="inline-flex items-center justify-center w-[34px] h-[34px] rounded-full text-white/70 hover:text-[#FCA5A5] hover:bg-[#E85D4A]/20"
                     >
                       <span className="material-symbols-outlined text-[16px]">close</span>
                     </button>
@@ -230,7 +230,7 @@ export const HotelDetailsPage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-col gap-[4px]">
-                  <span className="font-label text-[11px] text-[#142D22]/70">
+                  <span className="font-label text-[11px] text-white/75">
                     Select travelers for this room
                   </span>
                   <div className="flex flex-wrap gap-[6px]">
@@ -253,8 +253,8 @@ export const HotelDetailsPage: React.FC = () => {
                           }
                           className={`inline-flex items-center gap-[5px] px-sm py-[3px] rounded-full border font-label text-[11px] transition-colors ${
                             selected
-                              ? 'bg-[#1B4332] text-[#FDFBF5] border-[#1B4332]'
-                              : 'bg-white text-[#142D22] border-[#142D22]/15 hover:bg-surface-container-low'
+                              ? 'bg-white text-[#2F4358] border-white font-semibold'
+                              : 'bg-white/14 text-white border-white/25 hover:bg-white/24'
                           }`}
                         >
                           <Avatar
@@ -282,7 +282,7 @@ export const HotelDetailsPage: React.FC = () => {
                   { roomName: `Room ${prev.length + 1}`, memberIds: [] },
                 ])
               }
-              className="self-start inline-flex items-center gap-xs px-md py-[6px] rounded-full bg-[#F1E3EE] border border-[#C48BB5]/50 font-label text-label-sm text-[#142D22] hover:bg-[#E8D2E3]"
+              className="self-start inline-flex items-center gap-xs px-md py-[6px] rounded-full bg-white/16 border border-white/30 font-label text-label-sm text-white hover:bg-white/26"
             >
               <span className="material-symbols-outlined text-[15px]">add</span>
               <span>Add room</span>
@@ -291,14 +291,14 @@ export const HotelDetailsPage: React.FC = () => {
             <div className="flex items-center gap-sm pt-xs">
               <button
                 type="submit"
-                className="min-h-[40px] px-lg rounded-full bg-[#1B4332] text-[#FDFBF5] font-label text-label-sm"
+                className="min-h-[40px] px-lg rounded-full bg-white text-[#2F4358] font-label text-label-sm font-semibold hover:bg-white/90"
               >
                 Save rooms
               </button>
               <button
                 type="button"
                 onClick={() => setIsEditingRooms(false)}
-                className="min-h-[40px] px-md rounded-full bg-white border border-[#142D22]/20 font-label text-label-sm text-[#142D22]"
+                className="min-h-[40px] px-md rounded-full bg-white/16 border border-white/30 font-label text-label-sm text-white hover:bg-white/24"
               >
                 Cancel
               </button>
@@ -312,7 +312,7 @@ export const HotelDetailsPage: React.FC = () => {
                 : stay.roomAssignments.filter((r) => r.memberIds.includes(currentMember.id));
             if (visibleRooms.length === 0) {
               return (
-                <p className="font-body text-body-sm text-[#142D22]/70">
+                <p className="font-body text-body-sm text-white/75">
                   No room assigned to you yet.
                 </p>
               );
@@ -326,17 +326,16 @@ export const HotelDetailsPage: React.FC = () => {
               return (
                 <div
                   key={room.roomName}
-                  className="rounded-lg bg-[#F1E3EE]/60 border border-[#C48BB5]/40 p-md flex flex-col gap-sm"
+                  className="rounded-2xl bg-[#C48BB5]/18 border border-white/25 p-md flex flex-col gap-sm"
                 >
                   <div className="flex items-center gap-xs">
                     <span
-                      className="material-symbols-outlined text-[18px]"
-                      style={{ color: '#C48BB5' }}
+                      className="material-symbols-outlined text-[18px] text-[#E5B8DA]"
                       aria-hidden="true"
                     >
                       door_front
                     </span>
-                    <span className="font-label text-label-md font-semibold text-[#142D22]">
+                    <span className="font-label text-label-md font-semibold text-white">
                       {room.roomName}
                     </span>
                   </div>
@@ -344,7 +343,7 @@ export const HotelDetailsPage: React.FC = () => {
                     {roomMembers.map((m) => (
                       <div
                         key={`${room.roomName}-${m.id}`}
-                        className="inline-flex items-center gap-xs px-sm py-[4px] rounded-full bg-white/85 border border-[#142D22]/10"
+                        className="inline-flex items-center gap-xs px-sm py-[4px] rounded-full bg-white/14 border border-white/25"
                       >
                         <Avatar
                           name={m.name}
@@ -354,7 +353,7 @@ export const HotelDetailsPage: React.FC = () => {
                           size="xs"
                           showRoleBadge={false}
                         />
-                        <span className="font-body text-[12px] text-[#142D22]">
+                        <span className="font-body text-[12px] text-white">
                           {m.name.split(' ')[0]}
                         </span>
                       </div>
@@ -371,16 +370,15 @@ export const HotelDetailsPage: React.FC = () => {
             {stay.roomList.map((room, idx) => (
               <li
                 key={`room-${idx}`}
-                className="flex items-center gap-sm rounded-lg bg-[#F1E3EE]/55 border border-[#C48BB5]/35 px-md py-sm"
+                className="flex items-center gap-sm rounded-2xl bg-[#C48BB5]/18 border border-white/25 px-md py-sm"
               >
                 <span
-                  className="material-symbols-outlined text-[18px]"
-                  style={{ color: '#C48BB5' }}
+                  className="material-symbols-outlined text-[18px] text-[#E5B8DA]"
                   aria-hidden="true"
                 >
                   door_front
                 </span>
-                <span className="font-body text-body-md text-[#142D22]">{room}</span>
+                <span className="font-body text-body-md text-white">{room}</span>
               </li>
             ))}
           </ul>
@@ -388,15 +386,15 @@ export const HotelDetailsPage: React.FC = () => {
       </section>
 
       {/* 3. Confirmation Number, Address, Directions Button, Hotel Phone & Call Button */}
-      <section className="rounded-xl bg-[#FDFBF5] border border-[#142D22]/15 p-lg flex flex-col gap-md text-[#142D22]">
-        <h2 className="font-headline text-title-md text-[#142D22]">Reservation &amp; contact</h2>
+      <section className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
+        <h2 className="font-headline text-title-md text-white">Reservation &amp; contact</h2>
 
         <div className="flex items-center justify-between gap-sm">
           <div className="flex flex-col">
-            <span className="font-label text-[10px] uppercase tracking-wider text-[#142D22]/55">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/60">
               Confirmation number
             </span>
-            <span className="font-mono text-[15px] font-bold text-[#142D22]">
+            <span className="font-mono text-[15px] font-bold text-white">
               {stay.confirmationNumber}
             </span>
           </div>
@@ -406,19 +404,19 @@ export const HotelDetailsPage: React.FC = () => {
               navigator.clipboard?.writeText(stay.confirmationNumber);
               showToast('Confirmation number copied');
             }}
-            className="inline-flex items-center gap-xs min-h-[38px] px-md rounded-full bg-[#F1E3EE] border border-[#C48BB5]/50 font-label text-label-sm text-[#142D22] hover:bg-[#E8D2E3]"
+            className="inline-flex items-center gap-xs min-h-[38px] px-md rounded-full bg-white/16 border border-white/30 font-label text-label-sm text-white hover:bg-white/26 transition-colors"
           >
             <span className="material-symbols-outlined text-[15px]">content_copy</span>
             <span>Copy</span>
           </button>
         </div>
 
-        <div className="pt-sm border-t border-[#142D22]/10 flex items-center justify-between gap-sm">
+        <div className="pt-sm border-t border-white/20 flex items-center justify-between gap-sm">
           <div className="flex flex-col min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-[#142D22]/55">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/60">
               Address
             </span>
-            <span className="font-body text-body-sm text-[#142D22] truncate">
+            <span className="font-body text-body-sm text-white truncate">
               {stay.hotelAddress}
             </span>
           </div>
@@ -426,27 +424,27 @@ export const HotelDetailsPage: React.FC = () => {
             href={mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-xs min-h-[38px] px-md rounded-full bg-[#F1E3EE] border border-[#C48BB5]/50 font-label text-label-sm text-[#142D22] hover:bg-[#E8D2E3] shrink-0"
+            className="inline-flex items-center gap-xs min-h-[38px] px-md rounded-full bg-white/16 border border-white/30 font-label text-label-sm text-white hover:bg-white/26 transition-colors shrink-0"
           >
-            <span className="material-symbols-outlined text-[15px]" style={{ color: '#C48BB5' }}>
+            <span className="material-symbols-outlined text-[15px] text-[#E5B8DA]">
               directions
             </span>
             <span>Directions</span>
           </a>
         </div>
 
-        <div className="pt-sm border-t border-[#142D22]/10 flex items-center justify-between gap-sm">
+        <div className="pt-sm border-t border-white/20 flex items-center justify-between gap-sm">
           <div className="flex flex-col min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-[#142D22]/55">
+            <span className="font-label text-[10px] uppercase tracking-wider text-white/60">
               Hotel phone
             </span>
-            <span className="font-body text-body-sm font-medium text-[#142D22] tabular-nums">
+            <span className="font-body text-body-sm font-medium text-white tabular-nums">
               {stay.hotelPhone}
             </span>
           </div>
           <a
             href={`tel:${stay.hotelPhone.replace(/\s+/g, '')}`}
-            className="inline-flex items-center gap-xs min-h-[38px] px-md rounded-full bg-[#1B4332] text-[#FDFBF5] font-label text-label-sm hover:opacity-95 shrink-0"
+            className="inline-flex items-center gap-xs min-h-[38px] px-md rounded-full bg-white text-[#2F4358] font-label text-label-sm font-semibold hover:bg-white/90 transition-colors shrink-0"
           >
             <span className="material-symbols-outlined text-[15px]">call</span>
             <span>Call</span>
@@ -455,15 +453,15 @@ export const HotelDetailsPage: React.FC = () => {
       </section>
 
       {/* 4. Reminders List */}
-      <section className="rounded-xl bg-[#FDFBF5] border border-[#142D22]/15 p-lg flex flex-col gap-md text-[#142D22]">
+      <section className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
         <div className="flex items-center justify-between gap-sm">
-          <h2 className="font-headline text-title-md text-[#142D22]">Stay reminders</h2>
-          <span className="font-body text-[12px] text-[#142D22]/65">
+          <h2 className="font-headline text-title-md text-white">Stay reminders</h2>
+          <span className="font-body text-[12px] text-white/70">
             Core alerts stay active
           </span>
         </div>
 
-        <div className="flex flex-col divide-y divide-[#142D22]/10">
+        <div className="flex flex-col divide-y divide-white/15">
           {reminders.map((rem) => {
             const isMuted = !rem.core && mutedIds.includes(rem.id);
             return (
@@ -473,10 +471,10 @@ export const HotelDetailsPage: React.FC = () => {
               >
                 <div className="flex items-center gap-sm min-w-0">
                   <span
-                    className={`inline-flex items-center justify-center w-[34px] h-[34px] rounded-full shrink-0 ${
+                    className={`inline-flex items-center justify-center w-[34px] h-[34px] rounded-full shrink-0 border ${
                       isMuted
-                        ? 'bg-surface-container text-[#142D22]/40'
-                        : 'bg-[#F1E3EE] text-[#142D22]'
+                        ? 'bg-white/10 border-white/15 text-white/40'
+                        : 'bg-[#F07A3A]/20 border-[#F07A3A]/50 text-[#F07A3A]'
                     }`}
                   >
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -486,12 +484,12 @@ export const HotelDetailsPage: React.FC = () => {
                   <div className="flex flex-col min-w-0">
                     <span
                       className={`font-body text-body-md font-medium ${
-                        isMuted ? 'text-[#142D22]/50 line-through' : 'text-[#142D22]'
+                        isMuted ? 'text-white/50 line-through' : 'text-white'
                       }`}
                     >
                       {rem.label}
                     </span>
-                    <span className="font-body text-[12px] text-[#142D22]/65 tabular-nums">
+                    <span className="font-body text-[12px] text-white/70 tabular-nums">
                       {rem.timeLabel}
                     </span>
                   </div>
@@ -500,7 +498,7 @@ export const HotelDetailsPage: React.FC = () => {
                 {rem.core ? (
                   <span
                     title="Core reminder cannot be muted"
-                    className="inline-flex items-center gap-[4px] px-sm py-[4px] rounded-full bg-surface-container-low border border-[#142D22]/10 text-[#142D22]/70 font-label text-[11px] shrink-0"
+                    className="inline-flex items-center gap-[4px] px-sm py-[4px] rounded-full bg-white/14 border border-white/25 text-white/80 font-label text-[11px] shrink-0"
                   >
                     <span className="material-symbols-outlined text-[13px] icon-filled" aria-hidden="true">
                       lock
@@ -515,7 +513,7 @@ export const HotelDetailsPage: React.FC = () => {
                     aria-label={`Toggle ${rem.label} reminder`}
                     onClick={() => handleToggleReminder(rem.id)}
                     className={`relative inline-flex h-[26px] w-[46px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
-                      !isMuted ? 'bg-[#1B4332]' : 'bg-[#142D22]/20'
+                      !isMuted ? 'bg-[#F07A3A]' : 'bg-white/20'
                     }`}
                   >
                     <span
@@ -532,8 +530,8 @@ export const HotelDetailsPage: React.FC = () => {
       </section>
 
       {/* 5. Available Offline Indicator */}
-      <div className="rounded-full bg-[#E3F1E1] border border-[#6FAF7B]/40 px-lg py-sm flex items-center justify-center gap-xs text-[#1B4332]">
-        <span className="material-symbols-outlined text-[17px] icon-filled" aria-hidden="true">
+      <div className="rounded-full bg-white/16 backdrop-blur-md border border-white/30 px-lg py-sm flex items-center justify-center gap-xs text-white">
+        <span className="material-symbols-outlined text-[17px] icon-filled text-[#86EFAC]" aria-hidden="true">
           offline_pin
         </span>
         <span className="font-label text-label-sm">

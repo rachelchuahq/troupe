@@ -83,7 +83,7 @@ export const RemindersPage: React.FC = () => {
           </div>
           <button
             type="submit"
-            className="w-full min-h-[44px] rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors"
+            className="w-full min-h-[44px] rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors"
           >
             Post to Trip Summary
           </button>

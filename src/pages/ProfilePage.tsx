@@ -104,7 +104,7 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-sm">
-              <label className="flex-1 inline-flex items-center justify-center gap-xs min-h-[42px] px-md py-xs rounded-md bg-primary text-on-primary font-label cursor-pointer hover:bg-primary-container transition-colors">
+              <label className="flex-1 inline-flex items-center justify-center gap-xs min-h-[42px] px-md py-xs rounded-full bg-primary text-on-primary font-label cursor-pointer hover:bg-primary-container transition-colors">
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   photo_camera
                 </span>
@@ -213,14 +213,14 @@ export const ProfilePage: React.FC = () => {
             <div className="flex items-center gap-sm">
               <button
                 type="submit"
-                className="flex-1 min-h-[42px] rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-container transition-colors"
+                className="flex-1 min-h-[42px] rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-primary-container transition-colors"
               >
                 Save profile
               </button>
               <button
                 type="button"
                 onClick={() => setShowEditDetails(false)}
-                className="min-h-[42px] px-md rounded-md bg-surface-container-lowest border border-outline-variant font-label text-label-md text-on-surface"
+                className="min-h-[42px] px-md rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-md text-on-surface"
               >
                 Cancel
               </button>

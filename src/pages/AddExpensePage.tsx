@@ -443,7 +443,7 @@ export const AddExpensePage: React.FC = () => {
         <button
           type="submit"
           disabled={!title.trim() || parsedAmount <= 0 || splitIds.length === 0 || isMismatch}
-          className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-md bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="w-full inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-full bg-primary text-on-primary font-label hover:bg-primary-container active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <span className="text-label-lg">
             {isEditing ? 'Save changes' : 'Save shared expense'}
