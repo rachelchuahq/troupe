@@ -114,30 +114,30 @@ export const FlightDetailsPage: React.FC = () => {
   return (
     <AppShell backTo="/itinerary" pageTitle="Flight details">
       {/* 1. Header: Route, Flight Number, Date, and Boarding Countdown */}
-      <section className="rounded-[32px] bg-[#1E3B57]/75 backdrop-blur-xl border border-[#93C5FD]/40 text-white p-lg flex flex-col gap-md shadow-glass">
+      <section className="rounded-[32px] bg-white/75 backdrop-blur-xl border border-white/70 text-[#1E3044] p-lg flex flex-col gap-md shadow-glass">
         <div className="flex items-start justify-between gap-md">
           <div className="flex flex-col gap-[2px]">
             <div className="flex items-center gap-xs">
               <span
-                className="material-symbols-outlined text-[18px] text-[#BAE6FD]"
+                className="material-symbols-outlined text-[18px] text-[#3B719F]"
                 aria-hidden="true"
               >
                 flight
               </span>
-              <span className="font-label text-label-md text-white/85">
+              <span className="font-label text-label-md text-[#1E3044]/75">
                 {meta.airlineHeader}
               </span>
             </div>
             <h1 className="font-headline text-[26px] font-bold tracking-tight leading-tight mt-[2px]">
               {meta.fromCode} → {meta.toCode}
             </h1>
-            <p className="font-body text-body-sm text-white/75">
+            <p className="font-body text-body-sm text-[#1E3044]/75">
               {dateLabel} · {meta.departureTime}
               {meta.arrivalTime ? ` – ${meta.arrivalTime}` : ''}
             </p>
           </div>
 
-          <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-white/20 border border-white/30 font-label text-label-sm text-white shrink-0">
+          <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-white/60 border border-[#1E3044]/15 font-label text-label-sm text-[#1E3044] shrink-0">
             <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
               schedule
             </span>
@@ -146,59 +146,59 @@ export const FlightDetailsPage: React.FC = () => {
         </div>
 
         {/* Route summary bar */}
-        <div className="flex items-center justify-between gap-sm pt-sm border-t border-white/20 text-[12px] text-white/80">
+        <div className="flex items-center justify-between gap-sm pt-sm border-t border-[#1E3044]/15 text-[12px] text-[#1E3044]/75">
           <span>{meta.fromCity || meta.fromCode}</span>
-          <span className="font-label text-[#BAE6FD]">
+          <span className="font-label font-medium text-[#3B719F]">
             {meta.durationLabel} · {meta.stopType}
           </span>
           <span>{meta.toCity || meta.toCode}</span>
         </div>
 
         {/* Terminal, Gate, Seat, Baggage */}
-        <div className="grid grid-cols-4 gap-md pt-sm border-t border-white/20 items-start">
+        <div className="grid grid-cols-4 gap-md pt-sm border-t border-[#1E3044]/15 items-start">
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-white/80 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-[#1E3044]/65 whitespace-nowrap">
               Terminal
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.terminal ? 'text-white' : 'text-white/65 font-normal text-[12px]'
+                meta.terminal ? 'text-[#1E3044]' : 'text-[#1E3044]/65 font-normal text-[12px]'
               }`}
             >
               {meta.terminal || 'Not set'}
             </span>
           </div>
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-white/80 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-[#1E3044]/65 whitespace-nowrap">
               Gate
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.gate ? 'text-white' : 'text-white/65 font-normal text-[12px]'
+                meta.gate ? 'text-[#1E3044]' : 'text-[#1E3044]/65 font-normal text-[12px]'
               }`}
             >
               {meta.gate || 'Not set'}
             </span>
           </div>
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-white/80 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-[#1E3044]/65 whitespace-nowrap">
               Seat
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.seat ? 'text-white' : 'text-white/65 font-normal text-[12px]'
+                meta.seat ? 'text-[#1E3044]' : 'text-[#1E3044]/65 font-normal text-[12px]'
               }`}
             >
               {meta.seat || 'Not set'}
             </span>
           </div>
           <div className="flex flex-col gap-[2px] min-w-0">
-            <span className="font-label text-[10px] uppercase tracking-wider text-white/80 whitespace-nowrap">
+            <span className="font-label text-[10px] uppercase tracking-wider text-[#1E3044]/65 whitespace-nowrap">
               Baggage
             </span>
             <span
               className={`font-body text-[14px] font-semibold ${
-                meta.baggage ? 'text-white' : 'text-white/65 font-normal text-[12px]'
+                meta.baggage ? 'text-[#1E3044]' : 'text-[#1E3044]/65 font-normal text-[12px]'
               }`}
             >
               {meta.baggage || 'Not set'}
@@ -206,7 +206,7 @@ export const FlightDetailsPage: React.FC = () => {
           </div>
         </div>
         {!meta.terminal && !meta.gate && !meta.seat && !meta.baggage && (
-          <p className="font-body text-[11px] text-white/80 -mt-xs">
+          <p className="font-body text-[11px] text-[#1E3044]/70 -mt-xs">
             No terminal, gate, seat, or baggage details yet.
           </p>
         )}
