@@ -82,30 +82,8 @@ export default async function handler(
   `;
 
   try {
-    if (gmailUser && gmailAppPassword) {
-      const transporter = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
-        port: 587,
-        secure: false,
-        auth: {
-          user: gmailUser,
-          pass: gmailAppPassword,
-        },
-      });
-
-      const info = await transporter.sendMail({
-        from: `Troupe <${gmailUser}>`,
-        to: to.trim(),
-        subject,
-        html,
-      });
-
-      res.status(200).json({ ok: true, id: info.messageId, provider: 'gmail' });
-      return;
-    }
-
     if (resendKey) {
-      const from = process.env.RESEND_FROM_EMAIL || 'Troupe <onboarding@resend.dev>';
+      const from = process.env.RESEND_FROM_EMAIL?.trim() || 'Troupe <onboarding@resend.dev>';
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -128,6 +106,28 @@ export default async function handler(
       }
 
       res.status(200).json({ ok: true, id: data.id, provider: 'resend' });
+      return;
+    }
+
+    if (gmailUser && gmailAppPassword) {
+      const transporter = nodemailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: 587,
+        secure: false,
+        auth: {
+          user: gmailUser,
+          pass: gmailAppPassword,
+        },
+      });
+
+      const info = await transporter.sendMail({
+        from: `Troupe <${gmailUser}>`,
+        to: to.trim(),
+        subject,
+        html,
+      });
+
+      res.status(200).json({ ok: true, id: info.messageId, provider: 'gmail' });
       return;
     }
   } catch (err) {
