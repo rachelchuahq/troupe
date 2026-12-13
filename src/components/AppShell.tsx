@@ -29,7 +29,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   variant = 'glass',
 }) => {
   const isGlass = variant === 'glass';
-  const { currentMember, activeTrip, toast } = useTroupe();
+  const { currentMember, activeTrip, toast, isAuthenticated } = useTroupe();
   const navigate = useNavigate();
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const unreadReminders = activeTrip.reminders.filter((r) => !r.isRead).length;
@@ -94,7 +94,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               </h1>
             </div>
           ) : (
-            <Link to="/trips" className="flex items-center gap-sm group">
+            <Link to={isAuthenticated ? '/trips' : '/welcome'} className="flex items-center gap-sm group">
               <span
                 className={`inline-flex items-center justify-center w-[36px] h-[36px] rounded-full ${
                   isGlass
@@ -119,51 +119,53 @@ export const AppShell: React.FC<AppShellProps> = ({
             </Link>
           )}
 
-          <div className="flex items-center gap-sm">
-            <button
-              type="button"
-              onClick={() => navigate('/reminders')}
-              aria-label="Reminders & notifications"
-              className={`relative inline-flex items-center justify-center w-[40px] h-[40px] rounded-full border transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 ${
-                isGlass
-                  ? 'bg-[#182A3D]/52 text-white border-white/30 backdrop-blur-md hover:bg-[#182A3D]/70 focus-visible:ring-white'
-                  : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container-low focus-visible:ring-primary'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                notifications
-              </span>
-              {unreadReminders > 0 && (
-                <span
-                  aria-label={`${unreadReminders} unread notifications`}
-                  className={`absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full font-mono text-[10px] font-bold leading-[16px] text-center tabular-nums ${
-                    isGlass
-                      ? 'bg-[#F07A3A] text-white ring-2 ring-white/40'
-                      : 'bg-secondary text-on-secondary ring-2 ring-surface-container-lowest'
-                  }`}
-                >
-                  {unreadReminders}
+          {isAuthenticated && (
+            <div className="flex items-center gap-sm">
+              <button
+                type="button"
+                onClick={() => navigate('/reminders')}
+                aria-label="Reminders & notifications"
+                className={`relative inline-flex items-center justify-center w-[40px] h-[40px] rounded-full border transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 ${
+                  isGlass
+                    ? 'bg-[#182A3D]/52 text-white border-white/30 backdrop-blur-md hover:bg-[#182A3D]/70 focus-visible:ring-white'
+                    : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container-low focus-visible:ring-primary'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  notifications
                 </span>
-              )}
-            </button>
+                {unreadReminders > 0 && (
+                  <span
+                    aria-label={`${unreadReminders} unread notifications`}
+                    className={`absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full font-mono text-[10px] font-bold leading-[16px] text-center tabular-nums ${
+                      isGlass
+                        ? 'bg-[#F07A3A] text-white ring-2 ring-white/40'
+                        : 'bg-secondary text-on-secondary ring-2 ring-surface-container-lowest'
+                    }`}
+                  >
+                    {unreadReminders}
+                  </span>
+                )}
+              </button>
 
-            <Link
-              to="/profile"
-              aria-label="Your profile"
-              title={`${currentMember.name} — Edit profile`}
-              className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <Avatar
-                name={currentMember.name}
-                role={currentMember.role}
-                avatarUrl={currentMember.avatarUrl}
-                emoji={currentMember.emoji}
-                initials={currentMember.initials}
-                size="sm"
-                showRoleBadge={false}
-              />
-            </Link>
-          </div>
+              <Link
+                to="/profile"
+                aria-label="Your profile"
+                title={`${currentMember.name} — Edit profile`}
+                className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <Avatar
+                  name={currentMember.name}
+                  role={currentMember.role}
+                  avatarUrl={currentMember.avatarUrl}
+                  emoji={currentMember.emoji}
+                  initials={currentMember.initials}
+                  size="sm"
+                  showRoleBadge={false}
+                />
+              </Link>
+            </div>
+          )}
         </header>
 
         {/* Main Content */}

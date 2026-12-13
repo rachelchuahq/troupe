@@ -742,10 +742,22 @@ export const TroupeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const signInDemo = (contact: string, displayName?: string) => {
     const normalized = (contact || 'maya@troupe.app').trim().toLowerCase();
+    const prevNormalized = (currentUserEmail ?? '').trim().toLowerCase();
+    const isDifferentUser = prevNormalized !== normalized;
     const resolvedName =
       displayName?.trim() ||
       (normalized.includes('@') ? normalized.split('@')[0] : contact.trim()) ||
       'Traveler';
+    if (isDifferentUser) {
+      setActiveTripIdState('');
+      try {
+        localStorage.removeItem(ACTIVE_TRIP_KEY);
+        localStorage.removeItem(AUTH_EMOJI_KEY);
+        localStorage.removeItem(AUTH_AVATAR_KEY);
+      } catch {
+        // ignore
+      }
+    }
     setCurrentUserEmail(normalized);
     setCurrentUserName(resolvedName);
     try {

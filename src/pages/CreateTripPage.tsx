@@ -6,7 +6,7 @@ import { COUNTRIES } from '../data/countries';
 import { addDays, formatCountdownLabel, openDatePicker, toIsoDateString } from '../lib/dateUtils';
 
 export const CreateTripPage: React.FC = () => {
-  const { trips, isAuthenticated, createTrip } = useTroupe();
+  const { isAuthenticated, createTrip } = useTroupe();
   const navigate = useNavigate();
 
   const [title, setTitle] = useState('');
@@ -135,17 +135,7 @@ export const CreateTripPage: React.FC = () => {
           <span className="text-label-lg">Create trip &amp; invite travelers</span>
         </button>
 
-        <div className="flex items-center justify-between gap-sm pt-xs border-t border-outline-variant">
-          {trips.length > 0 ? (
-            <Link
-              to="/trips"
-              className="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors"
-            >
-              View my trips
-            </Link>
-          ) : (
-            <span />
-          )}
+        <div className="flex items-center justify-end gap-sm pt-xs border-t border-outline-variant">
           <Link
             to={isAuthenticated ? '/trips' : '/auth'}
             className="font-label text-label-md text-primary hover:underline"
