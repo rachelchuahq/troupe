@@ -58,7 +58,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <header
           className={`sticky top-0 z-20 px-page-margin py-md flex items-center justify-between gap-md ${
             isGlass
-              ? 'bg-[#182A3D]/44 backdrop-blur-xl border-b border-white/20'
+              ? 'bg-[#182A3D]/45 backdrop-blur-xl border-b border-white/20'
               : 'bg-surface border-b border-outline-variant'
           }`}
         >
@@ -69,7 +69,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 aria-label="Go back"
                 className={`inline-flex items-center justify-center w-[44px] h-[44px] rounded-full border transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 ${
                   isGlass
-                    ? 'bg-[#182A3D]/52 text-white border-white/30 hover:bg-[#182A3D]/70 focus-visible:ring-white'
+                    ? 'bg-[#182A3D]/50 text-white border-white/30 hover:bg-[#182A3D]/70 focus-visible:ring-white'
                     : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container-low focus-visible:ring-primary'
                 }`}
               >
@@ -119,7 +119,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 aria-label="Reminders & notifications"
                 className={`relative inline-flex items-center justify-center w-[40px] h-[40px] rounded-full border transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 ${
                   isGlass
-                    ? 'bg-[#182A3D]/52 text-white border-white/30 backdrop-blur-md hover:bg-[#182A3D]/70 focus-visible:ring-white'
+                    ? 'bg-[#182A3D]/50 text-white border-white/30 backdrop-blur-md hover:bg-[#182A3D]/70 focus-visible:ring-white'
                     : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container-low focus-visible:ring-primary'
                 }`}
               >
@@ -194,7 +194,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             aria-label="Primary navigation"
             className={
               isGlass
-                ? 'fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-28px)] max-w-[398px] z-30 rounded-[32px] bg-[#182A3D]/74 backdrop-blur-xl border border-white/30 px-2 py-1.5 shadow-[0_8px_32px_rgba(18,30,45,0.34)]'
+                ? 'fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-28px)] max-w-[398px] z-30 rounded-[32px] bg-[#182A3D]/75 backdrop-blur-xl border border-white/30 px-2 py-1.5 shadow-[0_8px_32px_rgba(18,30,45,0.34)]'
                 : 'fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-surface-container-lowest border-t border-outline-variant px-xs py-xs'
             }
           >
@@ -326,7 +326,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[392px] rounded-[32px] bg-[#2C4056]/92 backdrop-blur-2xl border border-white/30 p-6 shadow-2xl flex flex-col gap-4 animate-quick-add-pop text-white"
+              className="w-full max-w-[392px] rounded-[32px] bg-[#2C4056]/90 backdrop-blur-2xl border border-white/30 p-6 shadow-2xl flex flex-col gap-4 animate-quick-add-pop text-white"
             >
               <div className="flex items-center justify-between gap-sm">
                 <div className="flex items-center gap-2">
@@ -399,7 +399,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                     style={{
                       animationDelay: `${idx * 55}ms`,
                     }}
-                    className="w-full min-h-[72px] px-4 py-3.5 rounded-[24px] bg-white/14 border border-white/25 hover:bg-white/22 flex items-center justify-between gap-3.5 text-left active:scale-[0.97] transition-all duration-150 animate-quick-add-pop"
+                    className="w-full min-h-[72px] px-4 py-3.5 rounded-[24px] bg-white/15 border border-white/25 hover:bg-white/20 flex items-center justify-between gap-3.5 text-left active:scale-[0.97] transition-all duration-150 animate-quick-add-pop"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <span

@@ -77,7 +77,7 @@ export const SuggestionsPage: React.FC = () => {
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handlePollSubmit}
-            className="w-full max-w-[398px] rounded-[32px] bg-[#2B3F54]/94 backdrop-blur-2xl border border-white/30 text-white p-xl shadow-xl flex flex-col gap-md animate-quick-add-pop"
+            className="w-full max-w-[398px] rounded-[32px] bg-[#2B3F54]/95 backdrop-blur-2xl border border-white/30 text-white p-xl shadow-xl flex flex-col gap-md animate-quick-add-pop"
           >
             <header className="flex items-center justify-between gap-sm">
               <h2 className="font-headline text-title-lg text-white">Add a poll</h2>
@@ -85,7 +85,7 @@ export const SuggestionsPage: React.FC = () => {
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowPollForm(false)}
-                className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full text-white/75 hover:bg-white/14"
+                className="inline-flex items-center justify-center w-[32px] h-[32px] rounded-full text-white/75 hover:bg-white/15"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
@@ -97,14 +97,14 @@ export const SuggestionsPage: React.FC = () => {
               value={pollQuestion}
               onChange={(e) => setPollQuestion(e.target.value)}
               placeholder="Poll question (e.g. Stay an extra night in Capri?)"
-              className="w-full min-h-[44px] px-md py-sm rounded-full bg-white/12 border border-white/25 text-white placeholder:text-white/50 text-body-md focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
+              className="w-full min-h-[44px] px-md py-sm rounded-full bg-white/10 border border-white/25 text-white placeholder:text-white/50 text-body-md focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
             />
             <input
               type="text"
               value={pollDescription}
               onChange={(e) => setPollDescription(e.target.value)}
               placeholder="Details or context for voters"
-              className="w-full min-h-[44px] px-md py-sm rounded-full bg-white/12 border border-white/25 text-white placeholder:text-white/50 text-body-sm focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
+              className="w-full min-h-[44px] px-md py-sm rounded-full bg-white/10 border border-white/25 text-white placeholder:text-white/50 text-body-sm focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
             />
             <div className="flex flex-col gap-xs">
               <div className="flex items-center justify-between">
@@ -133,7 +133,7 @@ export const SuggestionsPage: React.FC = () => {
                       )
                     }
                     placeholder={`Option ${idx + 1}`}
-                    className="flex-1 min-h-[40px] px-md py-xs rounded-full bg-white/12 border border-white/25 text-white placeholder:text-white/50 text-body-sm focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
+                    className="flex-1 min-h-[40px] px-md py-xs rounded-full bg-white/10 border border-white/25 text-white placeholder:text-white/50 text-body-sm focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
                   />
                   {pollOptions.length > 2 && (
                     <button
@@ -160,7 +160,7 @@ export const SuggestionsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowPollForm(false)}
-                className="min-h-[44px] px-lg rounded-full bg-white/16 border border-white/30 font-label text-label-lg text-white hover:bg-white/24 transition-colors"
+                className="min-h-[44px] px-lg rounded-full bg-white/15 border border-white/30 font-label text-label-lg text-white hover:bg-white/25 transition-colors"
               >
                 Cancel
               </button>

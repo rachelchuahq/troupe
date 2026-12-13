@@ -16,6 +16,7 @@
   select,
   textarea {
     color: #ffffff;
+    background-color: rgba(20, 33, 48, 0.5);
   }
   input::placeholder,
   textarea::placeholder {

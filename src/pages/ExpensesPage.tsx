@@ -1157,7 +1157,7 @@ export const ExpensesPage: React.FC = () => {
           {/* Post-Trip Settle Banner & Push Reminder Mock-up */}
           {isTripComplete && (
             youOweItems.length === 0 && owedToYouItems.length === 0 ? (
-              <div className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 p-lg flex items-center justify-between gap-md text-white shadow-glass">
+              <div className="rounded-[32px] bg-[#1B2D42]/60 backdrop-blur-xl border border-white/30 p-lg flex items-center justify-between gap-md text-white shadow-glass">
                 <div className="flex items-center gap-sm">
                   <span className="material-symbols-outlined text-[22px] text-[#86EFAC] icon-filled" aria-hidden="true">
                     check_circle
@@ -1174,7 +1174,7 @@ export const ExpensesPage: React.FC = () => {
               </div>
             ) : (
               <div className="flex flex-col gap-sm">
-                <div className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 px-lg py-md flex items-center gap-sm text-white">
+                <div className="rounded-[32px] bg-[#1B2D42]/60 backdrop-blur-xl border border-white/30 px-lg py-md flex items-center gap-sm text-white">
                   <span className="material-symbols-outlined text-[20px] text-[#F07A3A]" aria-hidden="true">
                     notifications_active
                   </span>
@@ -1198,7 +1198,7 @@ export const ExpensesPage: React.FC = () => {
                           setOpenPayProofId(firstOwe.id);
                         }
                       }}
-                      className="w-full text-left rounded-[24px] bg-[#2B3F54]/92 backdrop-blur-xl border border-white/30 text-white px-4 py-3 shadow-glass flex items-start gap-3 hover:bg-[#2B3F54] transition-colors"
+                      className="w-full text-left rounded-[24px] bg-[#2B3F54]/90 backdrop-blur-xl border border-white/30 text-white px-4 py-3 shadow-glass flex items-start gap-3 hover:bg-[#2B3F54] transition-colors"
                     >
                       <span className="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-[#F07A3A] text-white shrink-0 mt-0.5">
                         <span className="material-symbols-outlined text-[18px] icon-filled" aria-hidden="true">
@@ -1296,7 +1296,7 @@ export const ExpensesPage: React.FC = () => {
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-[398px] max-h-[85vh] overflow-y-auto rounded-[32px] bg-[#2B3F54]/94 backdrop-blur-2xl border border-white/30 text-white p-xl shadow-xl flex flex-col gap-md animate-quick-add-pop"
+                className="w-full max-w-[398px] max-h-[85vh] overflow-y-auto rounded-[32px] bg-[#2B3F54]/95 backdrop-blur-2xl border border-white/30 text-white p-xl shadow-xl flex flex-col gap-md animate-quick-add-pop"
               >
                 <header className="flex items-center justify-between gap-sm">
                   <div className="flex items-center gap-xs">
@@ -1486,7 +1486,7 @@ export const ExpensesPage: React.FC = () => {
           <section className="flex flex-col gap-md">
             <div className="flex items-center justify-between gap-md">
               <h2 className="font-headline text-title-lg text-on-surface">You owe:</h2>
-              <span className="px-sm py-[3px] rounded-full bg-[#1B2D42]/68 border border-white/25 backdrop-blur-md font-label text-label-md text-secondary tabular-nums">
+              <span className="px-sm py-[3px] rounded-full bg-[#1B2D42]/70 border border-white/25 backdrop-blur-md font-label text-label-md text-secondary tabular-nums">
                 {openYouOweCount} open
                 {totalYouOwe > 0 ? ` · ₱${totalYouOwe.toFixed(2)}` : ''}
               </span>
@@ -1507,7 +1507,7 @@ export const ExpensesPage: React.FC = () => {
           <section className="flex flex-col gap-md">
             <div className="flex items-center justify-between gap-md">
               <h2 className="font-headline text-title-lg text-on-surface">People owe you:</h2>
-              <span className="px-sm py-[3px] rounded-full bg-[#1B2D42]/68 border border-white/25 backdrop-blur-md font-label text-label-md text-success tabular-nums">
+              <span className="px-sm py-[3px] rounded-full bg-[#1B2D42]/70 border border-white/25 backdrop-blur-md font-label text-label-md text-success tabular-nums">
                 {openOwedToYouCount} open
                 {totalOwedToYou > 0 ? ` · ₱${totalOwedToYou.toFixed(2)}` : ''}
               </span>
@@ -1528,7 +1528,7 @@ export const ExpensesPage: React.FC = () => {
           <section className="flex flex-col gap-md">
             <div className="flex items-center justify-between gap-md">
               <h2 className="font-headline text-title-lg text-on-surface">Settled amounts:</h2>
-              <span className="px-sm py-[3px] rounded-full bg-[#1B2D42]/68 border border-white/25 backdrop-blur-md font-label text-label-md text-success tabular-nums">
+              <span className="px-sm py-[3px] rounded-full bg-[#1B2D42]/70 border border-white/25 backdrop-blur-md font-label text-label-md text-success tabular-nums">
                 {settledItems.length} settled
                 {totalSettledAmount > 0 ? ` · ₱${totalSettledAmount.toFixed(2)}` : ''}
               </span>

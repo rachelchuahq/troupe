@@ -440,7 +440,7 @@ export const AuthPage: React.FC = () => {
                 }
               }}
               aria-label="Go back"
-              className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-full bg-white/18 text-white border border-white/30 backdrop-blur-md hover:bg-white/28 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-full bg-white/20 text-white border border-white/30 backdrop-blur-md hover:bg-white/30 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
                 arrow_back
@@ -465,12 +465,12 @@ export const AuthPage: React.FC = () => {
 
         {/* Centered Auth Card */}
         <main className="flex-1 flex flex-col justify-center py-2xl">
-          <article className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 p-xl flex flex-col gap-xl shadow-[0_8px_28px_rgba(20,34,50,0.22)]">
+          <article className="rounded-[32px] bg-[#1B2D42]/60 backdrop-blur-xl border border-white/30 p-xl flex flex-col gap-xl shadow-[0_8px_28px_rgba(20,34,50,0.22)]">
             <div className="flex flex-col gap-sm">
               <div
                 role="tablist"
                 aria-label="Account mode"
-                className="grid grid-cols-2 gap-xs p-xs rounded-full bg-white/12 border border-white/25"
+                className="grid grid-cols-2 gap-xs p-xs rounded-full bg-white/10 border border-white/25"
               >
                 <button
                   type="button"
@@ -669,7 +669,7 @@ export const AuthPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleGoogleSignIn}
-                    className="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-sm rounded-full bg-white/16 text-white border border-white/30 font-label hover:bg-white/24 transition-colors duration-state-change ease-state-change"
+                    className="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-sm rounded-full bg-white/15 text-white border border-white/30 font-label hover:bg-white/25 transition-colors duration-state-change ease-state-change"
                   >
                     <span className="material-symbols-outlined text-[18px]">login</span>
                     <span className="text-label-lg">Continue with Google</span>
@@ -746,7 +746,7 @@ export const AuthPage: React.FC = () => {
                     type="button"
                     disabled={loading || resendCooldown > 0}
                     onClick={() => void resendSignupCode()}
-                    className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-full bg-white/16 text-white border border-white/30 font-label hover:bg-white/24 disabled:opacity-60 transition-colors duration-state-change ease-state-change"
+                    className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-full bg-white/15 text-white border border-white/30 font-label hover:bg-white/25 disabled:opacity-60 transition-colors duration-state-change ease-state-change"
                   >
                     <span className="text-label-lg">
                       {resendCooldown > 0 ? `Resend code (${resendCooldown}s)` : 'Resend code'}
@@ -759,7 +759,7 @@ export const AuthPage: React.FC = () => {
                       setCode('');
                       setStep(1);
                     }}
-                    className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-full bg-white/16 text-white border border-white/30 font-label hover:bg-white/24 transition-colors duration-state-change ease-state-change"
+                    className="w-full inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded-full bg-white/15 text-white border border-white/30 font-label hover:bg-white/25 transition-colors duration-state-change ease-state-change"
                   >
                     <span className="text-label-lg">Use a different email</span>
                   </button>

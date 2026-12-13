@@ -149,7 +149,7 @@ export const PaymentsPage: React.FC = () => {
         <section className="flex flex-col gap-md">
           <div className="flex items-center justify-between gap-md">
             <h2 className="font-headline text-title-lg text-on-surface">Proofs to review</h2>
-            <span className="px-sm py-[3px] rounded-full bg-[#1B2D42]/68 border border-white/25 backdrop-blur-md font-label text-label-md text-secondary tabular-nums">
+            <span className="px-sm py-[3px] rounded-full bg-[#1B2D42]/70 border border-white/25 backdrop-blur-md font-label text-label-md text-secondary tabular-nums">
               {proofsToReview.length} pending
             </span>
           </div>

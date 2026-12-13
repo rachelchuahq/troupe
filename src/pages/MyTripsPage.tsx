@@ -59,7 +59,7 @@ export const MyTripsPage: React.FC = () => {
               value={joinCode}
               onChange={(e) => setJoinCode(e.target.value)}
               placeholder="Enter trip code"
-              className="flex-1 min-h-[48px] px-md py-sm rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-mono text-mono-sm uppercase placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none"
+              className="flex-1 min-h-[48px] px-md py-sm rounded-full bg-white border border-white/60 text-black font-mono text-mono-sm uppercase placeholder:text-slate-500 focus:border-white focus:ring-2 focus:ring-white/60 focus:outline-none"
             />
             <button
               type="submit"
@@ -132,11 +132,11 @@ export const MyTripsPage: React.FC = () => {
             value={joinCode}
             onChange={(e) => setJoinCode(e.target.value)}
             placeholder="Enter invite code"
-            className="flex-1 min-h-[44px] px-md py-sm rounded-full bg-white/14 border border-white/25 text-white font-mono text-mono-sm uppercase placeholder:text-white/55 focus:border-white focus:ring-2 focus:ring-white/40 focus:outline-none"
+            className="flex-1 min-h-[44px] px-md py-sm rounded-full bg-white border border-white/60 text-black font-mono text-mono-sm uppercase placeholder:text-slate-500 focus:border-white focus:ring-2 focus:ring-white/60 focus:outline-none"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-white/18 text-white border border-white/30 font-label font-medium hover:bg-white/28 transition-colors"
+            className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-white/20 text-white border border-white/30 font-label font-medium hover:bg-white/30 transition-colors"
           >
             <span className="text-label-lg">Join</span>
           </button>
@@ -169,7 +169,7 @@ export const MyTripsPage: React.FC = () => {
                 if (!isConfirming) handleOpenTrip(trip.id);
               }}
               className={`relative rounded-[32px] bg-[#1B2D42]/60 backdrop-blur-xl border overflow-hidden flex flex-col transition-all duration-state-change shadow-glass ${
-                isConfirming ? 'cursor-default' : 'cursor-pointer hover:bg-[#1B2D42]/72'
+                isConfirming ? 'cursor-default' : 'cursor-pointer hover:bg-[#1B2D42]/70'
               } ${
                 isCurrent ? 'border-white ring-1 ring-white/60' : 'border-white/30'
               }`}
@@ -272,7 +272,7 @@ export const MyTripsPage: React.FC = () => {
               {isConfirming && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="absolute inset-0 z-10 bg-[#26384C]/88 backdrop-blur-xl rounded-[32px] p-lg flex flex-col items-center justify-center text-center gap-md text-white"
+                  className="absolute inset-0 z-10 bg-[#26384C]/90 backdrop-blur-xl rounded-[32px] p-lg flex flex-col items-center justify-center text-center gap-md text-white"
                 >
                   <span className="inline-flex items-center justify-center w-[44px] h-[44px] rounded-full bg-[#E85D4A]/25 border border-[#E85D4A]/50 text-[#FCA5A5]">
                     <span className="material-symbols-outlined text-[22px]">delete</span>
@@ -299,7 +299,7 @@ export const MyTripsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(null)}
-                      className="flex-1 min-h-[44px] px-md rounded-full bg-white/18 text-white border border-white/30 font-label text-label-lg hover:bg-white/26 transition-colors"
+                      className="flex-1 min-h-[44px] px-md rounded-full bg-white/20 text-white border border-white/30 font-label text-label-lg hover:bg-white/25 transition-colors"
                     >
                       Cancel
                     </button>

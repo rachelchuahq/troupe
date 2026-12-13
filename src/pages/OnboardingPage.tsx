@@ -103,7 +103,7 @@ const ScreenOneIllustration: React.FC = () => (
 
 const ScreenTwoIllustration: React.FC = () => (
   <div className="relative w-full h-full flex items-center justify-center px-5">
-    <div className="relative w-full max-w-[270px] rounded-3xl bg-white border border-[#1B4332]/12 shadow-sm p-4 flex flex-col gap-3">
+    <div className="relative w-full max-w-[270px] rounded-3xl bg-white border border-[#1B4332]/10 shadow-sm p-4 flex flex-col gap-3">
       {/* Card header */}
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#1B4332]/70">
@@ -154,7 +154,7 @@ const ScreenThreeIllustration: React.FC = () => (
   <div className="relative w-full h-full flex items-center justify-center px-5">
     <div className="relative w-full max-w-[270px] flex flex-col gap-3">
       {/* Main balance card */}
-      <div className="rounded-3xl bg-white border border-[#1B4332]/12 shadow-sm p-4 flex flex-col gap-3">
+      <div className="rounded-3xl bg-white border border-[#1B4332]/10 shadow-sm p-4 flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <div
@@ -203,7 +203,7 @@ const ScreenFourIllustration: React.FC = () => (
       {TIMELINE_ITEMS.map((item) => (
         <div
           key={item.label}
-          className="rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-xs border border-[#1B4332]/8"
+          className="rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-xs border border-[#1B4332]/10"
           style={{
             backgroundColor: item.bg,
             borderLeftWidth: '5px',
@@ -350,7 +350,7 @@ export const OnboardingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/auth')}
-              className="min-h-[38px] px-4 rounded-full bg-white/18 border border-white/30 backdrop-blur-md inline-flex items-center justify-center font-label text-[14px] font-semibold text-white hover:bg-white/28 transition-colors"
+              className="min-h-[38px] px-4 rounded-full bg-white/20 border border-white/30 backdrop-blur-md inline-flex items-center justify-center font-label text-[14px] font-semibold text-white hover:bg-white/30 transition-colors"
             >
               Skip
             </button>
@@ -424,7 +424,7 @@ export const OnboardingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowJoinModal(true)}
-                className="w-full min-h-[52px] rounded-full bg-white/18 backdrop-blur-xl border border-white/30 text-white font-label text-[16px] font-semibold hover:bg-white/26 active:scale-[0.98] transition-all"
+                className="w-full min-h-[52px] rounded-full bg-white/20 backdrop-blur-xl border border-white/30 text-white font-label text-[16px] font-semibold hover:bg-white/25 active:scale-[0.98] transition-all"
               >
                 Join with a link
               </button>
@@ -446,7 +446,7 @@ export const OnboardingPage: React.FC = () => {
       {/* Join with link or QR modal */}
       {showJoinModal && (
         <div className="fixed inset-0 z-50 bg-[#2F4358]/60 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-[380px] rounded-[32px] bg-[#2D4157]/92 backdrop-blur-2xl border border-white/30 p-6 shadow-xl flex flex-col gap-4 text-white">
+          <div className="w-full max-w-[380px] rounded-[32px] bg-[#2D4157]/90 backdrop-blur-2xl border border-white/30 p-6 shadow-xl flex flex-col gap-4 text-white">
             <div className="flex items-center justify-between">
               <h2 className="font-headline text-[20px] font-bold text-white">
                 Join a trip

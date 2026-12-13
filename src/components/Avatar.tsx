@@ -71,7 +71,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   const bgClass =
     initialsBg === 'primary'
       ? 'bg-white/25'
-      : 'bg-white/18';
+      : 'bg-white/20';
 
   return (
     <div
