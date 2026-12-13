@@ -77,7 +77,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 aria-label="Go back"
                 className={`inline-flex items-center justify-center w-[44px] h-[44px] rounded-full border transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 ${
                   isGlass
-                    ? 'bg-white/18 text-white border-white/30 hover:bg-white/25 focus-visible:ring-white'
+                    ? 'bg-[#182A3D]/52 text-white border-white/30 hover:bg-[#182A3D]/70 focus-visible:ring-white'
                     : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container-low focus-visible:ring-primary'
                 }`}
               >
@@ -126,7 +126,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               aria-label="Reminders & notifications"
               className={`relative inline-flex items-center justify-center w-[40px] h-[40px] rounded-full border transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 ${
                 isGlass
-                  ? 'bg-white/18 text-white border-white/30 backdrop-blur-md hover:bg-white/25 focus-visible:ring-white'
+                  ? 'bg-[#182A3D]/52 text-white border-white/30 backdrop-blur-md hover:bg-[#182A3D]/70 focus-visible:ring-white'
                   : 'bg-surface-container-lowest text-on-surface border-outline-variant hover:bg-surface-container-low focus-visible:ring-primary'
               }`}
             >
@@ -200,7 +200,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             aria-label="Primary navigation"
             className={
               isGlass
-                ? 'fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-28px)] max-w-[398px] z-30 rounded-[32px] bg-white/18 backdrop-blur-xl border border-white/30 px-2 py-1.5 shadow-[0_8px_32px_rgba(18,30,45,0.28)]'
+                ? 'fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-28px)] max-w-[398px] z-30 rounded-[32px] bg-[#182A3D]/74 backdrop-blur-xl border border-white/30 px-2 py-1.5 shadow-[0_8px_32px_rgba(18,30,45,0.34)]'
                 : 'fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-surface-container-lowest border-t border-outline-variant px-xs py-xs'
             }
           >

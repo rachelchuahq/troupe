@@ -21,15 +21,16 @@
 .troupe-glass-bg {
   background-image: radial-gradient(
       ellipse 95% 42% at 68% 6%,
-      rgba(232, 179, 154, 0.62),
+      rgba(232, 179, 154, 0.5),
       transparent 68%
     ),
-    linear-gradient(180deg, #6f89a6 0%, #a9b8cc 36%, #4a627b 72%, #2f4358 100%);
+    linear-gradient(180deg, #5c7694 0%, #8da2bb 34%, #405872 70%, #243649 100%);
 }
 
 .bg-surface-container-lowest {
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 28px rgba(14, 24, 38, 0.2);
 }
 
 .material-symbols-outlined {

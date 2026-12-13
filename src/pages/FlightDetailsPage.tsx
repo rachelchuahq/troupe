@@ -39,7 +39,7 @@ export const FlightDetailsPage: React.FC = () => {
   if (!stop) {
     return (
       <AppShell backTo="/itinerary" pageTitle="Flight details">
-        <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-xl text-center flex flex-col gap-sm">
+        <div className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 p-xl text-center flex flex-col gap-sm">
           <p className="font-body text-body-md text-on-surface-variant">
             This flight could not be found in the itinerary.
           </p>
@@ -114,7 +114,7 @@ export const FlightDetailsPage: React.FC = () => {
   return (
     <AppShell backTo="/itinerary" pageTitle="Flight details">
       {/* 1. Header: Route, Flight Number, Date, and Boarding Countdown */}
-      <section className="rounded-[32px] bg-[#6FA3CC]/26 backdrop-blur-xl border border-white/35 text-white p-lg flex flex-col gap-md shadow-glass">
+      <section className="rounded-[32px] bg-[#1E3B57]/74 backdrop-blur-xl border border-[#93C5FD]/40 text-white p-lg flex flex-col gap-md shadow-glass">
         <div className="flex items-start justify-between gap-md">
           <div className="flex flex-col gap-[2px]">
             <div className="flex items-center gap-xs">
@@ -217,7 +217,7 @@ export const FlightDetailsPage: React.FC = () => {
         className={`rounded-[32px] backdrop-blur-xl border p-lg flex flex-col items-center gap-md transition-all text-white ${
           brightenScreen
             ? 'bg-white/26 border-white ring-4 ring-white/30 shadow-lg'
-            : 'bg-white/16 border-white/30 shadow-glass'
+            : 'bg-[#1B2D42]/62 border-white/30 shadow-glass'
         }`}
       >
         <div className="w-full flex items-center justify-between gap-sm">
@@ -332,7 +332,7 @@ export const FlightDetailsPage: React.FC = () => {
       </section>
 
       {/* 3. Flight Details & Members on the Same Flight */}
-      <section className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
+      <section className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
         <div className="flex items-center justify-between gap-sm">
           <h2 className="font-headline text-title-md text-white">Flight details</h2>
           {currentRole === 'admin' && !isEditingDetails && (
@@ -590,7 +590,7 @@ export const FlightDetailsPage: React.FC = () => {
       </section>
 
       {/* 4. Reminders List */}
-      <section className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
+      <section className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
         <div className="flex items-center justify-between gap-sm">
           <h2 className="font-headline text-title-md text-white">Flight reminders</h2>
           <span className="font-body text-[12px] text-white/70">
@@ -683,7 +683,7 @@ export const FlightDetailsPage: React.FC = () => {
       </section>
 
       {/* 5. Available Offline Indicator */}
-      <div className="rounded-full bg-white/16 backdrop-blur-md border border-white/30 px-lg py-sm flex items-center justify-center gap-xs text-white">
+      <div className="rounded-full bg-[#1B2D42]/62 backdrop-blur-md border border-white/30 px-lg py-sm flex items-center justify-center gap-xs text-white">
         <span className="material-symbols-outlined text-[17px] icon-filled text-[#86EFAC]" aria-hidden="true">
           offline_pin
         </span>

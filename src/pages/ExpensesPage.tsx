@@ -1157,7 +1157,7 @@ export const ExpensesPage: React.FC = () => {
           {/* Post-Trip Settle Banner & Push Reminder Mock-up */}
           {isTripComplete && (
             youOweItems.length === 0 && owedToYouItems.length === 0 ? (
-              <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex items-center justify-between gap-md text-white shadow-glass">
+              <div className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 p-lg flex items-center justify-between gap-md text-white shadow-glass">
                 <div className="flex items-center gap-sm">
                   <span className="material-symbols-outlined text-[22px] text-[#86EFAC] icon-filled" aria-hidden="true">
                     check_circle
@@ -1174,7 +1174,7 @@ export const ExpensesPage: React.FC = () => {
               </div>
             ) : (
               <div className="flex flex-col gap-sm">
-                <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 px-lg py-md flex items-center gap-sm text-white">
+                <div className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 px-lg py-md flex items-center gap-sm text-white">
                   <span className="material-symbols-outlined text-[20px] text-[#F07A3A]" aria-hidden="true">
                     notifications_active
                   </span>

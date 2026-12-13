@@ -118,7 +118,7 @@ export const MyTripsPage: React.FC = () => {
       {/* Join by Invite Code */}
       <form
         onSubmit={handleJoinByCode}
-        className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md shadow-glass"
+        className="rounded-[32px] bg-[#1B2D42]/60 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md shadow-glass"
       >
         <div className="flex flex-col gap-xs">
           <h2 className="font-body text-title-md text-white">Join with invite code</h2>
@@ -147,7 +147,7 @@ export const MyTripsPage: React.FC = () => {
       <section className="flex flex-col gap-md">
         <h2 className="font-headline text-title-lg text-white">Upcoming</h2>
         {trips.length === 0 ? (
-          <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-xl text-center flex flex-col items-center gap-md shadow-glass">
+          <div className="rounded-[32px] bg-[#1B2D42]/60 backdrop-blur-xl border border-white/30 p-xl text-center flex flex-col items-center gap-md shadow-glass">
             <p className="font-body text-body-md text-white/75">
               No trips yet. Create your first group trip to get started.
             </p>
@@ -168,8 +168,8 @@ export const MyTripsPage: React.FC = () => {
               onClick={() => {
                 if (!isConfirming) handleOpenTrip(trip.id);
               }}
-              className={`relative rounded-[32px] bg-white/16 backdrop-blur-xl border overflow-hidden flex flex-col transition-all duration-state-change shadow-glass ${
-                isConfirming ? 'cursor-default' : 'cursor-pointer hover:bg-white/22'
+              className={`relative rounded-[32px] bg-[#1B2D42]/60 backdrop-blur-xl border overflow-hidden flex flex-col transition-all duration-state-change shadow-glass ${
+                isConfirming ? 'cursor-default' : 'cursor-pointer hover:bg-[#1B2D42]/72'
               } ${
                 isCurrent ? 'border-white ring-1 ring-white/60' : 'border-white/30'
               }`}

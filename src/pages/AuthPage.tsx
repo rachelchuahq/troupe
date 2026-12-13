@@ -465,7 +465,7 @@ export const AuthPage: React.FC = () => {
 
         {/* Centered Auth Card */}
         <main className="flex-1 flex flex-col justify-center py-2xl">
-          <article className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-xl flex flex-col gap-xl shadow-[0_8px_28px_rgba(20,34,50,0.14)]">
+          <article className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 p-xl flex flex-col gap-xl shadow-[0_8px_28px_rgba(20,34,50,0.22)]">
             <div className="flex flex-col gap-sm">
               <div
                 role="tablist"

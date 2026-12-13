@@ -28,7 +28,7 @@ export const HotelDetailsPage: React.FC = () => {
   if (!stay) {
     return (
       <AppShell backTo="/itinerary" pageTitle="Hotel details">
-        <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-xl text-center">
+        <div className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 p-xl text-center">
           <p className="font-body text-body-md text-on-surface-variant">
             This hotel stay could not be found.
           </p>
@@ -61,8 +61,8 @@ export const HotelDetailsPage: React.FC = () => {
   return (
     <AppShell backTo="/itinerary" pageTitle="Hotel stay">
       {/* 1. Header: Hotel Name, Dates, and Nights */}
-      <section className="rounded-[32px] bg-[#C48BB5]/22 backdrop-blur-xl border border-white/30 overflow-hidden text-white shadow-glass">
-        <div className="bg-[#C48BB5]/35 border-b border-white/20 px-lg py-sm flex items-center justify-between gap-sm">
+      <section className="rounded-[32px] bg-[#473152]/72 backdrop-blur-xl border border-[#E2B8DA]/40 overflow-hidden text-white shadow-glass">
+        <div className="bg-[#684478]/68 border-b border-white/20 px-lg py-sm flex items-center justify-between gap-sm">
           <div className="flex items-center gap-xs">
             <span className="material-symbols-outlined text-[18px] text-white" aria-hidden="true">
               hotel
@@ -137,7 +137,7 @@ export const HotelDetailsPage: React.FC = () => {
       </section>
 
       {/* 2. Room List with Who Is in Each Room */}
-      <section className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
+      <section className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
         <div className="flex items-center justify-between gap-sm">
           <h2 className="font-headline text-title-md text-white">
             {currentRole === 'admin'
@@ -199,7 +199,7 @@ export const HotelDetailsPage: React.FC = () => {
             {roomDrafts.map((room, rIdx) => (
               <div
                 key={`room-edit-${rIdx}`}
-                className="rounded-2xl bg-[#C48BB5]/16 border border-white/25 p-md flex flex-col gap-sm"
+                className="rounded-2xl bg-[#473152]/48 border border-[#E2B8DA]/30 p-md flex flex-col gap-sm"
               >
                 <div className="flex items-center gap-xs">
                   <input
@@ -326,7 +326,7 @@ export const HotelDetailsPage: React.FC = () => {
               return (
                 <div
                   key={room.roomName}
-                  className="rounded-2xl bg-[#C48BB5]/18 border border-white/25 p-md flex flex-col gap-sm"
+                  className="rounded-2xl bg-[#473152]/48 border border-[#E2B8DA]/30 p-md flex flex-col gap-sm"
                 >
                   <div className="flex items-center gap-xs">
                     <span
@@ -370,7 +370,7 @@ export const HotelDetailsPage: React.FC = () => {
             {stay.roomList.map((room, idx) => (
               <li
                 key={`room-${idx}`}
-                className="flex items-center gap-sm rounded-2xl bg-[#C48BB5]/18 border border-white/25 px-md py-sm"
+                className="flex items-center gap-sm rounded-2xl bg-[#473152]/48 border border-[#E2B8DA]/30 px-md py-sm"
               >
                 <span
                   className="material-symbols-outlined text-[18px] text-[#E5B8DA]"
@@ -386,7 +386,7 @@ export const HotelDetailsPage: React.FC = () => {
       </section>
 
       {/* 3. Confirmation Number, Address, Directions Button, Hotel Phone & Call Button */}
-      <section className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
+      <section className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
         <h2 className="font-headline text-title-md text-white">Reservation &amp; contact</h2>
 
         <div className="flex items-center justify-between gap-sm">
@@ -453,7 +453,7 @@ export const HotelDetailsPage: React.FC = () => {
       </section>
 
       {/* 4. Reminders List */}
-      <section className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
+      <section className="rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md text-white shadow-glass">
         <div className="flex items-center justify-between gap-sm">
           <h2 className="font-headline text-title-md text-white">Stay reminders</h2>
           <span className="font-body text-[12px] text-white/70">
@@ -530,7 +530,7 @@ export const HotelDetailsPage: React.FC = () => {
       </section>
 
       {/* 5. Available Offline Indicator */}
-      <div className="rounded-full bg-white/16 backdrop-blur-md border border-white/30 px-lg py-sm flex items-center justify-center gap-xs text-white">
+      <div className="rounded-full bg-[#1B2D42]/62 backdrop-blur-md border border-white/30 px-lg py-sm flex items-center justify-center gap-xs text-white">
         <span className="material-symbols-outlined text-[17px] icon-filled text-[#86EFAC]" aria-hidden="true">
           offline_pin
         </span>

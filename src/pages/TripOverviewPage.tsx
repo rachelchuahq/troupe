@@ -108,7 +108,7 @@ const SwipePollCard: React.FC<SwipePollCardProps> = ({
         opacity: exitDir ? 0 : 1,
         touchAction: 'pan-y',
       }}
-      className={`relative rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md select-none cursor-grab active:cursor-grabbing shadow-[0_8px_28px_rgba(20,34,50,0.12)] ${
+      className={`relative rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 p-lg flex flex-col gap-md select-none cursor-grab active:cursor-grabbing shadow-[0_8px_28px_rgba(20,34,50,0.22)] ${
         dragging ? '' : 'transition-all duration-200 ease-out'
       }`}
     >
@@ -371,7 +371,7 @@ export const TripOverviewPage: React.FC = () => {
     <AppShell variant="glass">
       {/* Hero Trip Card (Replaced by Group Announcement when posted) */}
       {activeTrip.announcement ? (
-        <article className="rounded-[32px] bg-[#E8B39A]/22 backdrop-blur-xl border border-white/35 text-white p-xl flex flex-col gap-lg relative overflow-hidden shadow-[0_8px_28px_rgba(20,34,50,0.14)]">
+        <article className="rounded-[32px] bg-[#5A3B30]/66 backdrop-blur-xl border border-[#F3C3A8]/40 text-white p-xl flex flex-col gap-lg relative overflow-hidden shadow-[0_8px_28px_rgba(20,34,50,0.22)]">
           <div className="flex items-start justify-between gap-md">
             <div className="flex items-center gap-sm">
               <Avatar
@@ -527,7 +527,7 @@ export const TripOverviewPage: React.FC = () => {
           </div>
         </article>
       ) : (
-        <article className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 overflow-hidden flex flex-col shadow-[0_8px_28px_rgba(20,34,50,0.14)]">
+        <article className="rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 overflow-hidden flex flex-col shadow-[0_8px_28px_rgba(20,34,50,0.22)]">
         <div className="relative w-full h-[180px] -mb-6">
           <img
             src={activeTrip.coverImageUrl}
@@ -774,7 +774,7 @@ export const TripOverviewPage: React.FC = () => {
       {/* Role-Specific Warm Accent Alert Card */}
       {isAdmin ? (
         (reviewPayments.length > 0 || overduePayments.length > 0) && (
-          <article className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-[#F07A3A]/55 p-lg flex flex-col gap-md shadow-[0_8px_28px_rgba(20,34,50,0.14)]">
+          <article className="rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-[#F07A3A]/55 p-lg flex flex-col gap-md shadow-[0_8px_28px_rgba(20,34,50,0.22)]">
             <header className="flex items-start gap-md">
               <span className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-full bg-[#F07A3A] text-white shrink-0">
                 <span
@@ -818,7 +818,7 @@ export const TripOverviewPage: React.FC = () => {
         )
       ) : (
         myPendingPayment && (
-          <article className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-[#F07A3A]/55 p-lg flex flex-col gap-md shadow-[0_8px_28px_rgba(20,34,50,0.14)]">
+          <article className="rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-[#F07A3A]/55 p-lg flex flex-col gap-md shadow-[0_8px_28px_rgba(20,34,50,0.22)]">
             <header className="flex items-start gap-md">
               <span className="inline-flex items-center justify-center w-[40px] h-[40px] rounded-full bg-[#F07A3A] text-white shrink-0">
                 <span
@@ -867,7 +867,7 @@ export const TripOverviewPage: React.FC = () => {
           {/* Group Expense Card (Shared Expenses ÷ Members) */}
           <Link
             to="/expenses"
-            className="h-full rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col justify-between gap-md hover:bg-white/22 active:scale-[0.98] transition-all duration-state-change ease-state-change shadow-[0_8px_28px_rgba(20,34,50,0.12)]"
+            className="h-full rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 p-lg flex flex-col justify-between gap-md hover:bg-[#1B2D42]/70 active:scale-[0.98] transition-all duration-state-change ease-state-change shadow-[0_8px_28px_rgba(20,34,50,0.20)]"
           >
             <div className="flex items-center justify-between gap-xs">
               <span className="font-label text-label-md text-white/75">
@@ -895,7 +895,7 @@ export const TripOverviewPage: React.FC = () => {
           {/* Top Spender Spotlight Card */}
           <Link
             to={topSpender ? `/members/${topSpender.id}` : '/expenses/new'}
-            className="h-full rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col justify-between gap-md hover:bg-white/22 active:scale-[0.98] transition-all duration-state-change ease-state-change shadow-[0_8px_28px_rgba(20,34,50,0.12)]"
+            className="h-full rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 p-lg flex flex-col justify-between gap-md hover:bg-[#1B2D42]/70 active:scale-[0.98] transition-all duration-state-change ease-state-change shadow-[0_8px_28px_rgba(20,34,50,0.20)]"
           >
             <div className="flex items-center justify-between gap-xs">
               <span className="font-label text-label-md text-white/75">
@@ -992,7 +992,7 @@ export const TripOverviewPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setTripCompleteExpanded(true)}
-                  className="w-full rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 px-5 py-3.5 flex items-center justify-between gap-md text-left hover:bg-white/22 transition-colors"
+                  className="w-full rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 px-5 py-3.5 flex items-center justify-between gap-md text-left hover:bg-[#1B2D42]/70 transition-colors"
                 >
                   <span className="inline-flex items-center gap-2 font-label text-[13px] font-semibold text-white">
                     <span className="material-symbols-outlined text-[18px] text-[#95D5B2] icon-filled" aria-hidden="true">
@@ -1008,7 +1008,7 @@ export const TripOverviewPage: React.FC = () => {
             }
 
             return (
-              <article className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-6 shadow-[0_8px_28px_rgba(20,34,50,0.14)] flex flex-col gap-4">
+              <article className="rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 p-6 shadow-[0_8px_28px_rgba(20,34,50,0.22)] flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-sm">
                   <h3 className="font-headline text-[20px] leading-[26px] font-bold text-white min-w-0 truncate">
                     {activeTrip.title}
@@ -1100,7 +1100,7 @@ export const TripOverviewPage: React.FC = () => {
               return (
                 <Link
                   to={stopHref}
-                  className="block rounded-[32px] bg-[#2F4358]/55 backdrop-blur-xl border border-[#F07A3A]/70 text-white p-6 shadow-[0_8px_28px_rgba(20,34,50,0.2)] flex flex-col gap-4 hover:bg-[#2F4358]/65 transition-colors"
+                  className="block rounded-[32px] bg-[#15283C]/76 backdrop-blur-xl border border-[#F07A3A]/75 text-white p-6 shadow-[0_8px_28px_rgba(20,34,50,0.28)] flex flex-col gap-4 hover:bg-[#15283C]/84 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-md">
                     <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F07A3A] text-white font-label text-[11px] font-bold tracking-wider uppercase">
@@ -1170,7 +1170,7 @@ export const TripOverviewPage: React.FC = () => {
               return (
                 <Link
                   to={stopHref}
-                  className="block rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-6 shadow-[0_8px_28px_rgba(20,34,50,0.14)] flex flex-col gap-4 hover:bg-white/22 transition-colors"
+                  className="block rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 p-6 shadow-[0_8px_28px_rgba(20,34,50,0.22)] flex flex-col gap-4 hover:bg-[#1B2D42]/70 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-sm">
                     <div className="flex flex-col gap-1 min-w-0">
@@ -1201,7 +1201,7 @@ export const TripOverviewPage: React.FC = () => {
                     {tiles.map((tile) => (
                       <div
                         key={tile.label}
-                        className="rounded-[20px] bg-white/16 border border-white/25 py-2.5 px-1 text-center flex flex-col items-center gap-0.5"
+                        className="rounded-[20px] bg-white/14 border border-white/25 py-2.5 px-1 text-center flex flex-col items-center gap-0.5"
                       >
                         <span className="font-headline text-[22px] leading-[26px] font-bold text-white tabular-nums">
                           {tile.value}
@@ -1223,7 +1223,7 @@ export const TripOverviewPage: React.FC = () => {
             return (
               <Link
                 to={stopHref}
-                className="block rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-6 shadow-[0_8px_28px_rgba(20,34,50,0.14)] flex flex-col gap-3.5 hover:bg-white/22 transition-colors"
+                className="block rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 p-6 shadow-[0_8px_28px_rgba(20,34,50,0.22)] flex flex-col gap-3.5 hover:bg-[#1B2D42]/70 transition-colors"
               >
                 <div className="flex items-center justify-between gap-sm">
                   <div className="flex flex-col gap-1 min-w-0">
@@ -1293,7 +1293,7 @@ export const TripOverviewPage: React.FC = () => {
             );
           })()
         ) : (
-          <article className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-6">
+          <article className="rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 p-6">
             <p className="font-body text-body-md text-white/80">
               No confirmed stops yet. Add your first stop in Itinerary.
             </p>
@@ -1342,7 +1342,7 @@ export const TripOverviewPage: React.FC = () => {
             </p>
           </div>
         ) : (activeTrip.polls ?? []).length === 0 ? (
-          <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col items-center gap-sm text-center">
+          <div className="rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 p-lg flex flex-col items-center gap-sm text-center">
             <span className="font-body text-body-sm text-white/80">
               No group polls yet. Ask the group a question to decide together.
             </span>
@@ -1357,7 +1357,7 @@ export const TripOverviewPage: React.FC = () => {
             </Link>
           </div>
         ) : (
-          <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-md flex items-center justify-between gap-md">
+          <div className="rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 p-md flex items-center justify-between gap-md">
             <div className="flex items-center gap-sm">
               <span className="material-symbols-outlined text-[18px] text-[#95D5B2]">
                 check_circle

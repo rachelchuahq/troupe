@@ -2196,7 +2196,7 @@ export const ItineraryPage: React.FC = () => {
               <div
                 aria-label="Active hotel stay across days"
                 title={activeStaysForDay.map((s) => `${s.hotelName} (${s.checkInDateLabel}–${s.checkOutDateLabel})`).join(', ')}
-                className="flex items-center gap-[4px] h-[7px] w-full rounded-full bg-[#C48BB5]/22 border border-white/25 px-xs overflow-hidden backdrop-blur-sm"
+                className="flex items-center gap-[4px] h-[7px] w-full rounded-full bg-[#473252]/65 border border-[#E2B8DA]/40 px-xs overflow-hidden backdrop-blur-sm"
               >
                 <span
                   aria-hidden="true"
@@ -2207,7 +2207,7 @@ export const ItineraryPage: React.FC = () => {
             {dayStops.length > 0 && (
               <div
                 aria-label="Day at a glance"
-                className="flex items-center gap-[3px] h-[10px] w-full rounded-full bg-white/14 p-[2px] overflow-hidden border border-white/25 backdrop-blur-sm"
+                className="flex items-center gap-[3px] h-[10px] w-full rounded-full bg-[#1B2D42]/55 p-[2px] overflow-hidden border border-white/25 backdrop-blur-sm"
               >
                 {dayStops.map((stop) => {
                   const theme = getStopTheme(stop.category);
@@ -2242,7 +2242,7 @@ export const ItineraryPage: React.FC = () => {
               key={`ribbon-${stay.stayId}`}
               type="button"
               onClick={() => navigate(`/itinerary/stay/${stay.stayId}`)}
-              className="w-full rounded-full bg-[#C48BB5]/22 hover:bg-[#C48BB5]/32 border border-white/30 backdrop-blur-xl px-md py-[8px] flex items-center justify-between gap-sm text-white transition-colors"
+              className="w-full rounded-full bg-[#473252]/68 hover:bg-[#473252]/80 border border-[#E2B8DA]/40 backdrop-blur-xl px-md py-[8px] flex items-center justify-between gap-sm text-white transition-colors"
             >
               <div className="flex items-center gap-xs min-w-0">
                 <span
@@ -2275,7 +2275,7 @@ export const ItineraryPage: React.FC = () => {
         </div>
 
         {dayTimelineItems.length === 0 ? (
-          <div className="rounded-[32px] bg-white/16 backdrop-blur-xl border border-white/30 p-lg flex flex-col items-center gap-md text-center">
+          <div className="rounded-[32px] bg-[#1B2D42]/58 backdrop-blur-xl border border-white/30 p-lg flex flex-col items-center gap-md text-center">
             <p className="font-body text-body-md text-on-surface-variant">
               No stops or suggestions for this day yet.
             </p>
@@ -2348,7 +2348,7 @@ export const ItineraryPage: React.FC = () => {
                       aria-label="Add activity at start of day"
                       title="Add activity at start of day"
                       onClick={() => openCreateModal('8:00 AM')}
-                      className="relative z-10 inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-white/20 text-white border border-white/35 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
+                      className="relative z-10 inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-[#1B2D42]/68 text-white border border-white/40 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
                     >
                       <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
                         add
@@ -2400,7 +2400,7 @@ export const ItineraryPage: React.FC = () => {
                         aria-hidden="true"
                         className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l border-dashed border-white/45"
                       />
-                      <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-white/18 backdrop-blur-md border border-white/30 shadow-xs select-none">
+                      <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-[#1B2D42]/74 backdrop-blur-md border border-white/35 shadow-sm select-none">
                         <span
                           aria-hidden="true"
                           className="w-[8px] h-[8px] rounded-full bg-[#F07A3A] shrink-0"
@@ -2418,7 +2418,7 @@ export const ItineraryPage: React.FC = () => {
 
                     {/* Suggestion Card */}
                     <div className="w-full min-w-0">
-                      <article className="relative rounded-[32px] bg-[#E8B39A]/18 backdrop-blur-xl border border-white/30 p-lg overflow-hidden shadow-glass">
+                      <article className="relative rounded-[32px] bg-[#5A3C31]/66 backdrop-blur-xl border border-[#F07A3A]/45 p-lg overflow-hidden shadow-glass">
                           <div
                             className={`flex flex-col gap-xs transition-all duration-surface-enter ${
                               isDeletingSug
@@ -2548,7 +2548,7 @@ export const ItineraryPage: React.FC = () => {
                                 getMidpointTimeLabel(item.timeLabel, nextItem.timeLabel)
                               )
                             }
-                            className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-white/20 text-white border border-white/35 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
+                            className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-[#1B2D42]/68 text-white border border-white/40 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
                           >
                             <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
                               add
@@ -2556,7 +2556,7 @@ export const ItineraryPage: React.FC = () => {
                           </button>
                           {!overlapsNext &&
                             !(nextItem.kind === 'stop' && isTransitStop(nextItem.stop.category)) && (
-                              <span className="px-sm py-[2px] rounded-full bg-white/12 backdrop-blur-md border border-white/25 font-body text-[12px] text-white/85">
+                              <span className="px-sm py-[2px] rounded-full bg-[#1B2D42]/60 backdrop-blur-md border border-white/25 font-body text-[12px] text-white/90">
                                 {gapLabel ?? 'Free time'}
                               </span>
                             )}
@@ -2668,7 +2668,7 @@ export const ItineraryPage: React.FC = () => {
                         aria-hidden="true"
                         className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0 border-l border-dashed border-white/45"
                       />
-                      <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-white/18 backdrop-blur-md border border-white/30 shadow-xs select-none">
+                      <div className="relative z-10 inline-flex items-center gap-xs px-md py-[3px] rounded-full bg-[#1B2D42]/74 backdrop-blur-md border border-white/35 shadow-sm select-none">
                         <span
                           aria-hidden="true"
                           className="w-[8px] h-[8px] rounded-full shrink-0"
@@ -2763,7 +2763,7 @@ export const ItineraryPage: React.FC = () => {
                                 setDraggedStopId(null);
                                 setDragOverStopId(null);
                               }}
-                              className={`relative z-10 mx-xs rounded-[32px] bg-[#6FA3CC]/20 backdrop-blur-xl border border-white/30 shadow-glass transition-all overflow-visible text-white ${
+                              className={`relative z-10 mx-xs rounded-[32px] bg-[#20405C]/72 backdrop-blur-xl border border-[#93C5FD]/40 shadow-glass transition-all overflow-visible text-white ${
                                 isInTransit || highlightedStopId === stop.id
                                   ? 'ring-2 ring-[#F07A3A] shadow-md'
                                   : ''
@@ -2801,7 +2801,7 @@ export const ItineraryPage: React.FC = () => {
                                 }`}
                               >
                                 {/* Left Vertical Accent Tab */}
-                                <div className="w-[74px] shrink-0 bg-[#6FA3CC]/38 text-white px-xs py-sm flex flex-col items-center justify-between gap-[4px] border-r border-dashed border-white/35">
+                                <div className="w-[74px] shrink-0 bg-[#2F6088]/82 text-white px-xs py-sm flex flex-col items-center justify-between gap-[4px] border-r border-dashed border-white/35">
                                   <span className="font-label text-[9px] font-bold tracking-[0.2em] uppercase text-white/90">
                                     TRANSIT
                                   </span>
@@ -3027,7 +3027,7 @@ export const ItineraryPage: React.FC = () => {
 
                                   {/* Middle: Three Small Chips with Icons */}
                                   <div className="flex flex-wrap items-center gap-[5px]">
-                                    <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/16 border border-white/30 font-label text-[10px] font-medium text-white">
+                                    <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/14 border border-white/25 font-label text-[10px] font-medium text-white">
                                       <span
                                         className="material-symbols-outlined text-[12px] text-[#BAE6FD]"
                                         aria-hidden="true"
@@ -3037,7 +3037,7 @@ export const ItineraryPage: React.FC = () => {
                                       <span>{durationText}</span>
                                     </span>
                                     {costText && (
-                                      <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/16 border border-white/30 font-label text-[10px] font-medium text-white tabular-nums">
+                                      <span className="inline-flex items-center gap-[3px] px-sm py-[2px] rounded-full bg-white/14 border border-white/25 font-label text-[10px] font-medium text-white tabular-nums">
                                         <span
                                           className="material-symbols-outlined text-[12px] text-[#BAE6FD]"
                                           aria-hidden="true"
@@ -3168,10 +3168,10 @@ export const ItineraryPage: React.FC = () => {
                               setDraggedStopId(null);
                               setDragOverStopId(null);
                             }}
-                            className={`relative rounded-[32px] bg-[#6FA3CC]/22 backdrop-blur-xl overflow-hidden transition-all cursor-pointer shadow-glass text-white ${
+                            className={`relative rounded-[32px] bg-[#1E3B57]/74 backdrop-blur-xl overflow-hidden transition-all cursor-pointer shadow-glass text-white ${
                               isHappeningNow
                                 ? 'border-2 border-[#F07A3A] shadow-md'
-                                : 'border border-white/30'
+                                : 'border border-[#93C5FD]/40'
                             } ${overlapsPrev ? 'shadow-md' : ''} ${
                               isDragging ? 'opacity-50 scale-[0.98]' : ''
                             } ${isDropTarget ? 'ring-2 ring-white' : ''}`}
@@ -3184,7 +3184,7 @@ export const ItineraryPage: React.FC = () => {
                               }`}
                             >
                               {/* Thin Translucent Header Band */}
-                              <header className="bg-[#2B3F54]/45 border-b border-white/20 text-white px-md py-sm flex items-center justify-between gap-sm">
+                              <header className="bg-[#13283D]/70 border-b border-white/20 text-white px-md py-sm flex items-center justify-between gap-sm">
                                 <div className="flex items-center gap-xs min-w-0">
                                   {isAdmin && (
                                     <span
@@ -3403,7 +3403,7 @@ export const ItineraryPage: React.FC = () => {
                               </div>
 
                               {/* Stub */}
-                              <div className="bg-white/10 px-md py-sm flex items-center justify-between gap-md text-white">
+                              <div className="bg-[#13283D]/42 px-md py-sm flex items-center justify-between gap-md text-white">
                                 <div className="flex flex-col gap-[3px]">
                                   <span className="font-label text-[10px] uppercase tracking-wider text-white/65">
                                     Booking ref
@@ -3447,7 +3447,7 @@ export const ItineraryPage: React.FC = () => {
                               </div>
 
                               {/* Next Alert Bell & QR Status Row */}
-                              <div className="px-md py-xs bg-white/8 border-t border-white/20 flex items-center justify-between gap-sm">
+                              <div className="px-md py-xs bg-[#13283D]/32 border-t border-white/20 flex items-center justify-between gap-sm">
                                 <span className="inline-flex items-center gap-[5px] font-label text-[11px] text-white/85 min-w-0 truncate">
                                   <span
                                     className="material-symbols-outlined text-[14px] shrink-0 text-[#F07A3A]"
@@ -3473,7 +3473,7 @@ export const ItineraryPage: React.FC = () => {
 
                               {/* Travelling with / Admin Grouped Bookings Row */}
                               {isAdmin ? (
-                                <div className="px-md py-sm bg-white/8 border-t border-white/20 flex flex-col gap-xs">
+                                <div className="px-md py-sm bg-[#13283D]/32 border-t border-white/20 flex flex-col gap-xs">
                                   {getAdminGroupedBookingsForFlight(
                                     activeTrip.itinerary,
                                     stop,
@@ -3507,7 +3507,7 @@ export const ItineraryPage: React.FC = () => {
                                   ))}
                                 </div>
                               ) : (
-                                <div className="px-md py-sm bg-white/8 border-t border-white/20 flex items-center justify-start gap-sm">
+                                <div className="px-md py-sm bg-[#13283D]/32 border-t border-white/20 flex items-center justify-start gap-sm">
                                   <span className="font-body text-[12px] text-white/75 shrink-0">
                                     Travelling with
                                   </span>
@@ -3614,10 +3614,10 @@ export const ItineraryPage: React.FC = () => {
                               setDraggedStopId(null);
                               setDragOverStopId(null);
                             }}
-                            className={`relative rounded-[32px] bg-[#C48BB5]/22 backdrop-blur-xl overflow-hidden transition-all cursor-pointer shadow-glass text-white ${
+                            className={`relative rounded-[32px] bg-[#473152]/72 backdrop-blur-xl overflow-hidden transition-all cursor-pointer shadow-glass text-white ${
                               isHappeningNow || highlightedStopId === stop.id
                                 ? 'border-2 border-[#F07A3A] shadow-md'
-                                : 'border border-white/30'
+                                : 'border border-[#E2B8DA]/40'
                             } ${overlapsPrev ? 'shadow-md' : ''} ${
                               isDragging ? 'opacity-50 scale-[0.98]' : ''
                             } ${isDropTarget ? 'ring-2 ring-white' : ''}`}
@@ -3630,7 +3630,7 @@ export const ItineraryPage: React.FC = () => {
                               }`}
                             >
                               {/* Darker Lavender Glass Magnetic-Strip Band */}
-                              <header className="bg-[#C48BB5]/35 border-b border-white/20 text-white px-md py-sm flex items-center justify-between gap-sm">
+                              <header className="bg-[#684478]/68 border-b border-white/20 text-white px-md py-sm flex items-center justify-between gap-sm">
                                 <div className="flex items-center gap-xs min-w-0">
                                   {isAdmin && (
                                     <span
@@ -3803,7 +3803,7 @@ export const ItineraryPage: React.FC = () => {
                                           {roomAssignments.map((room) => (
                                             <div
                                               key={room.roomName}
-                                              className="rounded-2xl bg-white/14 border border-white/25 px-sm py-xs flex flex-col gap-[4px]"
+                                              className="rounded-2xl bg-white/12 border border-white/25 px-sm py-xs flex flex-col gap-[4px]"
                                             >
                                               <span className="inline-flex items-center gap-[4px] font-label text-[11px] font-semibold text-white">
                                                 <span
@@ -4048,10 +4048,10 @@ export const ItineraryPage: React.FC = () => {
                               setDraggedStopId(null);
                               setDragOverStopId(null);
                             }}
-                            className={`relative rounded-[32px] bg-[#E8B39A]/22 backdrop-blur-xl overflow-hidden transition-all shadow-glass text-white ${
+                            className={`relative rounded-[32px] bg-[#5A3B30]/72 backdrop-blur-xl overflow-hidden transition-all shadow-glass text-white ${
                               isHappeningNow || highlightedStopId === stop.id
                                 ? 'border-2 border-[#F07A3A] shadow-md'
-                                : 'border border-white/30'
+                                : 'border border-[#F3C3A8]/40'
                             } ${isDoneFood ? 'opacity-80' : ''} ${
                               overlapsPrev ? 'shadow-md' : ''
                             } ${isDraggable ? 'cursor-grab active:cursor-grabbing' : ''} ${
@@ -4287,7 +4287,7 @@ export const ItineraryPage: React.FC = () => {
 
                               {/* Must Try Printed Menu Card */}
                               {mustTry.length > 0 && (
-                                <div className="rounded-2xl bg-white/14 border border-white/25 px-md py-sm flex flex-col gap-[4px]">
+                                <div className="rounded-2xl bg-[#291A14]/42 border border-white/25 px-md py-sm flex flex-col gap-[4px]">
                                   <span className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#FFD3BA]">
                                     Must try
                                   </span>
@@ -4456,7 +4456,7 @@ export const ItineraryPage: React.FC = () => {
                           setDraggedStopId(null);
                           setDragOverStopId(null);
                         }}
-                        className={`relative rounded-[32px] bg-white/16 backdrop-blur-xl p-lg transition-all shadow-glass text-white ${
+                        className={`relative rounded-[32px] bg-[#1B2D42]/62 backdrop-blur-xl p-lg transition-all shadow-glass text-white ${
                           isHappeningNow || highlightedStopId === stop.id
                             ? 'border-2 border-[#F07A3A] shadow-md'
                             : 'border border-white/30'
@@ -4690,7 +4690,7 @@ export const ItineraryPage: React.FC = () => {
                                   getMidpointTimeLabel(item.timeLabel, nextItem.timeLabel)
                                 )
                               }
-                              className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-white/20 text-white border border-white/35 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
+                              className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-[#1B2D42]/68 text-white border border-white/40 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
                             >
                               <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
                                 add
@@ -4768,7 +4768,7 @@ export const ItineraryPage: React.FC = () => {
                       aria-label="Add activity at end of day"
                       title="Add activity at end of day"
                       onClick={() => openCreateModal('8:00 PM')}
-                      className="relative z-10 inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-white/20 text-white border border-white/35 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
+                      className="relative z-10 inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-[#1B2D42]/68 text-white border border-white/40 backdrop-blur-md hover:bg-white hover:text-[#2F4358] hover:scale-110 active:scale-95 transition-all duration-state-change shadow-sm"
                     >
                       <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
                         add
